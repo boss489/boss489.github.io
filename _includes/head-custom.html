@@ -2,6 +2,10 @@
 
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 
+{% if page.url contains '/mysql-performance/' %}
+<link rel="stylesheet" href="{{ '/assets/css/mysql-performance.css' | relative_url }}">
+{% endif %}
+
 <!-- insert favicons. use http://realfavicongenerator.net/ -->
 
 <!-- end custom head snippets -->
