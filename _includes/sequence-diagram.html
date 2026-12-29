@@ -1,0 +1,10 @@
+{% assign diagram_url = '/assets/aws-backend/sequences/' | append: include.file | relative_url %}
+<figure class="sequence-diagram">
+  <figcaption>
+    <span>{{ include.caption | escape }} · 좌우로 스크롤해 보세요.</span>
+    <a href="{{ diagram_url }}" target="_blank" rel="noopener" aria-label="{{ include.caption | escape }} 크게 보기 (새 탭)">크게 보기 ↗</a>
+  </figcaption>
+  <div class="sequence-diagram-scroll" tabindex="0" role="region" aria-label="{{ include.caption | escape }}. 좌우로 스크롤할 수 있습니다.">
+    <img src="{{ diagram_url }}" alt="{{ include.alt | escape }}" width="{{ include.width }}" height="{{ include.height }}" style="min-width: {{ include.width | times: 0.84 | round }}px" loading="lazy">
+  </div>
+</figure>

@@ -49,18 +49,12 @@ Spring Session은 Servlet의 `HttpSession` 구현을 대체하여 기존 코드 
 
 # 동작 흐름
 
-```
-Client             ALB          App A/App B        Redis
-  │ POST /login     │               │                │
-  ├────────────────>├──────────────>│                │
-  │                 │               ├─ save session ─>│
-  │<── Set-Cookie SESSION=<id> ─────┤                │
-  │ GET /orders + Cookie            │                │
-  ├────────────────>├──── App B ───>│                │
-  │                 │               ├─ get session ──>│
-  │                 │               │<─ user state ───┤
-  │<──────────── authenticated ─────┤                │
-```
+{% include sequence-diagram.html
+   file="redis-session.svg"
+   caption="Redis Session · 서버 간 세션 공유"
+   alt="로그인 요청은 ALB를 거쳐 App A에 전달되고, App A는 Redis에 세션을 저장합니다. 세션 쿠키 응답도 ALB를 거칩니다. 다음 요청을 받은 App B는 같은 쿠키의 ID로 Redis 세션을 읽어 사용자를 인증합니다."
+   width=900 height=1050
+%}
 
 1. 로그인 성공 후 서버가 세션 ID와 인증 상태를 Redis에 저장한다.
 2. 응답 쿠키에는 세션 ID만 전달한다.

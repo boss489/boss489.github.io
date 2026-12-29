@@ -229,6 +229,12 @@ summary::after{content:"";border-right:2px solid;border-bottom:2px solid;transfo
 .prose li>p,.prose li>ul{margin:.35em 0}
 .prose li::marker{color:var(--muted)}
 .prose img{max-width:100%;height:auto;margin:12px auto;display:block;border-radius:8px;background:white}
+.prose .sequence-diagram{margin:26px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sequence-diagram-scroll{overflow-x:auto;background:#fff}
+.sequence-diagram-scroll:focus-visible{outline-offset:-3px}
+.prose .sequence-diagram img{width:100%;max-width:none;margin:0;border-radius:0}
+.sequence-diagram figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding:12px 16px;background:var(--soft);color:var(--muted);font-size:.85rem;line-height:1.6}
+.sequence-diagram figcaption a{flex-shrink:0;color:var(--link);font-weight:650}
 .prose a{color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .prose hr{border:none;border-top:1px solid var(--line);margin:2.2rem 0}
 .prose blockquote{margin:1.6em 0;border-radius:0 12px 12px 0;background:var(--soft);border-left:4px solid var(--link);padding:18px 24px;font-size:.97em}

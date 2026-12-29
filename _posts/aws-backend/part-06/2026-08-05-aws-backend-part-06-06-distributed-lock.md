@@ -49,17 +49,12 @@ Distributed Lock은 여러 서버가 공유하는 저장소를 이용해 임계 
 
 # 동작 흐름
 
-```
-Client A       App A            Redis           App B       Client B
-   │             │                │               │            │
-   ├─ issue ────>│                │               │<── issue ───┤
-   │             ├─ SET NX PX ───>│               │            │
-   │             │<──── OK ───────┤<── SET NX PX ─┤            │
-   │             │  critical work │──── null ────>│            │
-   │             ├─ Lua release ─>│               │            │
-   │             │<──── 1 ────────┤               │            │
-   │<── success ─┤                │               ├─ retry ───>│
-```
+{% include sequence-diagram.html
+   file="distributed-lock.svg"
+   caption="Redis 분산 락 · 획득 경쟁"
+   alt="App A와 App B가 같은 Redis 키로 락 획득을 시도합니다. App A는 성공하고 App B는 실패합니다. App A는 임계 작업 후 Lua로 소유자 토큰을 확인하고 락을 해제합니다."
+   width=1120 height=980
+%}
 
 1. App A가 임의의 소유자 토큰을 생성한다.
 2. `SET key value NX PX <ms>`를 한 명령으로 실행해 키가 없을 때만 TTL과 함께 락을 획득한다.

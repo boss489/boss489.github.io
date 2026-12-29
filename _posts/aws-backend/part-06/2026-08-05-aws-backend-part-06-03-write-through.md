@@ -49,16 +49,12 @@ DB가 원본인 구조에서는 DB 커밋 성공을 확인한 뒤 캐시에 새 
 
 # 동작 흐름
 
-```
-Client          App             DB            Redis
-  │ PUT product   │              │               │
-  ├──────────────>│              │               │
-  │               ├─ UPDATE ────>│               │
-  │               │<─ commit ────┤               │
-  │               ├──────────── SET product:1 ──>│
-  │               │<──────────── OK ─────────────┤
-  │<── 200 OK ────┤              │               │
-```
+{% include sequence-diagram.html
+   file="write-through.svg"
+   caption="Write Through · 캐시 갱신"
+   alt="App이 DB 갱신과 커밋을 마친 뒤 Redis에 최신 상품을 저장합니다. Redis의 OK 응답을 받고 Client에 성공을 응답합니다."
+   width=900 height=630
+%}
 
 1. 애플리케이션이 요청을 검증하고 DB 데이터를 변경한다.
 2. DB 트랜잭션을 커밋하여 원본을 확정한다.

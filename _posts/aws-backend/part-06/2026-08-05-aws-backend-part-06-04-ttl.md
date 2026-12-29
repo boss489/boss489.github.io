@@ -51,18 +51,12 @@ TTL 만료는 키의 수명이 끝난 것이고 eviction은 메모리 한계 때
 
 # 동작 흐름
 
-```
-Client          App            Redis           DB
-  │ GET product    │              │             │
-  ├───────────────>│              │             │
-  │                ├─ GET p:1 ───>│             │
-  │                │<── miss ─────┤             │
-  │                ├──────── SELECT ────────────>│
-  │                │<──────── product ───────────┤
-  │                ├─ SET p:1 EX 300 ───────────>│
-  │<── product ────┤              │             │
-  │       300초 뒤 키가 만료되고 다음 요청은 다시 DB를 조회한다.
-```
+{% include sequence-diagram.html
+   file="cache-ttl.svg"
+   caption="TTL · 캐시의 수명"
+   alt="Cache Miss이면 App이 DB를 조회하고 Redis에 300초 TTL로 저장합니다. 300초 뒤 Redis 키가 만료되면 다음 요청에서 DB를 다시 조회합니다."
+   width=900 height=770
+%}
 
 1. 애플리케이션이 Cache Miss를 확인한다.
 2. DB 원본을 조회한다.

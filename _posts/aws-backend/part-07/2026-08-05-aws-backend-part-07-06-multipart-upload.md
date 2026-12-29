@@ -53,17 +53,12 @@ Multipart로 완성된 객체의 ETag를 파일 전체의 단순 MD5로 가정�
 
 # 동작 흐름
 
-```
-Client ── CreateMultipartUpload ──▶ S3
-Client ◀────── uploadId ─────────── S3
-   │
-   ├── UploadPart #1 ─────────────▶ S3
-   ├── UploadPart #2 ─────────────▶ S3
-   └── UploadPart #3 ─────────────▶ S3
-   │
-   └── Complete(parts + ETags) ───▶ S3
-Client ◀──── 완성된 Object ──────── S3
-```
+{% include sequence-diagram.html
+   file="multipart-upload.svg"
+   caption="Multipart Upload · 파트 조립"
+   alt="Client가 Multipart Upload를 생성해 uploadId를 받습니다. 각 파트를 올리고 ETag를 기록한 뒤 파트 번호와 ETag 목록으로 완료를 요청하면 S3가 객체를 조립합니다."
+   width=700 height=910
+%}
 
 1. 클라이언트가 Bucket과 Key로 Multipart Upload를 생성한다.
 2. 파일을 적절한 크기의 파트로 나누고 각 파트에 번호를 부여한다.

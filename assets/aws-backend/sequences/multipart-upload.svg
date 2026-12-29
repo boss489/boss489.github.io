@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="910" viewBox="0 0 700 910" role="img" aria-labelledby="title desc">
+  <title id="title">Multipart Upload · 파트 조립</title>
+  <desc id="desc">Client가 Multipart Upload를 생성해 uploadId를 받습니다. 각 파트를 올리고 ETag를 기록한 뒤 파트 번호와 ETag 목록으로 완료를 요청하면 S3가 객체를 조립합니다.</desc>
+  <defs>
+    <marker id="request-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#245fe1"/></marker>
+    <marker id="response-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#52647c"/></marker>
+    <style>
+      text{font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;fill:#152139;font-size:18px;text-anchor:middle}
+      .heading{font-size:26px;font-weight:700;text-anchor:start}.subheading{font-size:16px;fill:#52647c;text-anchor:start}
+      .actor{fill:#eaf2ff;stroke:#a9c5f4;stroke-width:1.5}.actor-label{font-weight:700}
+      .lifeline{stroke:#becbdc;stroke-width:1.5;stroke-dasharray:5 6}
+      .request{stroke:#245fe1;stroke-width:2;marker-end:url(#request-arrow)}
+      .response{stroke:#52647c;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#response-arrow)}
+      .label{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+      .note{fill:#fff3df;stroke:#e7c68f}.footer{font-size:14px;fill:#52647c;text-anchor:start}
+    </style>
+  </defs>
+  <rect width="700" height="910" fill="#fff"/>
+  <text x="30" y="38" class="heading">Multipart Upload · 파트 조립</text>
+  <text x="30" y="66" class="subheading">파트는 순차 또는 병렬로 업로드할 수 있습니다.</text>
+  <line x1="110" y1="140" x2="110" y2="848" class="lifeline"/>
+  <rect x="36" y="92" width="148" height="48" rx="8" class="actor"/>
+  <text x="110" y="122" class="actor-label">Client</text>
+  <line x1="590" y1="140" x2="590" y2="848" class="lifeline"/>
+  <rect x="516" y="92" width="148" height="48" rx="8" class="actor"/>
+  <text x="590" y="122" class="actor-label">S3</text>
+  <g aria-label="Client → S3: CreateMultipartUpload">
+    <line x1="110" y1="194" x2="590" y2="194" class="request"/>
+    <text x="350" y="182" class="label">CreateMultipartUpload</text>
+  </g>
+  <g aria-label="S3 → Client: uploadId">
+    <line x1="590" y1="264" x2="110" y2="264" class="response"/>
+    <text x="350" y="252" class="label">uploadId</text>
+  </g>
+  <g aria-label="Client → S3: UploadPart #1">
+    <line x1="110" y1="334" x2="590" y2="334" class="request"/>
+    <text x="350" y="322" class="label">UploadPart #1</text>
+  </g>
+  <g aria-label="S3 → Client: ETag #1">
+    <line x1="590" y1="404" x2="110" y2="404" class="response"/>
+    <text x="350" y="392" class="label">ETag #1</text>
+  </g>
+  <g aria-label="Client → S3: UploadPart #2">
+    <line x1="110" y1="474" x2="590" y2="474" class="request"/>
+    <text x="350" y="462" class="label">UploadPart #2</text>
+  </g>
+  <g aria-label="S3 → Client: ETag #2">
+    <line x1="590" y1="544" x2="110" y2="544" class="response"/>
+    <text x="350" y="532" class="label">ETag #2</text>
+  </g>
+  <g aria-label="Client → S3: UploadPart #3">
+    <line x1="110" y1="614" x2="590" y2="614" class="request"/>
+    <text x="350" y="602" class="label">UploadPart #3</text>
+  </g>
+  <g aria-label="S3 → Client: ETag #3">
+    <line x1="590" y1="684" x2="110" y2="684" class="response"/>
+    <text x="350" y="672" class="label">ETag #3</text>
+  </g>
+  <g aria-label="Client → S3: CompleteMultipartUpload / partNumber + ETag 목록">
+    <line x1="110" y1="754" x2="590" y2="754" class="request"/>
+    <text x="350" y="719" class="label">CompleteMultipartUpload</text>
+    <text x="350" y="742" class="label">partNumber + ETag 목록</text>
+  </g>
+  <g aria-label="S3 → Client: 완료 응답 · 객체 정보">
+    <line x1="590" y1="824" x2="110" y2="824" class="response"/>
+    <text x="350" y="812" class="label">완료 응답 · 객체 정보</text>
+  </g>
+  <path d="M30 862 H670" stroke="#e4e9f1"/>
+  <text x="30" y="888" class="footer">위에서 아래로 시간 흐름  ·  실선: 요청  ·  점선: 응답</text>
+</svg>
