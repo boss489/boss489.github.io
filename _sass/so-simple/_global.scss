@@ -24,6 +24,8 @@
 }
 
 .site-nav {
+  position: relative;
+  z-index: 20;
   display: none;
   margin-bottom: 1em;
   text-align: center;
