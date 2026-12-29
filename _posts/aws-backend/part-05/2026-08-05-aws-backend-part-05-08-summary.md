@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 08. Part 5 Summary
 ## Database 핵심 정리
 
-![Database operations](/assets/aws-backend/database-operations.png)
-
 ---
 
 # 핵심 개념

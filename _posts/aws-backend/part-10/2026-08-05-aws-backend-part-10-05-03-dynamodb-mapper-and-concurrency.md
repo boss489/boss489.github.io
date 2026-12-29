@@ -53,15 +53,10 @@ public class Dshop {
 }
 ```
 
-```mermaid
-flowchart TD
-    N0["@DynamoDBHashKey"]
-    N1["Partition Key"]
-    N0 --> N1
-    N2["@DynamoDBRangeKey"]
-    N3["Sort Key"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| @DynamoDBHashKey | Partition Key |
+| @DynamoDBRangeKey | Sort Key |
 
 ---
 
@@ -79,15 +74,10 @@ Dshop shop = dynamoDBMapper.load(
 
 결과:
 
-```mermaid
-flowchart TD
-    N0["존재"]
-    N1["객체"]
-    N0 --> N1
-    N2["없음"]
-    N3["null"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 존재 | 객체 |
+| 없음 | null |
 
 Repository:
 
@@ -340,15 +330,10 @@ PK + SK는 유일
 
 기본 `SaveBehavior.UPDATE`는 매핑한 Attribute만 갱신하고, 매핑하지 않은 기존 Attribute는 보존한다. 다만 매핑한 Attribute에 `null`을 넣으면 해당 Attribute가 제거될 수 있다.
 
-```mermaid
-flowchart TD
-    N0["부분 수정"]
-    N1["null 의미와 SaveBehavior를 확인"]
-    N0 --> N1
-    N2["전체 덮어쓰기"]
-    N3["CLOBBER는 미매핑 Attribute와 Version 조건까지 무시할 수 있으므로 신중히 사용"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 부분 수정 | null 의미와 SaveBehavior를 확인 |
+| 전체 덮어쓰기 | CLOBBER는 미매핑 Attribute와 Version 조건까지 무시할 수 있으므로 신중히 사용 |
 
 따라서:
 
@@ -398,23 +383,31 @@ stock = 10
 A와 B가 동시에 읽는다.
 
 ```mermaid
-flowchart TD
-    N0["A"]
-    N1["10"]
-    N0 --> N1
-    N2["B"]
-    N2 --> N1
+sequenceDiagram
+    accTitle: Lost Update · 두 요청이 같은 값을 읽는 상황
+    participant A as 요청 A
+    participant DB as DynamoDB
+    participant B as 요청 B
+    A->>DB: GetItem
+    DB-->>A: stock = 10
+    B->>DB: GetItem
+    DB-->>B: stock = 10
+    Note over A,B: 각자 읽은 값에서 1을 빼면 둘 다 9
 ```
 
 각자 1 감소 후:
 
 ```mermaid
-flowchart TD
-    N0["A"]
-    N1["9 저장"]
-    N0 --> N1
-    N2["B"]
-    N2 --> N1
+sequenceDiagram
+    accTitle: Lost Update · 조건 없는 덮어쓰기
+    participant A as 요청 A
+    participant DB as DynamoDB
+    participant B as 요청 B
+    A->>DB: stock = 9 저장 · 조건 없음
+    DB-->>A: 성공
+    B->>DB: stock = 9 저장 · 조건 없음
+    DB-->>B: 성공
+    Note over DB: 두 번 차감했지만 최종 값은 9<br/>기대 값 8과 다름
 ```
 
 기대값 8이 아니라 9가 된다.
@@ -533,21 +526,12 @@ mapper.load(...)
 
 다음 기준을 기억한다.
 
-```mermaid
-flowchart TD
-    N0["정확한 PK + SK"]
-    N1["load"]
-    N0 --> N1
-    N2["PK + SK 범위"]
-    N3["query"]
-    N2 --> N3
-    N4["SDK 문법"]
-    N5["Repository 내부"]
-    N4 --> N5
-    N6["동시 수정"]
-    N7["Atomic / Condition / Optimistic Lock 검토"]
-    N6 --> N7
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 정확한 PK + SK | load |
+| PK + SK 범위 | query |
+| SDK 문법 | Repository 내부 |
+| 동시 수정 | Atomic / Condition / Optimistic Lock 검토 |
 
 ---
 
@@ -557,15 +541,10 @@ flowchart TD
 
 개념적으로:
 
-```mermaid
-flowchart TD
-    N0["PutItem"]
-    N1["Item 전체를 새 값으로 Put"]
-    N0 --> N1
-    N2["UpdateItem"]
-    N3["특정 Attribute를 표현식으로 변경"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| PutItem | Item 전체를 새 값으로 Put |
+| UpdateItem | 특정 Attribute를 표현식으로 변경 |
 
 동시성이나 부분 변경이 중요하다면 `UpdateItem`의 표현식이 매우 강력하다.
 
@@ -677,10 +656,11 @@ ConditionExpression
 stock >= :one
 ```
 
-핵심:
+다음처럼 애플리케이션에서 나눠 처리하는 경쟁 구간을 없애는 것이 핵심이다.
 
 ```mermaid
 flowchart TD
+    accTitle: 피해야 할 조건 없는 Read Modify Write
     N0["Read"]
     N1["Java 계산"]
     N0 --> N1
@@ -688,7 +668,7 @@ flowchart TD
     N1 --> N2
 ```
 
-사이의 경쟁 구간을 없애고 DynamoDB에서 조건과 갱신을 원자적으로 수행한다.
+Read와 Write 사이의 경쟁 구간을 줄이려면 DB가 `stock >= :one` 검사와 차감을 하나의 조건부 Update로 수행하게 한다.
 
 ---
 
@@ -736,15 +716,10 @@ Condition이 거짓이면 단순 시스템 장애가 아니라 **비즈니스 �
 
 예:
 
-```mermaid
-flowchart TD
-    N0["stock >= 1 실패"]
-    N1["품절"]
-    N0 --> N1
-    N2["status = PENDING 실패"]
-    N3["이미 다른 요청이 처리"]
-    N2 --> N3
-```
+| 실패한 조건 | 해석 |
+|---|---|
+| `stock >= 1` 불충족 | 재고 부족 등으로 해석 · Item 존재 여부도 확인 |
+| `status = PENDING` 불충족 | 현재 상태가 다름 · 이미 처리됐는지 확인 |
 
 따라서 무조건 500으로 처리하지 않고 도메인 의미로 변환할 수 있다.
 
@@ -762,20 +737,11 @@ throw new AlreadyProcessedException();
 
 ## 25. 선택 기준
 
-```mermaid
-flowchart TD
-    N0["단순 숫자 증감"]
-    N1["Atomic Update"]
-    N0 --> N1
-    N2["특정 상태일 때만 변경"]
-    N3["ConditionExpression"]
-    N2 --> N3
-    N4["여러 Item을 함께 원자적으로"]
-    N5["Transaction"]
-    N4 --> N5
-    N6["객체 전체의 동시 수정 충돌"]
-    N7["Optimistic Lock 후보"]
-    N6 --> N7
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 단순 숫자 증감 | Atomic Update |
+| 특정 상태일 때만 변경 | ConditionExpression |
+| 여러 Item을 함께 원자적으로 | Transaction |
+| 객체 전체의 동시 수정 충돌 | Optimistic Lock 후보 |
 
 Conditional Write는 DynamoDB 실무에서 매우 중요한 기능이다.

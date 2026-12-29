@@ -62,20 +62,18 @@ Defense in Depth는 하나의 통제가 실패해도 다른 계층이 공격을 
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["WAF · 악성 요청 차단"]
-    N0 --> N1
-    N2["ALB + TLS · 전송 보호"]
-    N1 --> N2
-    N3["Private Subnet + Security Group · 네트워크 제한"]
-    N2 --> N3
-    N4["ECS Task Role · 최소 권한"]
-    N3 --> N4
-    N5["KMS + Resource Policy · 데이터 보호"]
-    N4 --> N5
-    N6["CloudTrail + GuardDuty · 기록과 탐지"]
-    N5 --> N6
+    accTitle: 업무 경로에 적용하는 여러 보안 통제
+    Internet["Internet"] -->|"TLS"| ALB["ALB"]
+    WAF["WAF Web ACL"] -. "ALB에 연결" .-> ALB
+    ALB --> App["Private Subnet의 ECS App"]
+    SG["Security Group"] -. "허용된 통신만" .-> App
+    Role["Task Role · 최소 권한"] -. "AWS API 권한" .-> App
+    App --> Data["S3 / DB"]
+    Protect["KMS / Resource Policy"] -. "데이터 보호" .-> Data
+    Audit["CloudTrail / GuardDuty"] -. "기록·탐지" .-> App
 ```
+
+실선은 업무 요청, 점선은 보안 통제 관계다. IAM, KMS, 감사 도구를 HTTP 요청이 차례로 통과하는 구조가 아니다.
 
 WAF만으로 애플리케이션 권한 검사를 대신할 수 없고 암호화만으로 잘못된 데이터 조회 권한을 막을 수도 없다.
 

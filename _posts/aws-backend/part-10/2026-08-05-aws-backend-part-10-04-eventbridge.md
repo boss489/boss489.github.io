@@ -62,26 +62,17 @@ EventBridge는 AWS 서비스, SaaS, 사용자 애플리케이션의 이벤트를
 
 ```mermaid
 flowchart TD
-    N0["Order Service"]
-    N1["Custom Event Bus"]
-    N0 -->|"PutEvents: OrderCompleted"|N1
-    N2["Rule: detail-type=OrderCompleted"]
-    N1 --> N2
-    N3["SQS"]
-    N2 --> N3
-    N4["재고 Consumer"]
-    N3 --> N4
-    N5["Lambda"]
-    N2 --> N5
-    N6["알림 발송"]
-    N5 --> N6
-    N7["Step Functions"]
-    N2 --> N7
-    N8["정산 흐름"]
-    N7 --> N8
-    N9["DLQ"]
-    N1 -->|"실패 전달"|N9
+    accTitle: EventBridge 규칙의 Target 전달과 DLQ
+    Order["Order Service"] -->|"PutEvents"| Bus["Custom Event Bus"]
+    Bus --> Rule["OrderCompleted 규칙"]
+    Rule -->|"Target 전달"| Queue["SQS"]
+    Consumer["재고 Consumer"] -->|"ReceiveMessage"| Queue
+    Rule -->|"Target 호출"| Lambda["알림 Lambda"]
+    Rule -->|"실행 시작"| SF["정산 Step Functions"]
+    Rule -. "Target 전달 실패 · 재시도 소진 등" .-> DLQ["Target에 설정한 SQS DLQ"]
 ```
+
+이 DLQ는 EventBridge의 Target 전달 실패를 보관한다. Lambda 코드 실행 실패나 SQS Consumer 처리 실패는 각 서비스의 재시도·실패 처리로 별도 관리한다. [EventBridge DLQ](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html)
 
 1. 주문 서비스는 `source`, `detail-type`, `detail`을 포함한 이벤트를 Event Bus에 발행한다.
 2. EventBridge는 Bus에 연결된 각 Rule의 Event Pattern을 평가한다.

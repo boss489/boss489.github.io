@@ -35,18 +35,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # 이 Part에서 다룰 파일 흐름
 
 ```mermaid
-flowchart TD
-    N0["Browser"]
-    N1["Spring Boot에서 Presigned URL 발급"]
-    N0 --> N1
-    N2["S3 직접 업로드"]
-    N1 --> N2
-    N3["CloudFront"]
-    N0 --> N3
-    N4["S3 Origin"]
-    N3 --> N4
-    N5["파일 응답"]
-    N4 --> N5
+sequenceDiagram
+    accTitle: 파일 업로드와 CDN 조회의 두 경로
+    participant Browser
+    participant API as Spring Boot
+    participant S3
+    participant CDN as CloudFront
+    Browser->>API: 업로드 URL 요청
+    API-->>Browser: Presigned URL
+    Browser->>S3: 직접 PUT
+    S3-->>Browser: 업로드 결과
+    Note over Browser,CDN: 검증 후 배포 가능한 파일의 조회
+    Browser->>CDN: GET 파일
+    alt Cache Hit
+        CDN-->>Browser: 캐시 파일
+    else Cache Miss
+        CDN->>S3: 원본 GET
+        S3-->>CDN: 파일
+        CDN-->>Browser: 파일
+    end
 ```
 
 애플리케이션 서버가 대용량 파일의 중계자가 되면 서버 메모리, 연결, 확장 비용을 모두 감당해야 한다. 업로드 권한 발급과 파일 전송을 분리하는 이유가 여기에 있다.

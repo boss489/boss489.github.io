@@ -36,18 +36,14 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["Read:  Application"]
-    N1["Redis"]
-    N0 --> N1
-    N2["Cache miss면 DB"]
-    N1 --> N2
-    N3["Redis 저장"]
-    N2 --> N3
-    N4["Write: Application"]
-    N5["DB"]
-    N4 --> N5
-    N6["Cache 갱신 또는 삭제"]
-    N5 --> N6
+    accTitle: 캐시 읽기와 쓰기 경로
+    Read["App 읽기"] --> Get{"Redis GET 결과"}
+    Get -->|"Hit"| Response["응답"]
+    Get -->|"Miss"| DB["App이 DB 조회"]
+    DB --> Set["App이 Redis에 TTL로 적재"]
+    Set --> Response
+    Write["App 쓰기"] --> Commit["DB 커밋"]
+    Commit --> Invalidate["캐시 삭제 또는 버전 검증 후 갱신"]
 ```
 
 캐시는 DB를 대체하는 저장소가 아니라 읽기 부하와 응답 시간을 줄이기 위한 계층이다. 따라서 적중률보다 먼저 데이터가 오래되어도 되는지와 Redis 장애 시의 동작을 정해야 한다.

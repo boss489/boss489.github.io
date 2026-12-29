@@ -53,22 +53,16 @@ Aurora DB 클러스터는 하나의 Writer와 0개 이상의 Aurora Replica가 �
 
 ```mermaid
 flowchart TD
-    N0["Spring Boot"]
-    N1["Cluster Endpoint"]
-    N0 -->|"쓰기"|N1
-    N2["Writer"]
-    N1 --> N2
-    N3["Aurora Shared Cluster Storage · AZ-A 2 copies / AZ-B 2 / AZ-C 2"]
-    N2 --> N3
-    N4["Reader Endpoint"]
-    N0 -->|"읽기"|N4
-    N5["Reader 1"]
-    N4 --> N5
-    N5 --> N3
-    N6["Reader 2"]
-    N4 --> N6
-    N6 --> N3
+    accTitle: Aurora의 접속 이름과 공유 스토리지
+    App["Spring Boot"] -->|"Cluster Endpoint로 연결 · 쓰기"| Writer["Writer"]
+    App -->|"Reader Endpoint · 새 연결 1"| R1["Aurora Replica 1"]
+    App -->|"Reader Endpoint · 새 연결 2"| R2["Aurora Replica 2"]
+    Writer --- Storage["공유 Cluster Storage · 3개 AZ에 6개 데이터 사본"]
+    R1 --- Storage
+    R2 --- Storage
 ```
+
+Endpoint는 접속할 인스턴스를 찾는 DNS 이름이다. Reader Endpoint는 새 연결을 분산하며 SQL 한 건마다 분산하지 않는다. Replica가 없으면 Reader Endpoint도 Writer에 연결된다.
 
 Aurora 스토리지는 일반적으로 세 AZ에 걸쳐 데이터 사본 6개를 유지하는 분산 구조이며 장애 복구와 내구성을 지원한다.
 

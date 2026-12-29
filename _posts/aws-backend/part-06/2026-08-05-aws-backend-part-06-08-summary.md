@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 08. Part 6 Summary
 ## Cache 핵심 정리
 
-![Cache patterns](/assets/aws-backend/cache-patterns.png)
-
 ---
 
 # 핵심 개념

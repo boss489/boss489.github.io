@@ -67,13 +67,15 @@ flowchart TD
     N1 --> N2
     N3["EC2 / Fargate / Lambda 선택"]
     N2 --> N3
-    N4["On-Demand + Spot 조합"]
+    N4["서비스별 과금 모델 · EC2 / Fargate는 Spot 검토"]
     N3 --> N4
     N5["처리량과 SLO 검증"]
     N4 --> N5
     N6["단위 컴퓨팅 비용"]
     N5 --> N6
 ```
+
+Lambda에는 EC2 Spot과 같은 구매 모델이 없다. 선택한 실행 서비스가 지원하는 모델 안에서 비교한다.
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.
 

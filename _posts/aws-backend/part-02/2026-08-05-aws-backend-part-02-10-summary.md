@@ -16,27 +16,23 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 Part 2의 핵심은 VPC 안에서 트래픽 흐름을 설명할 수 있는 것이다.
 
-![VPC overview](/assets/aws-backend/network-overview.png)
-
 ---
 
 # 전체 구조
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["Internet Gateway"]
-    N0 --> N1
-    N2["Public Subnet"]
-    N1 --> N2
-    N3["ALB"]
-    N2 --> N3
-    N4["Private Subnet"]
-    N3 --> N4
-    N5["ECS / EC2"]
-    N4 --> N5
-    N6["RDS / Redis"]
-    N5 --> N6
+    accTitle: 인터넷에서 Private App까지의 요청 경로
+    Client["인터넷 사용자"] --> IGW["Internet Gateway"]
+    subgraph Public["Public Subnets"]
+        ALB["인터넷용 ALB"]
+    end
+    subgraph Private["Private App Subnets"]
+        App["Spring Boot · ECS / EC2"]
+    end
+    IGW --> ALB
+    ALB -->|"App 포트"| App
+    App --> DB["DB Subnets의 RDS / Redis"]
 ```
 
 ---
@@ -61,21 +57,17 @@ flowchart TD
 
 Public Subnet:
 
-```mermaid
-flowchart TD
-    N0["0.0.0.0/0"]
-    N1["Internet Gateway"]
-    N0 --> N1
-```
+| 목적지 CIDR | 기본 경로 예 |
+|---|---|
+| 0.0.0.0/0 | Internet Gateway |
 
 Private Subnet:
 
-```mermaid
-flowchart TD
-    N0["0.0.0.0/0"]
-    N1["NAT Gateway"]
-    N0 --> N1
-```
+| 목적지 CIDR | 기본 경로 예 |
+|---|---|
+| 0.0.0.0/0 | NAT Gateway |
+
+인터넷 아웃바운드가 필요한 Private Subnet의 예다. 외부 통신이 필요 없는 격리 서브넷에는 NAT 기본 경로를 두지 않을 수 있다.
 
 Subnet의 이름이 아니라 Route Table이 기준이다.
 

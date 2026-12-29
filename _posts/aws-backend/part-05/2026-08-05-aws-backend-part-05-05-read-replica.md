@@ -51,19 +51,12 @@ Read Replica는 고가용성을 위한 Standby와 달리 고유 엔드포인트�
 
 ```mermaid
 flowchart TD
-    N0["Spring Boot API"]
-    N1["Writer Endpoint"]
-    N0 -->|"쓰기 / 즉시 읽기"|N1
-    N2["Primary"]
-    N1 --> N2
-    N3["Reader Endpoint"]
-    N0 -->|"지연 허용 읽기"|N3
-    N4["Replica 1"]
-    N3 --> N4
-    N5["Replica 2"]
-    N3 --> N5
-    N2 -->|"비동기 복제"|N4
-    N2 -->|"비동기 복제"|N5
+    accTitle: RDS 일반 Read Replica의 개별 접속 경로
+    App["Spring Boot API · 데이터소스 선택"] -->|"Primary 엔드포인트 · 쓰기 / 최신 읽기"| Primary["Primary"]
+    App -->|"Replica 1 엔드포인트 · 지연 허용 읽기"| R1["Read Replica 1"]
+    App -->|"Replica 2 엔드포인트 · 지연 허용 읽기"| R2["Read Replica 2"]
+    Primary -->|"비동기 복제"| R1
+    Primary -->|"비동기 복제"| R2
 ```
 
 Primary가 트랜잭션을 커밋하면 변경 내용이 복제 스트림에 기록된다.

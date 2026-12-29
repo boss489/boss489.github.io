@@ -61,13 +61,13 @@ ECS Service는 최소 두 AZ에 Task를 분산하고 ALB Health Check를 통과�
 flowchart TD
     N0["Users"]
     N1["Route 53"]
-    N0 -->|"DNS"|N1
-    N2["CloudFront"]
-    N1 --> N2
+    N0 -. "DNS 조회 · 응답" .-> N1
+    N2["CloudFront · WAF Web ACL 연결"]
+    N0 -->|"HTTPS"| N2
     N3["Private S3"]
     N2 -->|"OAC"|N3
     N4["Public Subnets · ALB (AZ-a, AZ-b)"]
-    N2 -->|"API behavior + WAF"|N4
+    N2 -->|"API 원본 요청"|N4
     N5["Private App · ECS-a"]
     N4 --> N5
     N6["Private App · ECS-b"]
@@ -83,10 +83,12 @@ flowchart TD
     N6 -->|"외부 통신"|N9
     N10["CloudWatch Logs/Metrics/Traces"]
     N11["모든 경로 관측"]
-    N10 --> N11
+    N5 -. "관측 데이터" .-> N10
+    N6 -. "관측 데이터" .-> N10
+    N10 --- N11
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+DNS는 주소를 알려 주며 사용자 HTTP 요청을 중계하지 않는다. WAF는 연결한 CloudFront 또는 ALB에서 요청을 검사한다. 점선은 조회·설정·관측 관계다.
 
 ---
 

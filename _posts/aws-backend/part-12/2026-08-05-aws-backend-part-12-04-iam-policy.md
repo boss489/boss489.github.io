@@ -56,22 +56,22 @@ IAM Policy는 JSON Statement로 AWS API 요청에 대한 Effect를 선언한다.
 
 모든 요청은 기본적으로 Implicit Deny 상태에서 시작한다.
 
-적용되는 정책 중 하나가 Explicit Allow하고 어떤 정책에도 Explicit Deny가 없어야 요청이 허용된다.
+권한을 부여하는 유효한 Allow가 필요하고, 적용되는 Explicit Deny가 없어야 한다. SCP·RCP·Permissions Boundary·Session Policy의 제한과 계정 간 권한 조건도 충족해야 하므로 Allow 하나만 보고 허용 여부를 판단하지 않는다.
 
 하나라도 Explicit Deny가 있으면 다른 Allow보다 우선한다.
 
 ```mermaid
 flowchart TD
-    N0["Request"]
-    N1["적용 정책 수집"]
-    N0 --> N1
-    N2["Deny"]
-    N1 -->|"Explicit Deny 존재"|N2
-    N3["Allow"]
-    N1 -->|"Deny 없고 유효한 Allow 존재"|N3
-    N4["Implicit Deny"]
-    N1 -->|"유효한 Allow 없음"|N4
+    accTitle: IAM 권한 평가의 개요
+    Request["인증된 요청 · 적용 정책 확인"] --> Deny{"명시적 Deny가 있는가?"}
+    Deny -->|"예"| Reject["Deny"]
+    Deny -->|"아니오"| Effective{"요청에 필요한 유효 권한이 있는가?"}
+    Effective -->|"예"| Allow["Allow"]
+    Effective -->|"아니오"| Implicit["Implicit Deny"]
+    Policies["Identity / Resource Policy와 적용되는 SCP·RCP·Boundary·Session 제약"] -. "주체·계정·서비스 규칙에 따라 평가" .-> Effective
 ```
+
+개요도다. Allow 한 개만으로 충분한지는 요청 주체와 정책 종류에 따라 다르다. 교차 계정 접근과 KMS Key Policy 등의 추가 조건도 확인한다. [IAM 정책 평가](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 
 인증되지 않은 요청, 세션 정책, VPC Endpoint Policy 같은 요소도 서비스와 요청에 따라 결과에 참여한다.
 

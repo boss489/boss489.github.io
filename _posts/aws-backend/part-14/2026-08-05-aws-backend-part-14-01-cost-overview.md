@@ -56,20 +56,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["사용자 요청"]
-    N1["CloudFront 요청·전송"]
-    N0 --> N1
-    N2["ALB 처리·LCU"]
-    N1 --> N2
-    N3["EC2/ECS/Lambda 실행"]
-    N2 --> N3
-    N4["RDS·S3 저장과 I/O"]
-    N3 --> N4
-    N5["NAT·AZ·인터넷 전송"]
-    N4 --> N5
-    N6["청구 데이터와 단위 비용"]
-    N5 --> N6
+    accTitle: 요청 처리에서 발생하는 비용 항목
+    Usage["서비스 사용량"] --> Edge["CloudFront 요청·전송"]
+    Usage --> Network["ALB LCU / NAT / AZ·인터넷 전송"]
+    Usage --> Compute["EC2 / ECS / Lambda 실행"]
+    Usage --> Data["RDS / S3 저장·I/O"]
+    Edge --> Billing["청구 데이터"]
+    Network --> Billing
+    Compute --> Billing
+    Data --> Billing
+    Billing --> Unit["단위 비용 계산"]
 ```
+
+비용 분류도다. 모든 요청이 모든 서비스를 차례로 거치거나 모든 비용이 항상 발생한다는 뜻은 아니다.
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.
 

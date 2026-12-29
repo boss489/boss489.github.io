@@ -41,24 +41,21 @@ Kubernetes는 컨테이너를 여러 서버 위에서 배치, 실행, 복구, �
 
 핵심은 명령을 한 번 실행하는 것이 아니라 `replicas: 3`처럼 **원하는 상태**를 선언하는 데 있다.
 
-![Kubernetes workload](/assets/aws-backend/kubernetes-workload.png)
-
 ---
 
 # 전체 구조
 
 ```mermaid
 flowchart TD
-    N0["kubectl / API"]
-    N1["Control Plane · API / Scheduler / Controllers"]
-    N0 --> N1
-    N2["Worker Node · kubelet / Pod / Pod"]
-    N1 -->|"desired state"|N2
-    N3["Worker Node · kubelet / Pod / Pod"]
-    N1 -->|"desired state"|N3
-    N2 --> N3
-    N3 --> N2
+    accTitle: Kubernetes 제어 경로와 워크로드
+    CLI["kubectl / API Client"] --> API["Control Plane · API / Scheduler / Controllers / etcd"]
+    API -. "선언된 상태" .-> A["Worker A · kubelet / Pods"]
+    API -. "선언된 상태" .-> B["Worker B · kubelet / Pods"]
+    A -. "상태 보고" .-> API
+    B -. "상태 보고" .-> API
 ```
+
+Worker 간 통신은 애플리케이션 요구에 따라 발생한다. 노드끼리 순서대로 연결되어야 실행되는 구조는 아니다.
 
 Control Plane은 API 요청과 클러스터 상태를 저장하고 Pod를 실행할 Node를 결정한다.
 
@@ -79,7 +76,7 @@ Control Plane은 API 요청과 클러스터 상태를 저장하고 Pod를 실행
 
 ```mermaid
 flowchart TD
-    N0["Ingress · HTTP 규칙"]
+    N0["Ingress 구현체 · HTTP Proxy"]
     N1["Service · 안정적 주소"]
     N0 -->|"트래픽 전달"|N1
     N2["Pod"]
@@ -89,6 +86,8 @@ flowchart TD
     N3 -->|"관리"|N4
     N4 -->|"관리"|N2
 ```
+
+Ingress 객체는 설정이다. 여기서는 Ingress Controller가 구성한 HTTP Proxy와 ClusterIP Service를 경유하는 일반적인 예를 보여 준다.
 
 1. Deployment가 새 ReplicaSet을 만든다.
 2. ReplicaSet이 지정한 수만큼 Pod를 유지한다.

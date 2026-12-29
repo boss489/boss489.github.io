@@ -43,14 +43,16 @@ flowchart TD
     N2["Pod"]
     N1 -->|"관리"|N2
     N3["Client"]
-    N4["Ingress / ALB"]
+    N4["ALB · IP Target 모드"]
     N3 --> N4
     N5["Service"]
-    N4 --> N5
-    N5 --> N2
+    N4 -->|"직접 요청"| N2
+    N5 -. "Endpoint 선택 정보" .-> N2
     N6["ALB Controller"]
     N6 -->|"설정 반영"|N4
 ```
+
+ALB의 IP Target 모드 예다. Service는 대상 Pod를 선택하는 설정에 사용되며, 실제 요청은 ALB에서 Pod IP로 전달된다.
 
 Kubernetes는 컨테이너 하나를 실행하는 도구가 아니라 원하는 상태를 선언하고, 실제 상태가 그 선언과 같도록 계속 맞추는 플랫폼이다. Pod, Service, Ingress를 각각 배포·내부 접근·외부 HTTP 진입점으로 나누어 이해한다.
 

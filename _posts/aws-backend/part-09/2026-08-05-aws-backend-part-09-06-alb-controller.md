@@ -47,18 +47,16 @@ Ingress를 보고 ALB를, `type: LoadBalancer` Service를 보고 NLB를 프로�
 
 ```mermaid
 flowchart TD
-    N0["Ingress / Service"]
-    N1["AWS Load Balancer Controller Pod"]
-    N0 -->|"watch"|N1
-    N2["ALB or NLB"]
-    N1 -->|"AWS API + IRSA"|N2
-    N3["Listener"]
-    N2 --> N3
-    N4["Target Group"]
-    N3 --> N4
-    N5["Pod IP or Node"]
-    N4 --> N5
+    accTitle: ALB Controller의 제어 경로와 실제 트래픽
+    Ingress["Ingress / Service / EndpointSlice"] -. "API watch" .-> Controller["AWS Load Balancer Controller"]
+    Controller -. "AWS API로 Listener / Target 구성" .-> ALB["ALB"]
+    Client["Client"] -->|"HTTP / HTTPS"| ALB
+    ALB -->|"IP 모드 · Pod IP"| Pod["Pod"]
+    ALB -->|"Instance 모드"| Node["Node IP : NodePort"]
+    Node -->|"Service 전달 규칙"| Pod
 ```
+
+실선은 요청 경로, 점선은 설정 경로다. Controller Pod는 사용자 요청을 중계하지 않는다. [ALB Controller 동작](https://kubernetes-sigs.github.io/aws-load-balancer-controller/v2.9/how-it-works/)
 
 1. 사용자가 Ingress를 만든다.
 2. Controller가 Ingress를 감지한다.

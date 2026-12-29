@@ -39,23 +39,15 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["ECS Task"]
-    N1["Task Role"]
-    N0 --> N1
-    N2["STS Temporary Credentials"]
-    N1 --> N2
-    N3["Spring Boot 3.x"]
-    N0 --> N3
-    N4["DefaultCredentialsProvider"]
-    N3 --> N4
-    N5["Secrets Manager"]
-    N4 --> N5
-    N6["S3"]
-    N4 --> N6
-    N7["KMS"]
-    N4 --> N7
-    N2 --> N4
+    accTitle: ECS의 Task Role 자격 증명 제공
+    ECS["ECS · Task Role 세션 관리"] -->|"임시 자격 증명 제공"| Endpoint["Task 자격 증명 Endpoint"]
+    SDK["Spring Boot SDK · DefaultCredentialsProvider"] -->|"조회·갱신"| Endpoint
+    SDK -->|"서명한 요청"| Secrets["Secrets Manager"]
+    SDK -->|"서명한 요청"| S3["S3"]
+    SDK -->|"서명한 요청"| KMS["KMS"]
 ```
+
+ECS Task Role을 사용하는 예다. 앱이 장기 키를 보관하거나 매번 직접 STS AssumeRole을 호출할 필요는 없다.
 
 애플리케이션은 자격 증명 값을 알지 않고 SDK 공급자에게 현재 실행 Identity를 요청한다.
 

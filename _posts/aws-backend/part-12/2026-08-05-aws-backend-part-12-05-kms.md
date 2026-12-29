@@ -56,20 +56,21 @@ KMS Key의 핵심 재료는 서비스 보호 경계 안에서 관리되며 API�
 대용량 데이터를 KMS API로 직접 처리하지 않고 Data Key로 데이터를 암호화하는 방식을 Envelope Encryption이라고 한다.
 
 ```mermaid
-flowchart TD
-    N0["KMS Key"]
-    N1["Plaintext Data Key"]
-    N0 -->|"GenerateDataKey"|N1
-    N2["Ciphertext"]
-    N1 -->|"데이터 암호화"|N2
-    N3["Encrypted Data Key"]
-    N0 -->|"GenerateDataKey"|N3
-    N4["암호문과 함께 저장"]
-    N3 --> N4
-    N2 --> N4
-    N5["KMS Decrypt"]
-    N3 -->|"복호화 시"|N5
-    N5 -->|"복원"|N1
+sequenceDiagram
+    accTitle: Envelope Encryption의 저장과 복호화
+    participant App
+    participant KMS
+    participant Storage
+    App->>KMS: GenerateDataKey · KMS Key 지정
+    KMS-->>App: 평문 Data Key + 암호화된 Data Key
+    Note over App: 평문 Data Key로 데이터 암호화<br/>사용 뒤 평문 키 폐기
+    App->>Storage: 데이터 암호문 + 암호화된 Data Key 저장
+    Note over App,Storage: 나중에 데이터 읽기
+    App->>Storage: 저장한 암호문과 암호화된 키 조회
+    Storage-->>App: 암호문 + 암호화된 Data Key
+    App->>KMS: Decrypt · 암호화된 Data Key
+    KMS-->>App: 권한 확인 후 평문 Data Key
+    Note over App: 로컬에서 데이터 복호화<br/>사용 뒤 평문 키 폐기
 ```
 
 평문 Data Key는 메모리에서 사용한 직후 제거하고 저장하지 않는다.
@@ -141,21 +142,20 @@ Key를 삭제하면 복구 기간이 지난 뒤 데이터가 영구적으로 복
 # 서비스 구조
 
 ```mermaid
-flowchart TD
-    N0["Spring Boot Task Role"]
-    N1["S3"]
-    N0 -->|"PutObject with SSE-KMS"|N1
-    N2["KMS Key"]
-    N1 --> N2
-    N3["Key Policy와 IAM 평가"]
-    N2 --> N3
-    N4["암호화된 Object 저장"]
-    N3 --> N4
-    N1 --> N4
-    N5["GetObject"]
-    N6["S3 권한과 KMS 복호화 권한을 각각 평가"]
-    N5 --> N6
+sequenceDiagram
+    accTitle: S3 SSE-KMS의 역할 경계
+    participant App as Spring Boot · Task Role
+    participant S3
+    participant KMS
+    App->>S3: PutObject · SSE-KMS 지정
+    Note over S3,KMS: S3 권한과 필요한 KMS 권한 확인<br/>S3가 KMS와 연동해 저장 암호화 수행
+    S3-->>App: 저장 결과
+    App->>S3: GetObject
+    Note over S3,KMS: 읽기 권한과 KMS 복호화 권한 확인
+    S3-->>App: 권한 있는 요청에 객체 반환
 ```
+
+KMS 호출 횟수와 키 재사용은 S3 Bucket Key 등의 설정에 따라 달라질 수 있으므로, 이 그림은 각 요청마다 특정 KMS 호출이 반드시 발생한다는 뜻이 아니다.
 
 S3 읽기 권한만 있고 KMS 복호화 권한이 없으면 SSE-KMS 객체 읽기가 실패할 수 있다.
 

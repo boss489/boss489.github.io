@@ -45,20 +45,19 @@ ECR은 컨테이너를 실행하지 않으며 실행에 필요한 Image를 보�
 ---
 # Push와 Pull 동작 흐름
 ```mermaid
-flowchart TD
-    N0["Developer"]
-    N1["CI · Docker Build"]
-    N0 -->|"Git Push"|N1
-    N2["ECR Repository"]
-    N1 -->|"IAM 인증"|N2
-    N3["ECS Service"]
-    N2 -->|"Image Pull"|N3
-    N4["Task Execution Role"]
-    N3 --> N4
-    N5["Task · Spring Boot"]
-    N4 --> N5
-    N6["ALB Target Group"]
-    N6 --> N5
+sequenceDiagram
+    accTitle: CI의 Push와 실행 Agent의 Pull
+    participant CI
+    participant ECR
+    participant Agent as ECS / Fargate Agent
+    participant Task as Spring Boot Task
+    CI->>ECR: 빌드 이미지 Push · CI Role
+    ECR-->>CI: Image Digest
+    Note over CI,Agent: Task Definition 갱신 · Service 배포
+    Agent->>ECR: Image Pull · Execution Role
+    ECR-->>Agent: Manifest / Layers
+    Agent->>Task: Runtime으로 Container 시작
+    Note over Task: 앱의 AWS API 권한은 Task Role
 ```
 ![ECS deployment](/assets/aws-backend/ecs-deployment.png)
 1. CI가 테스트 후 Image를 빌드하고 고유 Tag를 부여한다.

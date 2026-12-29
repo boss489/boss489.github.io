@@ -59,21 +59,13 @@ Primary ENI는 인스턴스를 시작한 Subnet에 생성되며 기본 Private I
 
 ```mermaid
 flowchart TD
-    N0["Client"]
-    N1["Route Table"]
-    N0 --> N1
-    N2["Subnet"]
-    N1 --> N2
-    N3["ENI"]
-    N2 --> N3
-    N4["EC2 · Spring Boot :8080"]
-    N3 --> N4
-    N5["Private IP"]
-    N3 --> N5
-    N6["Security Group"]
-    N3 --> N6
-    N7["Public IP / Elastic IP 매핑"]
-    N3 --> N7
+    accTitle: ENI의 통신 경로와 속성
+    Client["도달 가능한 Client"] -->|"IP 패킷"| ENI["Subnet 안의 ENI"]
+    ENI --> App["EC2 · Spring Boot :8080"]
+    Route["Subnet Route Table"] -. "경로 설정" .-> ENI
+    IP["Private IP"] --- ENI
+    SG["Security Group"] -. "ENI에 연결" .-> ENI
+    Public["Public IP / EIP · 선택적 매핑"] -. "IGW에서 주소 변환" .-> IP
 ```
 
 인터넷 요청은 Public IP에 도착한 뒤 ENI의 Private IP로 변환되어 전달된다.

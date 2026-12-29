@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 08. Part 7 Summary
 ## Object Storage 핵심 정리
 
-![S3 file service](/assets/aws-backend/s3-file-service.png)
-
 ---
 
 # 핵심 개념
@@ -44,19 +42,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # 파일 서비스 기본 경계
 
 ```mermaid
-flowchart TD
-    N0["인증된 사용자"]
-    N1["API의 업로드 권한 확인"]
-    N0 --> N1
-    N2["Presigned URL"]
-    N1 --> N2
-    N3["브라우저"]
-    N4["S3 직접 업로드"]
-    N3 --> N4
-    N5["일반 사용자"]
-    N6["CloudFront로 배포된 파일 조회"]
-    N5 --> N6
+sequenceDiagram
+    accTitle: 직접 업로드의 권한 경계
+    participant Browser
+    participant API
+    participant S3
+    Browser->>API: 인증된 URL 발급 요청
+    Note over API: 사용자와 업로드 대상 권한 확인
+    API-->>Browser: 제한된 Presigned PUT URL
+    Browser->>S3: URL로 파일 직접 업로드
+    S3-->>Browser: 업로드 결과
 ```
+
+다운로드는 별도의 경로다. 일반 공개 파일은 CloudFront로 제공하고 비공개 파일은 다운로드 권한도 확인한다.
 
 업로드 권한 판단은 API가 담당하고, 파일 바이트 전송은 S3가 담당한다. 이 경계를 지키면 서버 확장과 대용량 업로드를 단순하게 처리할 수 있다.
 

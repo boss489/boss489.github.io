@@ -59,26 +59,15 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["Order API"]
-    N1["Aurora Writer"]
-    N0 -->|"local transaction"|N1
-    N2["orders / order_lines / payments"]
-    N1 --> N2
-    N3["outbox"]
-    N1 --> N3
-    N4["Event Broker"]
-    N3 -->|"CDC or publisher"|N4
-    N5["delay-tolerant query"]
-    N6["Aurora Reader"]
-    N5 --> N6
-    N7["read-after-write"]
-    N7 --> N1
-    N8["key-value workload only"]
-    N9["DynamoDB"]
-    N8 --> N9
+    accTitle: 업무 데이터와 Outbox의 원자적 저장
+    API["Order API"] --> TX["Aurora Writer · 한 로컬 트랜잭션"]
+    TX --- Orders["orders / order_lines / payments"]
+    TX --- Outbox["outbox"]
+    Outbox -->|"커밋 후 CDC / Publisher"| Broker["Event Broker"]
+    Delayed["지연 허용 조회"] --> Reader["Aurora Reader"]
+    Fresh["Read-after-write 조회"] --> TX
+    KV["별도의 Key-Value 업무"] --> Dynamo["DynamoDB"]
 ```
-
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
 
 ---
 

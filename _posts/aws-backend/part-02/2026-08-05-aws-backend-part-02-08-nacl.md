@@ -18,7 +18,21 @@ NACL(Network Access Control List)은 Subnet 단위로 적용되는 네트워크 
 
 Security Group이 리소스 단위라면, NACL은 Subnet 단위다.
 
-![Security controls](/assets/aws-backend/security-controls.png)
+```mermaid
+flowchart TD
+    accTitle: Subnet NACL과 리소스 Security Group의 적용 범위
+    subgraph Public["Public Subnet · NACL 적용"]
+        ALB["ALB · ALB SG"]
+    end
+    subgraph Private["Private App Subnet · NACL 적용"]
+        App["App ENI · App SG"]
+    end
+    subgraph Data["DB Subnet · NACL 적용"]
+        DB["RDS · DB SG"]
+    end
+    ALB -->|"App 포트 허용"| App
+    App -->|"DB 포트 허용"| DB
+```
 
 ---
 

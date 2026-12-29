@@ -47,18 +47,21 @@ ECS에서는 보통 Task IP가 Target으로 등록된다.
 
 ```mermaid
 flowchart TD
-    N0["ALB Listener :443"]
-    N1["Rule: /api/*"]
-    N0 --> N1
-    N2["Target Group :8080"]
-    N1 --> N2
-    N3["Target A: Healthy"]
-    N2 --> N3
-    N4["Target B: Healthy"]
-    N2 --> N4
-    N5["Target C: Unhealthy · 요청 제외"]
-    N2 -->|"상태 확인"|N5
+    accTitle: ALB의 Target 선택과 상태 검사
+    Client["Client"] --> ALB["ALB · Listener :443 / Rule : /api/*"]
+    subgraph TG["Target Group · 등록 대상 :8080"]
+        A["Target A · Healthy"]
+        B["Target B · Healthy"]
+        C["Target C · Unhealthy"]
+    end
+    ALB -->|"요청"| A
+    ALB -->|"요청"| B
+    ALB -. "Health Check" .-> A
+    ALB -. "Health Check" .-> B
+    ALB -. "Health Check" .-> C
 ```
+
+정상 Target이 있는 경우다. 등록된 Target이 모두 Unhealthy이면 ALB는 fail-open으로 비정상 대상에도 요청을 보낼 수 있다. [ALB Health Check 문서](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
 
 ALB는 정상으로 판단된 Target A와 B에만 요청을 전달한다.
 
@@ -148,7 +151,7 @@ flowchart LR
 
 [Health Check](/aws-backend/part-04/06-health-check/)는 Target이 실제 요청을 받을 준비가 되었는지 판단한다.
 
-ALB는 각 Target을 독립적으로 검사하고 상태가 정상인 Target만 라우팅 대상으로 사용한다.
+ALB는 각 Target을 독립적으로 검사하고 정상 Target이 있으면 해당 대상으로 요청을 전달한다.
 
 | 상태 | 의미 | 확인할 항목 |
 |---|---|---|
@@ -158,7 +161,7 @@ ALB는 각 Target을 독립적으로 검사하고 상태가 정상인 Target만 
 | `draining` | 등록 해제 진행 | 종료 시간, 진행 요청 |
 | `unused` | 사용 조건 불충족 | Listener 연결, AZ |
 
-모든 Target이 비정상이면 사용자는 ALB에서 `503 Service Unavailable`을 받을 수 있다.
+모든 등록 Target이 Unhealthy이면 ALB는 fail-open으로 비정상 대상에도 요청을 전달한다. ALB 자체 503은 Target이 미등록이거나 모두 unused인 경우 등과 구분한다.
 
 ---
 
@@ -219,7 +222,7 @@ Blue/Green 배포에서는 구버전과 신버전 Target Group을 만들고 Forw
 
 ## ALB 503이 발생하는 경우
 
-Rule이 가리키는 Target Group에 정상 Target이 없거나 Target 등록이 완료되지 않았을 수 있다.
+Rule이 가리키는 Target Group에 Target이 등록되지 않았거나 모든 Target이 unused인지 확인한다. 모두 Unhealthy인 상태와 구분한다.
 
 `HealthyHostCount`와 대상 상태 사유를 먼저 확인한다.
 
@@ -237,10 +240,10 @@ Target 등록 해제, 새 요청 중단, 진행 중 요청 완료, 프로세스 
 - Listener Rule은 Target Group을 가리키고 Target Group은 실제 서버를 관리한다.
 - 실행 환경에 따라 `instance`, `ip`, `lambda` 같은 Target Type을 선택한다.
 - Target Group 포트와 애플리케이션 수신 포트가 맞아야 한다.
-- Health Check가 정상인 대상만 트래픽을 받는다.
+- 정상 Target이 있으면 해당 대상으로 트래픽을 전달한다.
 - Target 해제 시 진행 중인 요청을 위한 등록 해제 지연이 적용된다.
 - Graceful Shutdown과 등록 해제 시간을 함께 설계해야 한다.
-- 모든 Target이 비정상이면 ALB 503이 발생할 수 있다.
+- 모든 등록 Target이 Unhealthy인 상태와 ALB 자체 503을 같은 원인으로 단정하지 않는다.
 
 ---
 
@@ -249,4 +252,3 @@ Target 등록 해제, 새 요청 중단, 진행 중 요청 완료, 프로세스 
 다음 Chapter에서는 Target이 요청을 받을 준비가 되었는지 판단하는 **Health Check**를 학습한다.
 
 검사 설정과 상태 전환, Spring Boot Actuator를 안전한 준비 상태 Endpoint로 연결하는 방법을 살펴본다.
-

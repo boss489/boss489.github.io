@@ -73,6 +73,8 @@ flowchart TD
     N5 --> N6
 ```
 
+논리적 경로의 점검 항목이다. Route Table과 Security Group은 별도 중계 서버가 아니며, 인바운드·아웃바운드와 목적지에 따라 NAT·IGW 등의 경로가 달라진다.
+
 정방향 허용뿐 아니라 응답 packet이 돌아오는 역방향 경로도 검증해야 한다.
 
 ---

@@ -47,21 +47,17 @@ AWS X-Ray는 분산 요청의 Trace를 Segment와 Subsegment로 수집하고 서
 
 ```mermaid
 flowchart TD
-    N0["Client trace context"]
-    N1["ALB Segment"]
-    N0 --> N1
-    N2["Order Segment"]
-    N1 -->|"trace ID"|N2
-    N3["RDS Subsegment"]
-    N2 --> N3
-    N4["Redis Subsegment"]
-    N2 --> N4
-    N5["Payment HTTP Subsegment"]
-    N2 --> N5
-    N6["X-Ray / ADOT Collector"]
-    N1 --> N6
-    N2 --> N6
+    accTitle: ALB의 추적 헤더와 App의 Trace 수집
+    Client["Client"] --> ALB["ALB · X-Amzn-Trace-Id 추가 / 갱신"]
+    ALB -->|"HTTP 요청"| App["계측한 Order App · Segment / Span"]
+    App --> DB["RDS 호출 · Subsegment / Span"]
+    App --> Redis["Redis 호출 · Subsegment / Span"]
+    App --> Payment["Payment HTTP 호출 · Subsegment / Span"]
+    App -. "Trace 내보내기" .-> Collector["ADOT Collector"]
+    Collector --> XRay["X-Ray"]
 ```
+
+ALB는 자체 Segment를 X-Ray에 전송하지 않는다. 애플리케이션 계측과 전파 형식 설정이 필요하다. [AWS X-Ray와 ALB](https://docs.aws.amazon.com/xray/latest/devguide/xray-services-elb.html)
 
 흐름은 다음 순서로 이해한다.
 

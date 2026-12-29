@@ -73,14 +73,14 @@ flowchart TD
     N4["Task"]
     N3 -->|"Task Placement"|N4
     N5["ENI (awsvpc)"]
-    N4 --> N5
+    N4 --- N5
     N6["CPU / Memory"]
-    N4 --> N6
+    N4 --- N6
     N7["Container Runtime"]
     N4 --> N7
     N8["Java Process :8080"]
     N7 --> N8
-    N9["ALB Target Group"]
+    N9["ALB · 등록 Target 선택"]
     N9 --> N8
 ```
 1. ECS가 Task Definition에 지정된 Image를 ECR에서 Pull한다.

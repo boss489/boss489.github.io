@@ -66,7 +66,14 @@ sequenceDiagram
     P3-->>P1: product
     P1->>P2: SET p:1 #60;product#62; / EX 300
     P1-->>P0: product
-    Note over P2: 300초 뒤 / 키 만료
+    Note over P2: SET 이후 300초 경과 · 키 만료
+    P0->>P1: 다음 상품 조회
+    P1->>P2: GET p:1
+    P2-->>P1: Cache Miss
+    P1->>P3: SELECT product
+    P3-->>P1: product
+    P1->>P2: SET p:1 value EX 300
+    P1-->>P0: product
 ```
 
 1. 애플리케이션이 Cache Miss를 확인한다.

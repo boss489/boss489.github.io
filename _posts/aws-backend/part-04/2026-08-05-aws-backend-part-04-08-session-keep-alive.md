@@ -136,21 +136,21 @@ Keep Alive는 TCP 연결을 요청마다 새로 만들지 않고 재사용하는
 연결 생성 비용을 줄이지만, 너무 오래 유지하면 리소스를 점유할 수 있다.
 
 ```mermaid
-flowchart TD
-    N0["연결 재사용 없음"]
-    N1["Request 1: TCP + TLS + HTTP"]
-    N0 --> N1
-    N2["Request 2: TCP + TLS + HTTP"]
-    N0 --> N2
-    N3["Keep Alive"]
-    N4["TCP + TLS"]
-    N3 --> N4
-    N5["Request 1"]
-    N4 --> N5
-    N6["Request 2"]
-    N4 --> N6
-    N7["Request 3"]
-    N4 --> N7
+sequenceDiagram
+    accTitle: HTTP 1.1 Keep Alive 연결 재사용 예
+    participant Client
+    participant Server
+    Note over Client,Server: 재사용 없음 · 요청마다 새 연결
+    Client->>Server: TCP / TLS 연결 1 · 요청 1
+    Server-->>Client: 응답 1 · 연결 종료
+    Client->>Server: TCP / TLS 연결 2 · 요청 2
+    Server-->>Client: 응답 2 · 연결 종료
+    Note over Client,Server: Keep Alive · 같은 연결에서 순차 요청
+    Client->>Server: TCP / TLS 연결
+    Client->>Server: 요청 1
+    Server-->>Client: 응답 1
+    Client->>Server: 요청 2
+    Server-->>Client: 응답 2
 ```
 
 HTTP/1.1에서는 지속 연결이 일반적이며 여러 요청이 같은 TCP 연결을 순차적으로 사용할 수 있다.
@@ -195,14 +195,19 @@ Spring Boot 내장 서버, Reverse Proxy, HTTP Client도 각각 연결 관련 Ti
 
 ```mermaid
 sequenceDiagram
+    accTitle: Keep Alive 종료와 재사용이 겹치는 502 사례
     participant Client
     participant ALB
     participant App
-    ALB->>App: 1. 연결 생성
-    App--xALB: 2. App이 연결을 먼저 종료
-    ALB-xApp: 3. 기존 연결 재사용 시도
-    ALB-->>Client: 4. 502 응답
+    Note over ALB,App: 앞선 요청의 연결이 유휴 상태
+    Client->>ALB: 새 요청
+    Note over App: App의 Keep Alive Timeout 도달
+    ALB->>App: 종료와 겹친 기존 연결 재사용
+    App--xALB: 연결 종료 / TCP RST
+    ALB-->>Client: 502 Bad Gateway
 ```
+
+ALB가 정상적인 종료를 확인한 뒤에는 새 연결을 만들 수 있다. 종료와 재사용의 경쟁이 있는 실패 사례를 그린 것이다.
 
 일반적으로 Target의 Keep Alive Timeout을 ALB Idle Timeout보다 충분히 길게 설정하여 ALB가 먼저 유휴 연결을 정리하게 한다.
 

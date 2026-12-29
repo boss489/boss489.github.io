@@ -59,37 +59,20 @@ Task를 늘려도 Aurora Writer와 Connection 수가 한계면 처리량은 늘�
 
 ```mermaid
 flowchart TD
-    N0["ALB"]
-    N1["ECS AZ-a"]
-    N0 -->|"healthy targets only"|N1
-    N2["bounded pool"]
-    N1 --> N2
-    N3["Aurora"]
-    N2 --> N3
-    N4["ECS AZ-b"]
-    N0 -->|"healthy targets only"|N4
-    N4 --> N2
-    N5["Redis"]
-    N2 --> N5
-    N6["Queue"]
-    N7["autoscaled workers"]
-    N6 --> N7
-    N8["downstream"]
-    N7 --> N8
-    N9["saturation signals"]
-    N7 --> N9
-    N10["backpressure"]
-    N9 --> N10
-    N10 --> N6
-    N11["Metrics"]
-    N12["RPS, p95/p99, errors, saturation"]
-    N11 --> N12
-    N13["Failure test"]
-    N14["task / AZ / dependency loss"]
-    N13 --> N14
+    accTitle: AZ별 App과 각 인스턴스의 연결 제한
+    ALB["ALB"] -->|"정상 대상 우선"| A["ECS AZ-a · 자체 DB / Redis Pool 상한"]
+    ALB -->|"정상 대상 우선"| B["ECS AZ-b · 자체 DB / Redis Pool 상한"]
+    A --> DB["Aurora"]
+    B --> DB
+    A --> Redis["Redis"]
+    B --> Redis
+    Workers["자동 확장 Worker · 동시성 상한"] -->|"메시지 수신"| Q["Queue"]
+    Workers --> Down["Downstream"]
+    Down -. "포화·지연 신호" .-> Backpressure["Backpressure · 수신·동시 처리량 축소"]
+    Backpressure -. "적용" .-> Workers
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+Pool은 각 App 프로세스가 소유한다. 전체 DB 연결 수는 Task 수와 Pool 상한을 함께 계산해야 한다. ALB의 모든 등록 대상이 Unhealthy이면 fail-open할 수 있으므로 애플리케이션에도 과부하 보호가 필요하다.
 
 ---
 

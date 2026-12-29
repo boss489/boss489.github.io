@@ -244,6 +244,8 @@ summary::after{content:"";border-right:2px solid;border-bottom:2px solid;transfo
 .diagram-scroll{overflow:auto;padding:20px 12px;max-width:100%;line-height:normal;letter-spacing:0}
 .diagram-scroll:focus-visible{outline-offset:-3px}
 .diagram-scroll svg{display:block;margin:auto}
+.diagram{--mermaid-loopTextColor:var(--ink);--mermaid-labelBoxBorderColor:var(--link)}
+.diagram svg .diagram-label-bg{fill:var(--bg)}
 .diagram-source{border-top:1px solid var(--line);font-size:.88rem}
 .diagram-source summary{padding:10px 16px;color:var(--link)}
 .diagram-source .snippet{margin:0 12px 12px}

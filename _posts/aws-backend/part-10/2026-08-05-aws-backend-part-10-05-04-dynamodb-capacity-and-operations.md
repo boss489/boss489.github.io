@@ -71,14 +71,11 @@ Query는 한 Query가 읽은 Item들의 **총 크기**를 기준으로 4KB 단�
 
 1KB Item 100개가 Query 조건에 의해 읽혔다고 단순 가정:
 
-```mermaid
-flowchart TD
-    N0["총 약 100KB"]
-    N1["100 / 4 = 25"]
-    N0 --> N1
-    N2["Strong Read 약 25 RCU 수준"]
-    N1 --> N2
-```
+| 계산 단계 | 값 |
+|---|---|
+| Query 1회가 읽은 Item 크기의 합 | 100KB로 가정 |
+| Strong Read 소비량 계산 | ceil(100 / 4) = 25 read units |
+| 같은 Query를 초당 1회 지속 | 약 25 RCU 필요 |
 
 즉:
 
@@ -90,14 +87,10 @@ flowchart TD
 
 10KB Item 하나 Strong Read:
 
-```mermaid
-flowchart TD
-    N0["10KB"]
-    N1["4KB 단위 올림"]
-    N0 --> N1
-    N2["3 RCU"]
-    N1 --> N2
-```
+| 조건 | 소비량 / 처리 용량 |
+|---|---|
+| 10KB Item의 Strong Read 1회 | ceil(10 / 4) = 3 read units |
+| 같은 읽기를 초당 1회 지속 | 3 RCU 필요 |
 
 쓰기에서는 1KB 단위가 핵심이다.
 
@@ -107,32 +100,21 @@ flowchart TD
 
 일반적인 Write Capacity는 Item 크기를 1KB 단위로 올림한다.
 
-```mermaid
-flowchart TD
-    N0["500B"]
-    N1["1 WCU"]
-    N0 --> N1
-    N2["1KB"]
-    N2 --> N1
-    N3["1.5KB"]
-    N4["2 WCU"]
-    N3 --> N4
-    N5["3KB"]
-    N6["3 WCU"]
-    N5 --> N6
-```
+| 일반 쓰기 Item 크기 | 1회 소비 write units |
+|---|---|
+| 500B | 1 |
+| 1KB | 1 |
+| 1.5KB | 2 |
+| 3KB | 3 |
+
+이 쓰기를 초당 1회 지속하면 각각 같은 숫자의 WCU가 필요하다. Transaction 쓰기는 별도 계산한다.
 
 기억:
 
-```mermaid
-flowchart TD
-    N0["Read"]
-    N1["4KB 단위"]
-    N0 --> N1
-    N2["Write"]
-    N3["1KB 단위"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| Read | 4KB 단위 |
+| Write | 1KB 단위 |
 
 ---
 
@@ -165,12 +147,10 @@ Query 사용
 
 ```mermaid
 flowchart TD
-    N0["KeyCondition"]
-    N1["먼저 Item 평가"]
-    N0 --> N1
-    N2["FilterExpression"]
-    N3["그 후 결과 제거"]
-    N2 --> N3
+    accTitle: Query의 Key 조건과 사후 Filter 순서
+    Key["KeyCondition으로 읽을 범위 선택"] --> Read["Item 읽기 · Capacity 소비"]
+    Read --> Filter["FilterExpression 적용"]
+    Filter --> Result["통과한 Item만 응답"]
 ```
 
 예:
@@ -199,15 +179,10 @@ Sparse GSI
 
 Filter가 있을 때:
 
-```mermaid
-flowchart TD
-    N0["ScannedCount"]
-    N1["Filter 전에 평가된 수"]
-    N0 --> N1
-    N2["Count"]
-    N3["Filter 후 반환 수"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| ScannedCount | Filter 전에 평가된 수 |
+| Count | Filter 후 반환 수 |
 
 ```text
 ScannedCount = 10000
@@ -322,27 +297,19 @@ Throttling/일시 오류에는 SDK Retry가 도움을 줄 수 있다.
 
 ```mermaid
 flowchart TD
-    N0["실패"]
-    N1["대기"]
-    N0 --> N1
-    N2["Retry"]
-    N1 --> N2
-    N3["더 길게 대기"]
-    N2 --> N3
+    accTitle: 한도가 있는 Backoff 재시도
+    Call["요청"] --> Result{"결과"}
+    Result -->|"성공"| Done["완료"]
+    Result -->|"재시도 불가 오류"| Stop["오류 반환"]
+    Result -->|"일시 오류 / Throttling"| Budget{"횟수·시간 예산이 남았는가?"}
+    Budget -->|"아니오"| Stop
+    Budget -->|"예"| Wait["상한이 있는 지수 Backoff + Jitter"]
+    Wait --> Call
 ```
 
 Jitter도 여러 Client의 동시 재시도를 완화한다.
 
-하지만:
-
-```mermaid
-flowchart TD
-    N0["잘못된 Hot Key 설계"]
-    N1["Retry로 해결"]
-    N0 --> N1
-```
-
-은 근본 해결이 아니다.
+잘못된 Hot Key 설계는 Retry만으로 해결되지 않는다. Key와 트래픽 분산 방식을 함께 검토한다.
 
 ---
 
@@ -360,15 +327,10 @@ PRODUCT$102 / META
 
 Query와 다르다.
 
-```mermaid
-flowchart TD
-    N0["BatchGet"]
-    N1["정확한 Key 묶음"]
-    N0 --> N1
-    N2["Query"]
-    N3["같은 PK 아래 범위"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| BatchGet | 정확한 Key 묶음 |
+| Query | 같은 PK 아래 범위 |
 
 Batch 응답에는 `UnprocessedKeys`가 있을 수 있으므로 재시도를 고려한다.
 
@@ -413,13 +375,15 @@ Transaction은 일반 Batch보다 강한 의미와 추가 비용/제약이 있�
 ```mermaid
 flowchart TD
     N0["DynamoDB Update"]
-    N1["Stream"]
+    N1["Stream · 변경 레코드"]
     N0 --> N1
     N2["Lambda / Consumer"]
     N1 --> N2
     N3["후속 처리"]
     N2 --> N3
 ```
+
+Streams Consumer나 Lambda Event Source Mapping이 레코드를 읽어 후속 처리를 실행한다. 중복 전달을 고려해 멱등하게 처리한다.
 
 활용:
 
@@ -501,15 +465,10 @@ ProjectionExpression은 응답/네트워크를 줄이는 데 도움을 줄 수 �
 
 이미지/대형 문서는 일반적으로:
 
-```mermaid
-flowchart TD
-    N0["DynamoDB"]
-    N1["Metadata / S3 Key"]
-    N0 --> N1
-    N2["S3"]
-    N3["실제 Object"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| DynamoDB | Metadata / S3 Key |
+| S3 | 실제 Object |
 
 처럼 역할을 나눈다.
 
@@ -586,7 +545,7 @@ flowchart TD
     N1["Base Table"]
     N0 --> N1
     N2["GSI 갱신"]
-    N1 --> N2
+    N1 -->|"비동기 반영"| N2
 ```
 
 따라서 GSI는:
@@ -754,13 +713,10 @@ Streams는 DynamoDB 변경을 후속 시스템으로 전달할 때 유용하다.
 
 ```mermaid
 flowchart TD
-    N0["DynamoDB"]
-    N1["Streams"]
-    N0 --> N1
-    N2["Consumer"]
-    N1 --> N2
-    N3["OpenSearch / Cache / 다른 저장소"]
-    N2 --> N3
+    accTitle: DynamoDB Streams를 읽는 Consumer
+    DB["DynamoDB 변경"] --> Stream["Streams 레코드"]
+    Consumer["Consumer / Lambda Event Source Mapping"] -->|"레코드 읽기"| Stream
+    Consumer -->|"변경 반영"| Destination["OpenSearch / Cache / 다른 저장소"]
 ```
 
 하지만 이것을:
@@ -791,11 +747,10 @@ DynamoDB Streams는 변경 레코드의 순서를 이해할 때 **Item/Shard 단
 
 ```mermaid
 flowchart TD
-    N0["ORDER$1000 상태 변경"]
-    N1["Stream"]
-    N0 --> N1
-    N2["Search Index 갱신"]
-    N1 --> N2
+    accTitle: 주문 변경을 검색 인덱스에 반영
+    Order["ORDER$1000 상태 변경"] --> Stream["DynamoDB Streams"]
+    Consumer["멱등한 Consumer"] -->|"레코드 읽기"| Stream
+    Consumer --> Search["Search Index 갱신"]
 ```
 
 Consumer가 같은 이벤트를 다시 처리해도:

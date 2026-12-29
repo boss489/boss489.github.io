@@ -39,20 +39,17 @@ Health Check는 각 Target의 준비 상태를 자동으로 확인하여 비정�
 
 Health Check는 ALB가 Target이 정상인지 주기적으로 확인하는 기능이다.
 
-정상 대상에게만 사용자 요청을 전달한다.
+정상 Target이 있으면 해당 대상으로 사용자 요청을 전달한다. 모든 등록 Target이 Unhealthy이면 fail-open으로 비정상 대상에도 요청을 보낼 수 있다.
 
 ```mermaid
 flowchart TD
-    N0["ALB"]
-    N1["App A: 200 Healthy"]
-    N0 -->|"GET /actuator/health/readiness"|N1
-    N2["App B: 503 Unhealthy"]
-    N0 -->|"GET /actuator/health/readiness"|N2
-    N3["App C: 200 Healthy"]
-    N0 -->|"GET /actuator/health/readiness"|N3
-    N4["사용자 요청"]
-    N4 --> N1
-    N4 --> N3
+    accTitle: 사용자 요청과 Health Check의 경로
+    User["사용자"] --> ALB["ALB"]
+    ALB -->|"요청"| A["App A · Healthy"]
+    ALB -->|"요청"| C["App C · Healthy"]
+    ALB -. "Readiness 검사" .-> A
+    ALB -. "Readiness 검사" .-> B["App B · Unhealthy"]
+    ALB -. "Readiness 검사" .-> C
 ```
 
 Health Check는 알림만 만드는 기능이 아니라 실제 라우팅 대상을 바꾼다.
@@ -65,18 +62,17 @@ Target Group마다 프로토콜, 포트, 경로, 검사 주기, Timeout, 임계�
 
 각 ALB 노드는 등록된 Target에 주기적으로 Health Check 요청을 보낸다.
 
-연속 성공 횟수가 Healthy Threshold에 도달하면 Target을 정상으로 판단한다.
+새로 등록한 Target은 첫 Health Check 성공으로 Healthy가 된다. Unhealthy에서 회복할 때는 Healthy Threshold만큼 연속 성공해야 한다.
 
-연속 실패 횟수가 Unhealthy Threshold에 도달하면 해당 Target으로의 요청 전달을 중단한다.
+연속 실패 횟수가 Unhealthy Threshold에 도달하면 Unhealthy로 전환한다. 정상 대상이 남아 있으면 이 대상으로의 일반 요청 전달을 중단한다.
 
 ```mermaid
 flowchart TD
-    N0["Initial"]
-    N1["Healthy"]
-    N0 -->|"연속 성공"|N1
-    N2["Unhealthy"]
-    N1 -->|"연속 실패"|N2
-    N2 -->|"다시 연속 성공"|N1
+    accTitle: ALB Target의 주요 Health 상태 전이
+    Initial["Initial"] -->|"첫 Health Check 성공"| Healthy["Healthy"]
+    Initial -->|"초기 검사 실패 판정"| Unhealthy["Unhealthy"]
+    Healthy -->|"UnhealthyThresholdCount 연속 실패"| Unhealthy
+    Unhealthy -->|"HealthyThresholdCount 연속 성공"| Healthy
 ```
 
 한 번의 일시적 실패로 상태가 계속 바뀌는 것을 막기 위해 임계값을 사용한다.
@@ -88,7 +84,7 @@ flowchart TD
 | Path | 검사 Endpoint | 404 응답 |
 | Timeout | 응답 대기 시간 | 느린 서버 오판 |
 | Interval | 검사 주기 | 감지 지연 또는 요청 증가 |
-| Healthy Threshold | 정상 전환 성공 횟수 | 배포 투입 지연 |
+| Healthy Threshold | Unhealthy에서 회복할 때의 연속 성공 횟수 | 복귀 지연 |
 | Unhealthy Threshold | 비정상 전환 실패 횟수 | 제거 지연 |
 | Success Codes | 정상 HTTP 코드 범위 | Redirect를 실패로 판정 |
 
@@ -177,7 +173,7 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 # 배포와 Health Check
 
-새 버전을 배포했는데 Health Check가 실패하면 ALB는 해당 대상에 트래픽을 보내지 않는다.
+정상인 기존 Target을 유지한 채 배포하면 ALB는 Health Check를 통과한 새 Target에 요청을 분산한다.
 
 이 동작은 초기화되지 않은 서버가 사용자 요청을 받는 것을 막는다.
 
@@ -212,11 +208,11 @@ Health Endpoint는 실제 사용자 요청보다 단순하고 빠르게 응답�
 
 # 장애 사례
 
-## 모든 Target이 비정상이라 ALB 503이 발생하는 경우
+## 모든 Target이 비정상이 되는 경우
 
 Health Check 경로의 404, Security Group 차단, 포트 불일치, 시작 실패를 확인한다.
 
-대상 상태의 Reason Code와 Spring Boot 시작 로그를 함께 본다.
+대상 상태의 Reason Code와 Spring Boot 시작 로그를 함께 본다. 모두 Unhealthy이면 fail-open이 발생할 수 있다. ALB 자체 503은 미등록 Target이나 모두 unused인 상태 등과 구분한다. [공식 Health Check 동작](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
 
 ## Redirect 때문에 실패하는 경우
 
@@ -245,7 +241,7 @@ Health 경로의 접근 정책을 명시하고 실제 ALB 경로에서 응답을
 - Liveness는 재시작 판단, Readiness는 트래픽 수신 판단에 사용한다.
 - ALB에는 일반적으로 Actuator의 Readiness Endpoint를 연결한다.
 - Health Endpoint는 상세 정보를 노출하지 않고 빠르게 응답해야 한다.
-- 모든 Target이 비정상이면 ALB 503이 발생할 수 있다.
+- 모든 등록 Target이 Unhealthy이면 fail-open할 수 있으므로 App의 과부하 보호도 필요하다.
 - 배포 시 새 Target의 Health Check 통과 후 구버전을 제거한다.
 
 ---

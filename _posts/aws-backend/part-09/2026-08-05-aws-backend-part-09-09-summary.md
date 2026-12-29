@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 09. Part 9 Summary
 ## Kubernetes 핵심 정리
 
-![Kubernetes workload](/assets/aws-backend/kubernetes-workload.png)
-
 ---
 
 # 핵심 개념

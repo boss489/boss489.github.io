@@ -58,22 +58,14 @@ Systemd는 Unit 사이의 의존 관계를 계산하고 서비스 프로세스�
 
 ```mermaid
 flowchart TD
-    N0["Linux Boot"]
-    N1["systemd"]
-    N0 --> N1
-    N2["network-online.target"]
-    N1 --> N2
-    N3["my-api.service"]
-    N2 --> N3
-    N1 --> N3
-    N4["Environment"]
-    N3 --> N4
-    N5["ExecStart"]
-    N3 --> N5
-    N6["Restart Policy"]
-    N3 --> N6
-    N7["journald"]
-    N3 --> N7
+    accTitle: systemd 서비스 실행과 설정 관계
+    Boot["Linux Boot"] --> Systemd["systemd"]
+    Systemd -->|"Unit 시작"| Unit["my-api.service"]
+    Network["network-online.target"] -. "Wants / After 설정 시 의존" .-> Unit
+    Env["Environment"] -. "환경 변수" .-> Unit
+    Restart["Restart Policy"] -. "재시작 설정" .-> Unit
+    Unit -->|"ExecStart"| Process["Java Process"]
+    Process -->|"stdout / stderr"| Logs["journald"]
 ```
 
 Unit 파일을 `enable`하면 부팅 Target에 연결되고 `start`하면 현재 세션에서 즉시 실행된다.

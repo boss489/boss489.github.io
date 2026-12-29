@@ -51,8 +51,6 @@ S3는 VPC 내부에 배치하는 서버가 아니라 **VPC 밖에서 동작하�
 
 S3는 객체의 생성, 덮어쓰기, 삭제와 목록 조회에 대해 강한 일관성(**strong read-after-write consistency**)을 제공한다.
 
-![S3 file service](/assets/aws-backend/s3-file-service.png)
-
 ---
 
 # 저장 방식 비교
@@ -77,16 +75,21 @@ S3는 일반 디렉터리 구조 대신 Bucket 안에서 Object Key로 객체를
 일반적인 파일 서비스는 애플리케이션이 메타데이터를 관리하고 S3가 실제 바이트 데이터를 보관하는 구조이다.
 
 ```mermaid
-flowchart TD
-    N0["Browser"]
-    N1["Spring Boot"]
-    N0 -->|"업로드 요청"|N1
-    N2["Database"]
-    N1 -->|"메타데이터"|N2
-    N3["S3 Bucket"]
-    N1 -->|"PutObject"|N3
-    N3 -->|"GetObject 또는 CloudFront"|N0
+sequenceDiagram
+    accTitle: API를 경유하는 파일 업로드 예
+    participant Browser
+    participant API as Spring Boot
+    participant S3
+    participant DB
+    Browser->>API: 파일 업로드
+    API->>DB: 메타데이터 PENDING 저장
+    API->>S3: PutObject
+    S3-->>API: 저장 성공
+    API->>DB: 메타데이터 COMPLETED 저장
+    API-->>Browser: 파일 식별자 응답
 ```
+
+S3와 DB 변경은 원자적이지 않으므로 실패 시 미완료 상태를 복구한다. 다운로드는 권한 확인 뒤 S3 GetObject나 CloudFront 요청으로 별도로 수행한다.
 
 1. 브라우저가 파일과 업무 정보를 애플리케이션에 전달한다.
 2. 애플리케이션은 인증, 확장자, 크기와 권한을 검증한다.

@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 09. Part 4 Summary
 ## Request Flow 핵심 정리
 
-![Request flow](/assets/aws-backend/request-flow.png)
-
 ---
 
 # 핵심 개념

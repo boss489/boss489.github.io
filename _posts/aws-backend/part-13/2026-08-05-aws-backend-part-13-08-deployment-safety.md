@@ -31,19 +31,13 @@ Deployment Safety는 배포 전후의 호환성, 제한 노출, 자동 검증, �
 # 전체 흐름
 ```mermaid
 flowchart TD
-    N0["Expand Schema"]
-    N1["Deploy Compatible Code"]
-    N0 --> N1
-    N2["Feature Flag Off"]
-    N1 --> N2
-    N3["Canary Traffic + Smoke"]
-    N2 --> N3
-    N4["Alarm Gate"]
-    N3 --> N4
-    N5["Full Traffic"]
-    N4 --> N5
-    N6["Contract Schema Later"]
-    N5 --> N6
+    accTitle: 호환성을 유지하는 단계적 배포
+    Expand["Expand Schema · 기존 코드와 호환"] --> Deploy["Feature Flag가 꺼진 새 코드 배포"]
+    Deploy --> Canary["일부 요청에 기능 활성화 · Smoke Test"]
+    Canary --> Gate{"오류·지연·호환성 기준 통과?"}
+    Gate -->|"예"| Full["전체 트래픽으로 확대"]
+    Gate -->|"아니오"| Revert["기능 비활성화 · 안전한 롤백"]
+    Full --> Contract["구버전 종료 확인 후 Contract Schema"]
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

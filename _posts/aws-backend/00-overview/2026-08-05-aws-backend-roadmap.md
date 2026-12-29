@@ -40,24 +40,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["Route 53"]
-    N0 --> N1
-    N2["CloudFront"]
-    N1 --> N2
-    N3["ALB"]
-    N2 --> N3
-    N4["ECS / EC2 (Spring Boot)"]
-    N3 --> N4
-    N5["Redis"]
-    N4 --> N5
-    N6["Aurora"]
-    N4 --> N6
-    N7["S3"]
-    N4 --> N7
-    N8["CloudWatch & IAM"]
-    N8 -->|"관측·권한 관리"|N4
+    accTitle: 웹 요청과 운영 기능의 관계
+    User["사용자 브라우저"] -. "주소 조회 · 응답" .-> DNS["DNS Resolver / Route 53"]
+    User -->|"HTTPS"| CDN["CloudFront"]
+    CDN -->|"원본 요청"| ALB["ALB"]
+    ALB --> App["ECS / EC2 · Spring Boot"]
+    App --> Redis["Redis"]
+    App --> Aurora["Aurora"]
+    App --> S3["S3"]
+    App -. "로그·메트릭" .-> CW["CloudWatch"]
+    IAM["IAM Role / Policy"] -. "권한 설정" .-> App
 ```
+
+점선은 DNS 조회·운영·설정 관계다. DNS 서버가 HTTP 요청을 CloudFront로 중계하지는 않는다.
 
 ---
 
@@ -457,29 +452,25 @@ Spring Boot 서비스를 처음부터 AWS에 구축한다.
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["Route 53 (DNS)"]
-    N0 --> N1
-    N2["CloudFront (CDN)"]
-    N1 --> N2
-    N3["WAF (선택사항)"]
-    N2 --> N3
-    N4["ALB"]
-    N3 --> N4
-    N5["ECS Task · Spring Boot (AZ-a)"]
-    N4 --> N5
-    N6["ECS Task · Spring Boot (AZ-b)"]
-    N4 --> N6
-    N7["ElastiCache (Redis)"]
-    N5 --> N7
-    N6 --> N7
-    N8["Aurora (Writer / Reader)"]
-    N5 --> N8
-    N6 --> N8
-    N9["S3"]
-    N5 --> N9
-    N6 --> N9
-    N10["CloudWatch / IAM / Secrets Manager"]
-    N10 -->|"관측·권한·비밀 관리"|N5
-    N10 -->|"관측·권한·비밀 관리"|N6
+    accTitle: 두 AZ에 배치한 웹 서비스
+    User["사용자"] -. "DNS 조회" .-> DNS["Resolver / Route 53"]
+    User -->|"HTTPS"| CDN["CloudFront"]
+    WAF["WAF Web ACL"] -. "연결하여 요청 검사" .-> CDN
+    CDN -->|"원본 요청"| ALB["ALB"]
+    ALB --> A["ECS Task · AZ-a"]
+    ALB --> B["ECS Task · AZ-b"]
+    A --> Redis["ElastiCache Redis"]
+    B --> Redis
+    A --> DB["Aurora Writer / Reader"]
+    B --> DB
+    A --> S3["S3"]
+    B --> S3
+    A -. "관측 데이터" .-> CW["CloudWatch"]
+    B -. "관측 데이터" .-> CW
+    IAM["Task Role"] -. "권한" .-> A
+    IAM -. "권한" .-> B
+    A -->|"비밀 조회"| SM["Secrets Manager"]
+    B -->|"비밀 조회"| SM
 ```
+
+WAF는 CloudFront에 연결한 예다. ALB에 연결할 수도 있으며 별도의 중계 서버를 추가하는 구조는 아니다.

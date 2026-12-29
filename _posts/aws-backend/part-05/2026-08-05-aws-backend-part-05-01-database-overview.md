@@ -49,8 +49,6 @@ RDS는 여러 상용·오픈 소스 관계형 데이터베이스 엔진의 프�
 
 Aurora는 MySQL 또는 PostgreSQL과 호환되면서 컴퓨팅과 분산 스토리지 계층을 분리한 AWS의 관계형 데이터베이스 엔진이다.
 
-![Database operations](/assets/aws-backend/database-operations.png)
-
 ---
 
 # 전체 구조
@@ -59,22 +57,17 @@ Part 4에서 ALB가 Spring Boot 서버로 요청을 전달하는 흐름을 배�
 
 ```mermaid
 flowchart TD
-    N0["사용자"]
-    N1["ALB"]
-    N0 --> N1
-    N2["Spring Boot API"]
-    N1 --> N2
-    N3["DB Endpoint"]
-    N2 -->|"JDBC 연결"|N3
-    N4["Writer / Primary"]
-    N3 --> N4
-    N5["Standby"]
-    N4 -->|"동기 복제"|N5
-    N6["Read Replica"]
-    N4 -->|"비동기 복제"|N6
-    N7["자동 백업 / 수동 스냅샷"]
-    N3 --> N7
+    accTitle: 일반 RDS Multi-AZ DB 인스턴스와 Read Replica
+    User["사용자"] --> ALB["ALB"]
+    ALB --> App["Spring Boot API"]
+    App -->|"Primary 엔드포인트로 JDBC 연결"| Primary["RDS Primary"]
+    Primary -->|"동기 복제"| Standby["다른 AZ의 Standby · 읽기 불가"]
+    Primary -->|"비동기 복제"| Replica["Read Replica · 별도 엔드포인트"]
+    App -->|"지연 허용 읽기"| Replica
+    Primary -. "백업 정책" .-> Backup["자동 백업 / 수동 스냅샷"]
 ```
+
+일반 RDS Multi-AZ DB 인스턴스 배포의 예다. Aurora의 공유 스토리지 구조 및 Multi-AZ DB 클러스터와 구분한다. 백업은 DNS 엔드포인트에서 생성되는 것이 아니다.
 
 Spring Boot는 고정된 DB 인스턴스 IP가 아니라 AWS가 제공하는 **엔드포인트 DNS 이름**으로 접속한다.
 

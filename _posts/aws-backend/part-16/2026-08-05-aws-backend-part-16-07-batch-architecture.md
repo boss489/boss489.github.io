@@ -59,30 +59,23 @@ Spring Batch Chunk는 일정 수를 읽고 처리하고 쓰며 Commit 지점을 
 
 ```mermaid
 flowchart TD
-    N0["EventBridge Schedule"]
-    N1["Step Functions (optional)"]
-    N0 --> N1
-    N2["ECS RunTask"]
-    N1 --> N2
-    N3["Spring Batch Job"]
-    N2 --> N3
-    N4["Reader"]
-    N3 --> N4
-    N5["Processor"]
-    N4 --> N5
-    N6["Writer"]
-    N5 --> N6
-    N7["chunk commit / checkpoint"]
-    N6 --> N7
-    N8["AWS Batch"]
-    N1 --> N8
-    N8 --> N3
-    N9["Failed item"]
-    N10["quarantine / alarm"]
-    N9 --> N10
+    accTitle: 배치 실행과 Chunk 실패 처리
+    Schedule["EventBridge Scheduler"] --> Orchestrate["Step Functions · 필요할 때 사용"]
+    Orchestrate -->|"ECS 방식 선택"| ECS["ECS RunTask"]
+    Orchestrate -->|"AWS Batch 방식 선택"| Batch["AWS Batch Job"]
+    ECS --> Job["Spring Batch Job"]
+    Batch --> Job
+    Job --> Read["Reader"]
+    Read --> Process["Processor"]
+    Process --> Write["Writer"]
+    Write -->|"성공"| Commit["Chunk Commit / Checkpoint"]
+    Process -->|"예외"| Policy["Retry / Skip / Fail 정책 평가"]
+    Write -->|"예외 · Chunk Rollback"| Policy
+    Policy -->|"Skip 허용"| Quarantine["격리 기록 · 경보"]
+    Policy -->|"복구 불가"| Failed["Job 실패 · 재시작 판단"]
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+Step Functions와 실행 서비스는 요구에 따라 선택한다. Skip은 허용한 예외에만 적용하고 정산 누락을 자동으로 정상 처리하지 않는다.
 
 ---
 

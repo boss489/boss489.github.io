@@ -64,16 +64,18 @@ Secret 값은 KMS로 암호화되지만 호출자는 `GetSecretValue`와 필요�
 # 조회 구조
 
 ```mermaid
-flowchart TD
-    N0["Spring Boot"]
-    N1["Secrets Manager"]
-    N0 -->|"Task Role 임시 자격 증명"|N1
-    N2["KMS Decrypt"]
-    N1 -->|"IAM + Resource Policy"|N2
-    N3["Secret Version AWSCURRENT"]
-    N2 --> N3
-    N4["짧은 수명의 애플리케이션 캐시"]
-    N3 --> N4
+sequenceDiagram
+    accTitle: Secrets Manager 조회 결과의 반환 경로
+    participant App as Spring Boot
+    participant SM as Secrets Manager
+    participant KMS
+    App->>SM: GetSecretValue · Task Role로 서명
+    Note over SM: IAM / Resource Policy 등 권한 확인
+    SM->>KMS: 암호화된 Data Key 복호화 요청
+    KMS-->>SM: 권한 확인 후 Data Key
+    Note over SM: Secret Version 복호화
+    SM-->>App: 요청한 Secret · 기본 AWSCURRENT
+    Note over App: 짧은 TTL로 애플리케이션 캐시
 ```
 
 Secret은 시작 시 한 번만 읽을지 실행 중 갱신할지 Rotation 주기와 장애 허용 범위로 결정한다.

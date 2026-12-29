@@ -35,10 +35,12 @@ RDB는 보통 데이터의 관계와 정규화에서 시작한다.
 flowchart TD
     N0["SHOP"]
     N1["TEMPLATE"]
-    N0 --> N1
+    N0 --- N1
     N2["CORNER"]
-    N1 --> N2
+    N1 --- N2
 ```
+
+선은 테이블 간 관계를 뜻한다. 요청이나 데이터 복제의 순서를 표현한 것은 아니다.
 
 DynamoDB는 먼저 **어떻게 조회할 것인가(Access Pattern)** 를 생각한다.
 
@@ -186,23 +188,13 @@ DynamoDBQueryExpression<Dshop> queryExpression =
 
 Expression 안의 placeholder다.
 
-```mermaid
-flowchart TD
-    N0["hk = :hk"]
-    N1[":hk"]
-    N0 --> N1
-    N2["DSHOP$21087"]
-    N1 --> N2
-```
+| Expression placeholder | 바인딩 값 |
+|---|---|
+| `:hk` | `DSHOP$21087` |
 
-```mermaid
-flowchart TD
-    N0["sk = :sk"]
-    N1[":sk"]
-    N0 --> N1
-    N2["TMPL_SEQ$886+2982"]
-    N1 --> N2
-```
+| Expression placeholder | 바인딩 값 |
+|---|---|
+| `:sk` | `TMPL_SEQ$886+2982` |
 
 ---
 
@@ -371,24 +363,14 @@ LSI
 
 ## 14. 핵심 판단표
 
-```mermaid
-flowchart TD
-    N0["정확한 PK만 있는 단순키 테이블"]
-    N1["GetItem"]
-    N0 --> N1
-    N2["정확한 PK + SK"]
-    N3["GetItem / load"]
-    N2 --> N3
-    N4["PK + SK 범위"]
-    N5["Query"]
-    N4 --> N5
-    N6["다른 조회 방향"]
-    N7["GSI/LSI 검토"]
-    N6 --> N7
-    N8["Key 없이 넓은 탐색"]
-    N9["Scan"]
-    N8 --> N9
-```
+| 항목 | 의미 |
+|---|---|
+| PK만 있는 테이블에서 정확한 PK | GetItem |
+| 복합키 테이블에서 정확한 PK + SK | GetItem / load |
+| 정확한 PK + SK 범위 | Query |
+| 다른 PK로 조회 | GSI 검토 |
+| 같은 PK에서 다른 정렬 기준 | LSI 또는 GSI 검토 |
+| Key 조건 없는 탐색 | Scan · 비용 주의 |
 
 ---
 

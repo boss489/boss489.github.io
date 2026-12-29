@@ -63,13 +63,15 @@ flowchart TD
     N6 --> N7
     N8["Pod"]
     N7 --> N8
-    N9["Ingress / ALB"]
+    N9["ALB · IP Target 모드"]
     N10["Service"]
-    N9 --> N10
-    N10 --> N8
+    N9 -->|"직접 요청"| N8
+    N10 -. "Endpoint 선택 정보" .-> N8
     N11["EKS Control Plane"]
     N11 --> N7
 ```
+
+ALB의 IP Target 모드 예다. Service는 대상 Pod를 선택하는 설정에 사용되며, 실제 요청은 ALB에서 Pod IP로 전달된다.
 
 ECS에서는 새 Task Definition Revision으로 Service를 갱신하고, EKS에서는 Deployment의 새 ReplicaSet으로 Pod를 교체한다.
 

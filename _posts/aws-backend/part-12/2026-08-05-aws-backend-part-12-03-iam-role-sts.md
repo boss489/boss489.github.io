@@ -57,17 +57,20 @@ Permission Policy가 넓어도 신뢰받지 않은 Principal은 Role을 맡을 �
 AWS Security Token Service는 Role 세션에 사용할 임시 Access Key ID, Secret Access Key, Session Token을 발급한다.
 
 ```mermaid
-flowchart TD
-    N0["Caller"]
-    N1["Role Trust Policy · Principal과 Condition 검사"]
-    N0 -->|"sts:AssumeRole"|N1
-    N2["STS Temporary Credentials"]
-    N1 -->|"허용"|N2
-    N3["AWS API"]
-    N2 -->|"AccessKey + SecretKey + SessionToken + Expiration"|N3
-    N4["Role Permission Policy와 전체 정책 평가"]
-    N3 --> N4
+sequenceDiagram
+    accTitle: STS 임시 자격 증명으로 API 호출
+    participant Caller
+    participant STS
+    participant Service as AWS 서비스
+    Caller->>STS: AssumeRole 요청
+    Note over STS: Trust Policy와 호출자 권한 등 평가
+    STS-->>Caller: Access Key / Secret / Session Token / 만료
+    Caller->>Service: 임시 자격 증명으로 서명한 API 요청
+    Note over Service: Role 권한과 적용 정책 평가
+    Service-->>Caller: 허용된 작업 결과 또는 거부
 ```
+
+Secret Access Key 자체를 API 요청에 싣는다는 뜻이 아니다. SDK가 서명을 생성하고 세션 토큰을 함께 사용한다.
 
 임시 자격 증명은 만료되므로 유출 시 공격 가능 시간이 장기 키보다 짧다.
 

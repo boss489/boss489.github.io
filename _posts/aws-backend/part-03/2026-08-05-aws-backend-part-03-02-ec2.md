@@ -60,21 +60,14 @@ EC2는 다음 요소와 함께 만들어진다.
 
 ```mermaid
 flowchart TD
-    N0["VPC"]
-    N1["Subnet (AZ)"]
-    N0 --> N1
-    N2["ENI"]
-    N1 --> N2
-    N3["EC2 Instance"]
-    N2 --> N3
-    N4["Instance Type"]
-    N3 --> N4
-    N5["Security Group"]
-    N2 --> N5
-    N6["EBS Root Volume"]
-    N3 --> N6
-    N7["AMI"]
-    N7 -->|"생성"|N6
+    accTitle: EC2와 연결 리소스
+    subgraph Subnet["VPC의 Subnet · 한 AZ"]
+        ENI["ENI"] ---|"연결"| EC2["EC2 Instance"]
+    end
+    SG["Security Group"] -. "ENI에 연결" .-> ENI
+    Type["Instance Type"] -. "CPU / Memory 설정" .-> EC2
+    EC2 ---|"연결 · 같은 AZ"| EBS["EBS Root Volume"]
+    AMI["AMI의 Snapshot"] -->|"볼륨 생성"| EBS
 ```
 
 AMI로부터 루트 볼륨이 생성되고, 선택한 Subnet에 ENI가 만들어져 Private IP를 받는다.
@@ -113,16 +106,18 @@ EC2는 상태를 가진다.
 
 ```mermaid
 flowchart TD
-    N0["pending"]
-    N1["running"]
-    N0 --> N1
-    N2["stopping"]
-    N1 --> N2
-    N3["stopped"]
-    N2 --> N3
-    N4["terminated"]
-    N3 --> N4
+    accTitle: EBS 기반 EC2의 주요 상태 전이
+    Pending["pending"] --> Running["running"]
+    Running -->|"Stop"| Stopping["stopping"]
+    Stopping --> Stopped["stopped"]
+    Stopped -->|"Start"| Pending
+    Running -->|"Terminate"| Shutting["shutting-down"]
+    Stopped -->|"Terminate"| Shutting
+    Shutting --> Terminated["terminated"]
+    Running -->|"Reboot · 상태 유지"| Running
 ```
+
+종료한 인스턴스는 다시 시작할 수 없다. [EC2 수명 주기](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) 기준의 주요 전이다.
 
 `stopped` 상태에서는 EBS 루트 볼륨이 남아 있을 수 있다.
 

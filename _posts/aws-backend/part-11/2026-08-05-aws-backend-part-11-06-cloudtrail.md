@@ -47,22 +47,19 @@ AWS CloudTrail은 AWS 계정의 API 호출과 콘솔 활동을 이벤트로 기�
 
 ```mermaid
 flowchart TD
-    N0["User / Role / AWS Service"]
-    N1["AWS Control Plane"]
-    N0 -->|"API call"|N1
-    N2["CloudTrail"]
-    N1 --> N2
-    N3["Event History"]
-    N2 --> N3
-    N4["Organization Trail"]
-    N2 --> N4
-    N5["S3 immutable archive"]
-    N4 --> N5
-    N6["CloudWatch Logs"]
-    N4 --> N6
-    N7["Alarm"]
-    N6 --> N7
+    accTitle: CloudTrail 이벤트의 보관과 경보
+    Principal["User / Role / AWS Service"] -->|"API 호출"| AWS["AWS 서비스"]
+    AWS -. "기록 대상 이벤트" .-> CT["CloudTrail"]
+    CT --> History["Event History · 최근 90일 Management Event"]
+    CT --> Trail["설정한 Organization Trail"]
+    Trail --> S3["중앙 S3 보관"]
+    Lock["Object Lock 등 별도 보존 통제"] -. "설정" .-> S3
+    Trail --> Logs["CloudWatch Logs · 선택적 전달"]
+    Logs --> Filter["Metric Filter"]
+    Filter --> Alarm["Alarm"]
 ```
+
+Trail을 S3로 보내는 것만으로 변경 불가능한 보관소가 되지는 않는다. Data Event도 필요한 리소스를 별도로 설정해야 한다.
 
 흐름은 다음 순서로 이해한다.
 

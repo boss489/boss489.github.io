@@ -39,19 +39,11 @@ Part 3의 핵심은 EC2가 어떤 구성 요소로 만들어지고, Spring Boot 
 
 ```mermaid
 flowchart TD
-    N0["AMI"]
-    N1["EC2 Instance"]
-    N0 --> N1
-    N2["EBS attached"]
-    N1 --> N2
-    N3["ENI attached"]
-    N2 --> N3
-    N4["Linux boot"]
-    N3 --> N4
-    N5["Docker or Systemd"]
-    N4 --> N5
-    N6["Spring Boot running"]
-    N5 --> N6
+    accTitle: EC2 프로비저닝과 애플리케이션 시작
+    AMI["AMI와 실행 설정 선택"] --> Provision["EC2 프로비저닝 · EBS / ENI 준비"]
+    Provision --> Boot["Linux 부팅"]
+    Boot --> Run["Docker 또는 systemd로 Spring Boot 실행"]
+    Run --> Health["ALB Health Check 통과 후 트래픽 수신"]
 ```
 
 ---

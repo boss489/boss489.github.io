@@ -54,8 +54,6 @@ EC2, ECS, RDS, ElastiCache와 같은 대부분의 AWS 리소스는 VPC 안에서
 
 다음 그림처럼 하나의 VPC 안에 여러 리소스가 배치된다.
 
-![VPC overview](/assets/aws-backend/network-overview.png)
-
 VPC를 만들면 다음과 같은 요소들을 구성할 수 있다.
 
 - 사용할 IP 주소 범위

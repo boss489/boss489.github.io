@@ -56,18 +56,15 @@ cache stampede는 인기 key가 동시에 만료되거나 cache가 비워질 때
 
 ```mermaid
 flowchart TD
-    N0["Spring Boot"]
-    N1["Redis client pool"]
-    N0 --> N1
-    N2["Configuration endpoint"]
-    N1 --> N2
-    N3["Primary / Replica / Shard"]
-    N2 --> N3
-    N4["memory / key / command"]
-    N3 --> N4
-    N5["source of truth such as RDS"]
-    N4 --> N5
+    accTitle: Redis 호출과 App의 DB 우회
+    App["Spring Boot"] --> Client["Redis Client · 연결 관리"]
+    Client -. "Cluster 구성 조회" .-> Config["Configuration Endpoint · Cluster Mode"]
+    Client -->|"키에 맞는 노드로 명령"| Redis["Redis Primary / Replica / Shard"]
+    Redis --- Check["Memory / Hot Key / Slow Command 점검"]
+    App -->|"Miss / 장애 · 제한된 우회"| DB["RDS 등 원본 저장소"]
 ```
+
+Cache Aside에서 DB를 조회하는 주체는 App이다. Redis가 자동으로 RDS에 요청을 전달하지 않는다. Cluster Mode를 쓰지 않으면 Primary / Reader Endpoint 등 해당 구성의 주소를 사용한다.
 
 Redis가 원본이 아니라 cache라면 Redis 복구뿐 아니라 원본 시스템 보호가 최우선이다.
 

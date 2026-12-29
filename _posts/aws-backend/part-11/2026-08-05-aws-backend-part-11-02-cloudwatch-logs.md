@@ -57,7 +57,7 @@ flowchart TD
     N3 --> N4
     N4 --> N2
     N5["retention 30 days"]
-    N2 --> N5
+    N2 --- N5
     N6["Logs Insights"]
     N2 --> N6
     N7["Metric Filter"]

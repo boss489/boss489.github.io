@@ -36,9 +36,9 @@ ALB의 `HTTPCode_ELB_5XX_Count`가 증가하고 Target Group의 HealthyHostCount
 
 ALB가 전달에 사용할 수 있는 Target을 찾지 못하면 ALB 자체가 503을 반환할 수 있다.
 
-Target 미등록, 잘못된 Target Group 전달 규칙, 모든 Target의 unhealthy 또는 unused 상태가 대표 원인이다.
+선택한 Target Group에 등록된 Target이 없거나 모두 unused인 경우가 대표 원인이다. 등록된 Target이 모두 unhealthy인 경우는 fail-open과 구분해 조사한다.
 
-Target 유형과 네트워크, health check 포트, 경로, 성공 코드 불일치도 가용 Target을 없앨 수 있다.
+Target 유형과 네트워크, Health Check 포트·경로·성공 코드 불일치도 점검한다. Health Check 실패만으로 ALB 자체 503을 설명하지는 못한다.
 
 과부하된 애플리케이션이 직접 503을 반환하는 경우에는 가용 Target이 없다는 뜻이 아니다.
 
@@ -52,16 +52,19 @@ Access Log에서 `elb_status_code=503`과 `target_status_code=-`이면 ALB 자�
 
 ```mermaid
 flowchart TD
-    N0["Client"]
-    N1["ALB listener rule"]
-    N0 --> N1
-    N2["Target Group"]
-    N1 --> N2
-    N3["registered + healthy Target"]
-    N2 --> N3
-    N4["Spring Boot readiness"]
-    N3 --> N4
+    accTitle: ALB 자체 503과 Target 상태의 구분
+    Request["요청 · Listener Rule 선택"] --> Registered{"선택한 그룹에 Target이 등록됐는가?"}
+    Registered -->|"아니오"| ELB503["ALB 자체 503"]
+    Registered -->|"예"| Usable{"모두 unused 상태인가?"}
+    Usable -->|"예"| ELB503
+    Usable -->|"아니오"| Health{"Healthy Target이 있는가?"}
+    Health -->|"예"| Healthy["Healthy Target으로 전달"]
+    Health -->|"등록 Target이 모두 Unhealthy"| FailOpen["Fail-open · Unhealthy Target에도 전달"]
+    Healthy --> App["App 응답 · App 자체 503 가능"]
+    FailOpen --> App
 ```
+
+주요 진단 분기다. 모든 Target이 Unhealthy라는 이유만으로 ALB 자체 503이 발생한다고 단정하지 않는다. [ALB 503 진단](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html), [Fail-open 동작](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html)
 
 Listener Rule이 올바른 Target Group을 가리켜도 그 그룹에 usable Target이 없으면 전달할 곳이 없다.
 

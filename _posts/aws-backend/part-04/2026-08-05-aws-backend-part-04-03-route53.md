@@ -63,17 +63,17 @@ Hosted Zone을 만들면 해당 Zone을 담당할 Name Server와 SOA 레코드�
 flowchart LR
     N0["Hosted Zone: example.com"]
     N1["NS example.com"]
-    N0 --> N1
+    N0 --- N1
     N2["SOA example.com"]
-    N0 --> N2
+    N0 --- N2
     N3["Alias api.example.com"]
-    N0 --> N3
+    N0 --- N3
     N4["ALB"]
-    N3 --> N4
+    N3 --- N4
     N5["TXT example.com"]
-    N0 --> N5
+    N0 --- N5
     N6["domain verification"]
-    N5 --> N6
+    N5 --- N6
 ```
 
 도메인 등록 기관에 Route 53의 NS 값을 설정해야 인터넷의 DNS 질의가 이 Hosted Zone으로 위임된다.
@@ -109,11 +109,12 @@ CNAME과 달리 루트 도메인에도 사용할 수 있다.
 
 ```mermaid
 flowchart TD
-    N0["api.example.com"]
-    N1["Internet-facing ALB"]
-    N0 -->|"Alias"|N1
-    N2["Target Group"]
-    N1 --> N2
+    accTitle: Route 53 Alias 참조와 별도의 HTTP 연결
+    Browser["Browser"] -. "DNS 질의 · 주소 응답" .-> Resolver["Resolver / Route 53"]
+    Alias["api.example.com Alias"] -. "참조 대상" .-> ALB["ALB"]
+    Resolver --- Alias
+    Browser -->|"HTTPS"| ALB
+    ALB -->|"선택한 Target"| App["Spring Boot"]
 ```
 
 ALB의 IP 주소는 변경될 수 있으므로 A 레코드에 현재 IP를 직접 저장하면 안 된다.
@@ -158,15 +159,13 @@ Route 53 Health Check는 공개 Endpoint, 계산된 상태, CloudWatch Alarm 등
 
 ```mermaid
 flowchart TD
-    N0["Route 53"]
-    N1["Primary Record · Health Check: Healthy"]
-    N0 --> N1
-    N2["Secondary Record"]
-    N0 --> N2
-    N3["Primary Unhealthy"]
-    N4["새 DNS 질의에 Secondary 응답"]
-    N3 --> N4
+    accTitle: DNS Failover의 응답 선택
+    Query["Route 53에 도달한 새 DNS 질의"] --> Health{"Primary가 Healthy인가?"}
+    Health -->|"예"| Primary["Primary 레코드 응답"]
+    Health -->|"아니오"| Secondary["정상 Secondary 레코드 응답"]
 ```
+
+Secondary가 정상인 경우의 단순화된 흐름이다. 기존 DNS 캐시와 연결은 TTL·연결 수명에 따라 남을 수 있으며, 두 대상이 모두 비정상인 경우의 응답 정책도 따로 확인해야 한다.
 
 Route 53 Health Check와 [ALB Target Group Health Check](/aws-backend/part-04/06-health-check/)는 목적이 다르다.
 

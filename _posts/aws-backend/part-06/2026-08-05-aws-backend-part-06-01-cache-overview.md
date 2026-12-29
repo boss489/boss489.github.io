@@ -47,8 +47,6 @@ Cache는 자주 읽는 데이터를 더 빠른 저장소에 임시로 저장하�
 
 Cache Hit 비율이 높을수록 DB 조회와 네트워크 왕복이 줄어들지만, 적중률만 높이려고 TTL을 무한히 늘리면 데이터 정합성이 나빠질 수 있다.
 
-![Cache patterns](/assets/aws-backend/cache-patterns.png)
-
 | 구분 | 역할 | 대표 저장소 |
 |------|------|-------------|
 | 원본 데이터 | 영속성과 정합성 보장 | Aurora, RDS |
@@ -64,20 +62,26 @@ Cache Hit 비율이 높을수록 DB 조회와 네트워크 왕복이 줄어들�
 
 ```mermaid
 sequenceDiagram
-    accTitle: 캐시 조회 흐름
-    accDescr: Client가 App에 상품을 요청하면 App은 Redis를 조회합니다. Cache Miss이면 DB에서 상품을 읽고 Redis에 60초 TTL로 저장한 뒤 응답합니다.
-    participant P0 as Client
-    participant P1 as App
-    participant P2 as Redis
-    participant P3 as DB
-    P0->>P1: GET /products/1
-    P1->>P2: GET p:1
-    P2-->>P1: Cache Miss
-    P1->>P3: SELECT product
-    P3-->>P1: product
-    P1->>P2: SET p:1 #60;product#62; / EX 60
-    P1-->>P0: 200 OK · product
+    accTitle: Cache Aside 읽기 · Hit와 Miss
+    participant Client
+    participant App
+    participant Redis
+    participant DB
+    Client->>App: GET product
+    App->>Redis: GET product:1
+    alt Cache Hit
+        Redis-->>App: product
+    else Cache Miss
+        Redis-->>App: nil
+        App->>DB: SELECT product
+        DB-->>App: product
+        App->>Redis: SET product:1 value EX 60
+        Redis-->>App: OK
+    end
+    App-->>Client: product
 ```
+
+호출이 성공하는 기본 경로다. 적재 실패·무효화 실패·동시성은 [Cache Consistency](/aws-backend/part-16/05-cache-consistency/)에서 다룬다.
 
 1. 클라이언트가 상품 조회를 요청한다.
 2. 애플리케이션이 Redis에서 키를 조회한다.

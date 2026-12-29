@@ -61,9 +61,9 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 flowchart TD
     N0["Internet"]
     N1["Route 53"]
-    N0 --> N1
-    N2["CloudFront / WAF"]
-    N1 --> N2
+    N0 -. "DNS 조회 · 응답" .-> N1
+    N2["CloudFront · 연결된 WAF로 검사"]
+    N0 -->|"HTTPS"| N2
     N3["ALB"]
     N2 --> N3
     N4["ECS API (AZ-a)"]
@@ -84,7 +84,7 @@ flowchart TD
     N5 --> N9
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+DNS는 주소를 알려 주며 사용자 HTTP 요청을 중계하지 않는다. WAF는 연결한 CloudFront 또는 ALB에서 요청을 검사한다. 점선은 조회·설정·관측 관계다.
 
 ---
 

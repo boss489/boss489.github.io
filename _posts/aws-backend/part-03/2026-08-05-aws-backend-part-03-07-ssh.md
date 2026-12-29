@@ -41,8 +41,6 @@ SSH(Secure Shell)는 원격 서버에 안전하게 접속하기 위한 프로토
 
 EC2 Linux 서버에 접속할 때 일반적으로 SSH를 사용한다.
 
-![SSH access](/assets/aws-backend/ssh-access.png)
-
 ---
 
 # SSH 접속 구조
@@ -50,18 +48,17 @@ EC2 Linux 서버에 접속할 때 일반적으로 SSH를 사용한다.
 클라이언트는 Private Key를 보관하고 EC2에는 대응하는 Public Key가 등록된다.
 
 ```mermaid
-flowchart TD
-    N0["Operator"]
-    N1["Private Key"]
-    N0 --> N1
-    N2["SSH Client"]
-    N0 --> N2
-    N3["Security Group"]
-    N2 -->|"TCP 22"|N3
-    N4["EC2 sshd"]
-    N3 --> N4
-    N5["~/.ssh/authorized_keys · Public Key"]
-    N4 -->|"공개 키 확인"|N5
+sequenceDiagram
+    accTitle: SSH 공개 키 인증의 책임 경계
+    participant Operator
+    participant Client as 로컬 SSH Client
+    participant Server as EC2 sshd
+    Operator->>Client: 접속 요청
+    Note over Client: Private Key는 로컬에 보관
+    Client->>Server: TCP 22 · SSH 연결 및 인증
+    Note over Server: SG에서 TCP 22 허용 필요<br/>authorized_keys의 공개 키 확인
+    Server-->>Client: 인증 성공 후 세션
+    Client-->>Operator: 셸 사용
 ```
 
 Private Key 자체가 네트워크로 전송되는 것은 아니며 서버가 보낸 과제에 서명해 키 보유를 증명한다.

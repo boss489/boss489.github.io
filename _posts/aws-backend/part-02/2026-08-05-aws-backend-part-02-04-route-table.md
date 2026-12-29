@@ -18,8 +18,6 @@ Route Table은 Subnet에서 나가는 트래픽이 어디로 가야 하는지 �
 
 Subnet이 Public인지 Private인지는 이름이 아니라 Route Table로 결정된다.
 
-![Route table flow](/assets/aws-backend/route-table.png)
-
 ---
 
 # 기본 구조
@@ -41,15 +39,10 @@ Route Table은 목적지와 대상의 목록이다.
 
 Public Subnet은 인터넷 방향 Route가 Internet Gateway로 향한다.
 
-```mermaid
-flowchart TD
-    N0["10.0.0.0/16"]
-    N1["local"]
-    N0 --> N1
-    N2["0.0.0.0/0"]
-    N3["igw-xxxx"]
-    N2 --> N3
-```
+| 목적지 CIDR | 라우팅 대상 |
+|---|---|
+| 10.0.0.0/16 | local |
+| 0.0.0.0/0 | igw-xxxx |
 
 이 Route가 있어야 외부 인터넷과 통신할 수 있다.
 
@@ -59,15 +52,10 @@ flowchart TD
 
 Private Subnet은 인터넷 방향 Route가 NAT Gateway로 향한다.
 
-```mermaid
-flowchart TD
-    N0["10.0.0.0/16"]
-    N1["local"]
-    N0 --> N1
-    N2["0.0.0.0/0"]
-    N3["nat-xxxx"]
-    N2 --> N3
-```
+| 목적지 CIDR | 라우팅 대상 |
+|---|---|
+| 10.0.0.0/16 | local |
+| 0.0.0.0/0 | nat-xxxx |
 
 이 구조에서는 외부에서 Private Subnet으로 직접 들어올 수 없다.
 
@@ -81,16 +69,13 @@ Spring Boot 서버가 외부 결제 API를 호출하는 경우:
 
 ```mermaid
 flowchart TD
-    N0["ECS Task"]
-    N1["Private Subnet Route Table"]
-    N0 --> N1
-    N2["NAT Gateway"]
-    N1 --> N2
-    N3["Internet Gateway"]
-    N2 --> N3
-    N4["External API"]
-    N3 --> N4
+    accTitle: Private Subnet에서 외부 API로 나가는 경로
+    Task["Private Subnet의 ECS Task"] -->|"기본 경로 0.0.0.0/0"| NAT["Public Subnet의 NAT Gateway"]
+    NAT -->|"Public Subnet의 기본 경로"| IGW["Internet Gateway"]
+    IGW --> API["외부 API"]
 ```
+
+Route Table은 패킷이 통과하는 별도 서버가 아니라 다음 경로를 정하는 설정이다.
 
 사용자가 API를 호출하는 경우:
 

@@ -18,8 +18,6 @@ Internet Gateway는 VPC가 인터넷과 통신할 수 있게 해주는 AWS 리�
 
 VPC에 연결하고, Route Table에서 대상으로 지정해야 실제로 동작한다.
 
-![Route table flow](/assets/aws-backend/route-table.png)
-
 ---
 
 # 필요한 조건
@@ -42,17 +40,16 @@ EC2가 인터넷에서 접근 가능하려면 다음 조건이 필요하다.
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["Internet Gateway"]
-    N0 --> N1
-    N2["Public Subnet"]
-    N1 --> N2
-    N3["ALB"]
-    N2 --> N3
-    N4["Private Subnet"]
-    N3 --> N4
-    N5["Spring Boot"]
-    N4 --> N5
+    accTitle: 인터넷에서 Private App까지의 요청 경로
+    Client["인터넷 사용자"] --> IGW["Internet Gateway"]
+    subgraph Public["Public Subnets"]
+        ALB["인터넷용 ALB"]
+    end
+    subgraph Private["Private App Subnets"]
+        App["Spring Boot · ECS / EC2"]
+    end
+    IGW --> ALB
+    ALB -->|"App 포트"| App
 ```
 
 이 구조에서는 애플리케이션 서버가 Public IP를 가질 필요가 없다.

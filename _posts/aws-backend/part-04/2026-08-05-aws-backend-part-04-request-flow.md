@@ -36,22 +36,20 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # 이 Part에서 추적할 요청 흐름
 
 ```mermaid
-flowchart TD
-    N0["Browser"]
-    N1["DNS / Route 53"]
-    N0 --> N1
-    N2["ALB Listener"]
-    N1 --> N2
-    N3["Rule"]
-    N2 --> N3
-    N4["Target Group"]
-    N3 --> N4
-    N5["Spring Boot"]
-    N4 --> N5
-    N6["Session / Keep-Alive 처리"]
-    N5 --> N6
-    N7["Response"]
-    N6 --> N7
+sequenceDiagram
+    accTitle: Part 4의 요청 흐름
+    participant Browser
+    participant DNS as DNS Resolver
+    participant ALB
+    participant App as Spring Boot
+    Browser->>DNS: 도메인 조회
+    DNS-->>Browser: 접속 주소
+    Browser->>ALB: HTTP 요청 · 세션 쿠키
+    Note over ALB: Listener / Rule 평가<br/>Target 선택
+    ALB->>App: 선택한 대상에 요청
+    Note over App: 세션 확인 · 비즈니스 처리
+    App-->>ALB: 응답
+    ALB-->>Browser: 응답
 ```
 
 요청 장애는 한 컴포넌트만 보고 해결하기 어렵다. DNS부터 애플리케이션 포트까지 각 경계에서 “다음 단계로 전달되었는가”를 확인하는 순서가 중요하다.

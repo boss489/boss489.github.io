@@ -59,29 +59,24 @@ EventBridge는 AWS 서비스 통합과 규칙 라우팅에 강하지만 대용�
 
 ```mermaid
 flowchart TD
-    N0["Order TX"]
-    N1["Aurora Outbox"]
-    N0 --> N1
-    N2["Broker / Router"]
-    N1 -->|"CDC"|N2
-    N3["Stock"]
-    N2 --> N3
-    N4["Reward"]
-    N2 --> N4
-    N5["Notification"]
-    N2 --> N5
-    N6["processed_event idempotency table"]
-    N3 --> N6
-    N4 --> N6
-    N5 --> N6
-    N7["DLQ"]
-    N3 -->|"실패"|N7
-    N4 -->|"실패"|N7
-    N5 -->|"실패"|N7
-    N7 -->|"fix + controlled replay"|N2
+    accTitle: Outbox 발행과 Consumer별 재처리
+    TX["Aurora TX · 주문 + Outbox 커밋"] --> Publisher["CDC / Publisher"]
+    Publisher --> Broker["Broker / Router"]
+    Broker --> Stock["재고 Consumer"]
+    Broker --> Reward["적립 Consumer"]
+    Broker --> Notify["알림 Consumer"]
+    Stock --> STX["업무 변경 + processed_event를 같은 로컬 TX로 저장"]
+    Reward --> RTX["업무 변경 + processed_event를 같은 로컬 TX로 저장"]
+    Notify --> External["외부 전송 · Idempotency Key / 결과 확인"]
+    Stock -. "재시도 소진" .-> SDLQ["재고 DLQ"]
+    Reward -. "재시도 소진" .-> RDLQ["적립 DLQ"]
+    Notify -. "재시도 소진" .-> NDLQ["알림 DLQ"]
+    SDLQ -->|"원인 수정 후 해당 Consumer에 재처리"| Stock
+    RDLQ -->|"원인 수정 후 해당 Consumer에 재처리"| Reward
+    NDLQ -->|"원인 수정 후 해당 Consumer에 재처리"| Notify
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+DLQ는 선택한 Broker와 Consumer의 실패 처리 설정으로 구현한다. 전체 Topic에 무조건 다시 발행하면 이미 성공한 다른 Consumer도 재실행된다. 외부 알림 전송과 로컬 DB 기록은 하나의 DB 트랜잭션으로 묶을 수 없다.
 
 ---
 

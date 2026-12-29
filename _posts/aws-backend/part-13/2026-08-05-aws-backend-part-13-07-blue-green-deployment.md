@@ -31,19 +31,13 @@ Blue/Green Deployment는 기존 Blue와 새 Green을 동시에 유지하고 검�
 # 전체 흐름
 ```mermaid
 flowchart TD
-    N0["Production Listener"]
-    N1["Blue Target Group"]
-    N0 -->|"초기 트래픽"|N1
-    N2["Blue Task Set"]
-    N1 --> N2
-    N3["Test Listener"]
-    N4["Green Target Group"]
-    N3 --> N4
-    N5["Green Task Set"]
-    N4 --> N5
-    N6["Smoke and Hook pass"]
-    N5 --> N6
-    N0 -->|"검증 후 traffic shift"|N4
+    accTitle: Blue Green 배포의 트래픽 선택
+    Prod["ALB Production Listener"] -->|"전환 전"| Blue["Blue Task Set"]
+    Test["ALB Test Listener"] -->|"검증 요청"| Green["Green Task Set"]
+    Check["Smoke Test / Hook 성공"] -. "Listener의 Forward 설정 변경" .-> Prod
+    Prod -->|"검증 후 전환"| Green
+    BTG["Blue Target Group"] -. "대상 관리" .-> Blue
+    GTG["Green Target Group"] -. "대상 관리" .-> Green
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

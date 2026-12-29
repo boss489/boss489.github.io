@@ -71,6 +71,8 @@ flowchart TD
     N4 --> N5
 ```
 
+캐시가 없는 경우의 DNS 조사 순서다. 유효한 JVM·OS·Resolver 캐시가 있으면 이후 질의를 생략할 수 있다.
+
 같은 이름도 질의한 resolver와 시각에 따라 cache 상태가 달라질 수 있다.
 
 ---

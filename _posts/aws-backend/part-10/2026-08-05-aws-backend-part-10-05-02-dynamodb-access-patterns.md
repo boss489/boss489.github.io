@@ -101,14 +101,10 @@ TEMPLATE$886$CORNER$2982
 는 단순 문자열이 아니다.
 
 ```mermaid
-flowchart TD
-    N0["TEMPLATE"]
-    N1["886"]
-    N0 --> N1
-    N2["CORNER"]
-    N1 --> N2
-    N3["2982"]
-    N2 --> N3
+flowchart LR
+    accTitle: Composite Sort Key의 구성 요소
+    Key["TEMPLATE$886$CORNER$2982"] --- Template["Template ID · 886"]
+    Key --- Corner["Corner ID · 2982"]
 ```
 
 라는 계층과 조회 Prefix를 표현한다.
@@ -265,15 +261,10 @@ flowchart TD
 
 중요:
 
-```mermaid
-flowchart TD
-    N0["Base Table / LSI"]
-    N1["Strong Read 선택 가능"]
-    N0 --> N1
-    N2["GSI"]
-    N3["Eventually Consistent Read만 지원"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| Base Table / LSI | Strong Read 선택 가능 |
+| GSI | Eventually Consistent Read만 지원 |
 
 따라서:
 
@@ -360,15 +351,10 @@ flowchart TD
 
 판단 기준:
 
-```mermaid
-flowchart TD
-    N0["같은 요청에서 모두 성공해야 함"]
-    N1["Transaction"]
-    N0 --> N1
-    N2["실패해도 재시도·보상으로 복구 가능하고, 잠시 불일치를 허용함"]
-    N3["이벤트 기반 복제"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 같은 요청에서 모두 성공해야 함 | Transaction |
+| 실패해도 재시도·보상으로 복구 가능하고, 잠시 불일치를 허용함 | 이벤트 기반 복제 |
 
 Transaction은 무결성을 위한 도구이고, 검색·목록용 복제는 읽기 모델을 위한 도구다. 둘을 같은 문제로 취급하지 않는다.
 

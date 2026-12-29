@@ -31,19 +31,13 @@ ALB(Application Load Balancer)는 HTTP/HTTPS 요청을 여러 서버로 분산�
 
 사용자는 여러 서버의 존재를 알 필요 없이 하나의 ALB 주소만 바라본다. ALB는 들어온 요청을 적절한 서버로 전달하여 서비스의 안정성과 확장성을 높인다.
 
-> 📷 **그림 4-1. ALB 개요**
->
-> ```
-> Browser
->    │
-> Internet
->    │
->   ALB
->  ┌─┴───┐
-> App  App
-> ```
-
-![ALB Overview](/assets/aws-backend/04-01-alb-overview.png)
+```mermaid
+flowchart TD
+    accTitle: ALB의 단일 진입점
+    Browser["Browser"] -->|"HTTP / HTTPS"| ALB["ALB"]
+    ALB --> A["App A"]
+    ALB --> B["App B"]
+```
 
 ---
 
@@ -51,13 +45,11 @@ ALB(Application Load Balancer)는 HTTP/HTTPS 요청을 여러 서버로 분산�
 
 애플리케이션 서버가 한 대뿐이라면 모든 요청이 하나의 서버에 집중된다.
 
-> 📷 **그림 4-2. 단일 서버 구조**
->
-> ```
-> Users
->   │
->  EC2
-> ```
+```mermaid
+flowchart TD
+    accTitle: 단일 서버의 장애 경계
+    Users["Users"] --> EC2["EC2 한 대 · 장애 시 대체 대상 없음"]
+```
 
 이 구조는 다음과 같은 문제가 있다.
 
@@ -67,20 +59,14 @@ ALB(Application Load Balancer)는 HTTP/HTTPS 요청을 여러 서버로 분산�
 
 로드밸런서는 이러한 문제를 해결하기 위해 하나의 진입점을 제공한다.
 
-> 📷 **그림 4-3. Load Balancer 구조**
->
-> ```
-> Users
->   │
->  ALB
-> ├── App1
-> ├── App2
-> └── App3
-> ```
-
-![Single server](/assets/aws-backend/04-02-single-server.png)
-
-![Load balancer](/assets/aws-backend/04-03-load-balancer.png)
+```mermaid
+flowchart TD
+    accTitle: 여러 App으로 요청 분산
+    Users["Users"] --> ALB["ALB"]
+    ALB --> A["App 1"]
+    ALB --> B["App 2"]
+    ALB --> C["App 3"]
+```
 
 ---
 
@@ -101,20 +87,12 @@ ALB는 HTTP 요청을 이해할 수 있기 때문에 다음과 같은 정보를 
 - Query String
 - HTTP Method
 
-> 📷 **그림 4-4. L4와 L7 비교**
->
-> ```
-> HTTP Request
-> ┌────────────────────────┐
-> GET /api/orders HTTP/1.1
-> Host: api.example.com
-> └────────────────────────┘
->
-> L7(ALB)는 위 내용을 읽을 수 있다.
-> L4는 TCP 연결만 전달한다.
-> ```
+```http
+GET /api/orders HTTP/1.1
+Host: api.example.com
+```
 
-![L4 and L7](/assets/aws-backend/04-04-l4-l7.png)
+ALB는 Host와 Path 같은 HTTP 정보를 라우팅 조건으로 사용한다. L4 로드밸런서는 전송 계층의 연결 정보를 기준으로 처리한다.
 
 ---
 
@@ -126,17 +104,17 @@ ALB는 Reverse Proxy 역할을 수행한다.
 
 모든 요청은 먼저 ALB에 도착하고, ALB가 대신 서버로 요청을 전달한다.
 
-> 📷 **그림 4-5. Reverse Proxy**
->
-> ```
-> Client
->    │
->   ALB
->    │
-> Application Server
-> ```
-
-![Reverse proxy](/assets/aws-backend/04-05-reverse-proxy.png)
+```mermaid
+sequenceDiagram
+    accTitle: ALB Reverse Proxy의 요청과 응답
+    participant Client
+    participant ALB
+    participant App
+    Client->>ALB: HTTP 요청
+    ALB->>App: 대상 연결로 요청 전달
+    App-->>ALB: 응답
+    ALB-->>Client: 응답
+```
 
 이를 통해 서버를 외부에 직접 노출하지 않아도 된다.
 
@@ -151,19 +129,15 @@ Listener는 ALB가 **어떤 포트와 프로토콜로 요청을 받을지** 정�
 - HTTP : 80
 - HTTPS : 443
 
-HTTPS Listener를 사용하려면 ACM 인증서를 연결해야 한다.
+HTTPS Listener에는 ACM 등에서 관리하는 서버 인증서를 연결해야 한다.
 
-> 📷 **그림 4-6. Listener**
->
-> ```
-> Internet
->    │
-> HTTPS :443
->    │
-> Listener
-> ```
-
-![Listener](/assets/aws-backend/04-06-listener.png)
+```mermaid
+flowchart TD
+    accTitle: HTTPS Listener의 구성
+    User["Internet Client"] -->|"HTTPS :443"| Listener["ALB Listener"]
+    Cert["인증서"] -. "연결" .-> Listener
+    Listener --> Rule["조건에 맞는 Rule 평가"]
+```
 
 Listener는 요청을 받은 뒤 Rule을 검사한다.
 
@@ -187,16 +161,13 @@ Rule은 요청 조건에 따라 어느 대상으로 보낼지 결정하는 규�
 
 처럼 URL 경로를 기준으로 서로 다른 애플리케이션으로 보낼 수 있다.
 
-> 📷 **그림 4-7. Rule**
->
-> ```
-> Listener
->    │
-> ┌──┴─────────┐
-> /api/*  /admin/*
-> ```
-
-![Rule](/assets/aws-backend/04-07-rule.png)
+```mermaid
+flowchart TD
+    accTitle: ALB의 Path별 Target 선택
+    ALB["ALB Listener · Rule 평가"] -->|"/api/*"| API["API Target Group의 App"]
+    ALB -->|"/admin/*"| Admin["Admin Target Group의 App"]
+    ALB -->|"그 외"| Default["Default Action"]
+```
 
 > **참고**
 >
@@ -218,25 +189,20 @@ ALB는 생성 시 두 가지 유형을 선택할 수 있다.
 
 ## Internal
 
-VPC 내부에서만 접근 가능한 ALB이다.
+Private IP로 접근하는 ALB이다. VPC 내부뿐 아니라 VPN·Direct Connect 등 사설 네트워크로 연결된 Client도 라우팅과 보안 정책이 허용하면 접근할 수 있다.
 
 - 내부 API
 - MSA 간 통신
 - 관리자 시스템
 
-> 📷 **그림 4-8. Internet-facing vs Internal**
->
-> ```
-> Internet
->    │
-> Public ALB
->
-> VPC 내부
->    │
-> Internal ALB
-> ```
-
-![Internet-facing vs Internal](/assets/aws-backend/04-08-facing-internal.png)
+```mermaid
+flowchart TD
+    accTitle: Internet-facing과 Internal ALB의 별도 진입 경로
+    Internet["인터넷 Client"] --> Public["Internet-facing ALB · Public IP"]
+    Private["VPC 또는 사설 연결이 가능한 Client"] --> Internal["Internal ALB · Private IP"]
+    Public --> Web["웹 App"]
+    Internal --> API["내부 API"]
+```
 
 ---
 
@@ -248,22 +214,19 @@ Internet-facing ALB는 인터넷으로부터 요청을 받아야 한다.
 
 반면 애플리케이션 서버는 일반적으로 외부에서 직접 접근할 필요가 없으므로 Private Subnet에 배치한다.
 
-> 📷 **그림 4-9. 일반적인 배치**
->
-> ```
-> Internet
->    │
-> IGW
->    │
-> Public Subnet
->    │
-> ALB
->    │
-> Private Subnet
-> App Servers
-> ```
-
-![ALB placement](/assets/aws-backend/04-09-alb-placement.png)
+```mermaid
+flowchart TD
+    accTitle: ALB와 App의 Subnet 배치
+    Internet["Internet"] --> IGW["Internet Gateway"]
+    subgraph Public["Public Subnets"]
+        ALB["Internet-facing ALB"]
+    end
+    subgraph Private["Private Subnets"]
+        App["App Servers"]
+    end
+    IGW --> ALB
+    ALB --> App
+```
 
 ---
 
@@ -275,19 +238,12 @@ Internet-facing ALB는 인터넷으로부터 요청을 받아야 한다.
 - HTTPS 종료(TLS Termination)를 수행할 수 있다.
 - AWS의 다양한 서비스(ECS, EC2, Lambda)와 쉽게 연동된다.
 
-> 📷 **그림 4-10. ALB 기능 요약**
->
-> ```
-> HTTPS
->   │
-> Routing
->   │
-> Reverse Proxy
->   │
-> Backend
-> ```
-
-![ALB features](/assets/aws-backend/04-10-alb-features.png)
+```mermaid
+flowchart TD
+    accTitle: ALB에서 처리하는 HTTP 기능
+    Client["Client"] -->|"HTTPS"| ALB["ALB · TLS 종료 / Rule 평가 / Reverse Proxy"]
+    ALB -->|"Target Group에서 선택한 대상"| Backend["EC2 / ECS / Lambda 등"]
+```
 
 ---
 
@@ -298,7 +254,7 @@ Internet-facing ALB는 인터넷으로부터 요청을 받아야 한다.
 - Listener는 요청을 받는 입구이다.
 - Rule은 요청을 어떤 조건으로 분기할지 정의한다.
 - ALB는 Reverse Proxy 역할을 수행한다.
-- Internet-facing ALB는 Public Subnet에 배치하고, Internal ALB는 VPC 내부에서만 사용한다.
+- Internet-facing ALB는 Public Subnet에 배치하고, Internal ALB는 사설 네트워크로 접근한다.
 
 ---
 

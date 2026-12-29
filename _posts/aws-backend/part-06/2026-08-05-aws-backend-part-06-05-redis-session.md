@@ -51,24 +51,24 @@ Spring Session은 Servlet의 `HttpSession` 구현을 대체하여 기존 코드 
 
 ```mermaid
 sequenceDiagram
-    accTitle: Redis Session · 서버 간 세션 공유
-    accDescr: 로그인 요청은 ALB를 거쳐 App A에 전달되고, App A는 Redis에 세션을 저장합니다. 세션 쿠키 응답도 ALB를 거칩니다. 다음 요청을 받은 App B는 같은 쿠키의 ID로 Redis 세션을 읽어 사용자를 인증합니다.
-    participant P0 as Client
-    participant P1 as ALB
-    participant P2 as App A / App B
-    participant P3 as Redis
-    P0->>P1: POST /login
-    P1->>P2: App A로 전달
-    P2->>P3: 세션 저장
-    P3-->>P2: 저장 완료
-    P2-->>P1: Set-Cookie / SESSION=#60;id#62;
-    P1-->>P0: Set-Cookie / SESSION=#60;id#62;
-    P0->>P1: GET /orders / Cookie: SESSION=#60;id#62;
-    P1->>P2: App B로 전달
-    P2->>P3: 세션 ID로 조회
-    P3-->>P2: 사용자 상태
-    P2-->>P1: 인증된 응답
-    P1-->>P0: 인증된 응답
+    accTitle: Redis Session · 서로 다른 App의 세션 공유
+    participant Client
+    participant ALB
+    participant A as App A
+    participant B as App B
+    participant Redis
+    Client->>ALB: POST /login
+    ALB->>A: 로그인 요청 전달
+    A->>Redis: 인증 성공 후 세션 저장
+    Redis-->>A: 저장 완료
+    A-->>ALB: Set-Cookie SESSION=id
+    ALB-->>Client: 세션 쿠키
+    Client->>ALB: GET /orders · SESSION=id
+    ALB->>B: 다음 요청 전달
+    B->>Redis: 세션 ID 조회
+    Redis-->>B: 사용자 상태
+    B-->>ALB: 인증된 응답
+    ALB-->>Client: 응답
 ```
 
 1. 로그인 성공 후 서버가 세션 ID와 인증 상태를 Redis에 저장한다.

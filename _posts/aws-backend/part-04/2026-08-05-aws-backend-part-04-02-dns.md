@@ -46,12 +46,18 @@ DNS는 전 세계에 분산된 계층형 데이터베이스이며 하나의 중�
 예를 들어 `api.example.com`을 ALB 주소로 연결하면 Client는 도메인을 조회한 뒤 응답받은 대상으로 HTTPS 연결을 시작한다.
 
 ```mermaid
-flowchart TD
-    N0["api.example.com"]
-    N1["ALB DNS Name 또는 IP 주소"]
-    N0 -->|"DNS 조회"|N1
-    N2["Spring Boot API"]
-    N1 -->|"HTTPS 연결"|N2
+sequenceDiagram
+    accTitle: 이름 조회 뒤 반환된 주소로 연결
+    participant Browser
+    participant DNS as DNS Resolver
+    participant ALB
+    participant App
+    Browser->>DNS: api.example.com 주소 조회
+    DNS-->>Browser: ALB 접속 주소
+    Browser->>ALB: HTTPS 요청
+    ALB->>App: HTTP 요청 전달
+    App-->>ALB: 응답
+    ALB-->>Browser: 응답
 ```
 
 DNS는 HTTP 요청 내용을 전달하지 않고 **연결할 대상을 찾는 역할**만 한다.
@@ -104,6 +110,8 @@ sequenceDiagram
     R-->>C: 최종 레코드 응답
 ```
 
+Resolver에 재사용할 캐시가 없는 경우다. 위임 정보나 응답이 캐시에 있으면 일부 조회를 생략한다.
+
 Client는 보통 통신사나 회사, 공개 DNS의 Recursive Resolver에 질의를 맡긴다.
 
 Resolver는 캐시에 답이 있으면 즉시 반환하고, 없으면 Root부터 권한 있는 Name Server까지 순서대로 찾아간다.
@@ -155,16 +163,14 @@ TTL이 길면 DNS 변경 반영이 늦을 수 있고, TTL이 짧으면 DNS 조�
 
 ```mermaid
 flowchart TD
-    N0["권한 있는 DNS: 새 주소로 변경"]
-    N1["TTL 만료된 Resolver"]
-    N0 --> N1
-    N2["새 주소"]
-    N1 --> N2
-    N3["TTL 남은 Resolver"]
-    N0 --> N3
-    N4["이전 주소"]
-    N3 --> N4
+    accTitle: DNS 변경 뒤 Resolver의 TTL 처리
+    Query["Client의 DNS 질의"] --> Cache{"Resolver 캐시의 TTL이 남았는가?"}
+    Cache -->|"예"| Old["캐시된 주소 응답 · 이전 주소일 수 있음"]
+    Cache -->|"아니오"| Auth["권한 있는 DNS에 조회"]
+    Auth --> New["현재 레코드 응답과 TTL을 캐시"]
 ```
+
+권한 있는 DNS의 변경이 기존 Resolver 캐시를 즉시 갱신하지는 않는다.
 
 TTL은 변경 후 기다리는 시간이 아니라 **응답을 받은 시점부터 캐시할 수 있는 시간**이다.
 

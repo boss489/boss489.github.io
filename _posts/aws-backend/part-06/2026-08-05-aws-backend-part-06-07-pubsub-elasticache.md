@@ -63,12 +63,14 @@ sequenceDiagram
     P0->>P1: 가격 변경 요청
     Note over P1: DB 변경 · 커밋
     P1->>P2: PUBLISH product.changed
-    P2->>P3: 상품 ID 전달
-    P2->>P4: 상품 ID 전달
+    P2-)P3: 상품 ID 전달
+    P2-)P4: 상품 ID 전달
     Note over P3: 로컬 캐시 삭제
     Note over P4: 로컬 캐시 삭제
     P1-->>P0: 성공 응답
 ```
+
+Pub/Sub 전송은 비동기다. App A의 성공 응답은 다른 App의 캐시 삭제 완료나 유실 없는 전달을 보장하지 않는다.
 
 1. App A가 DB의 상품 가격을 변경한다.
 2. 커밋 후 상품 ID를 채널에 발행한다.

@@ -57,36 +57,106 @@ DB 변경과 캐시 삭제는 원자적이지 않으므로 짧은 TTL과 이벤�
 
 # 아키텍처
 
+## 읽기: Hit와 Miss
+
+아래는 캐시와 DB 호출이 성공하는 읽기 경로다. 같은 키의 Miss는 요청 합치기(single-flight)로 묶고 대표 요청만 DB를 조회한다. 프로세스 내부에서 합치면 다른 서버의 동시 조회까지 막지는 못한다.
+
 ```mermaid
-flowchart TD
-    N0["Request"]
-    N1["Redis GET"]
-    N0 --> N1
-    N2["Response"]
-    N1 -->|"hit"|N2
-    N3["single-flight gate"]
-    N1 -->|"miss"|N3
-    N4["Aurora SELECT"]
-    N3 --> N4
-    N5["Redis SET EX + jitter"]
-    N4 --> N5
-    N5 --> N2
-    N6["Redis failure"]
-    N7["bounded DB fallback"]
-    N6 --> N7
-    N8["load shed"]
-    N7 -->|"과부하 시"|N8
+sequenceDiagram
+    accTitle: Cache Aside 읽기 · Hit와 Miss
+    participant Client
+    participant App
+    participant Redis
+    participant DB as Aurora Writer
+    Client->>App: 상품 조회
+    App->>Redis: GET product:v2:42
+    alt Cache Hit
+        Redis-->>App: 캐시 값
+        App-->>Client: 상품 응답
+    else Cache Miss
+        Redis-->>App: nil
+        Note over App: 같은 키의 요청 합치기<br/>대표 요청이 아래 조회 수행
+        App->>DB: SELECT product
+        DB-->>App: 상품 값
+        App->>Redis: SET product:v2:42 value EX ttl
+        Redis-->>App: OK
+        Note over App: TTL에 jitter 적용<br/>대기 요청에도 조회 결과 공유
+        App-->>Client: 상품 응답
+    end
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+캐시 적재에 Reader를 사용하면 복제 지연으로 이전 값이 다시 들어갈 수 있다. 이 예시는 Writer를 조회하지만, 아래의 동시성 문제까지 해결되지는 않는다.
+
+## 쓰기: 커밋 후 캐시 삭제
+
+DB 변경에 실패하면 캐시를 삭제하지 않는다. 변경과 무효화 이벤트를 같은 DB 트랜잭션에 기록하는 Outbox를 두면, 커밋 직후 프로세스가 종료되거나 Redis 삭제가 실패해도 후속 작업을 다시 시도할 근거가 남는다.
+
+```mermaid
+sequenceDiagram
+    accTitle: 상품 변경 · DB 커밋 후 캐시 무효화
+    participant Client
+    participant App
+    participant DB as Aurora Writer
+    participant Redis
+    Client->>App: 상품 변경
+    App->>DB: BEGIN · UPDATE product<br/>INSERT outbox
+    DB-->>App: COMMIT 완료
+    App->>Redis: DEL product:v2:42
+    alt 삭제 성공
+        Redis-->>App: 삭제 결과
+    else 삭제 실패 또는 Timeout
+        Note over App,Redis: DB 커밋은 유지<br/>Outbox 기반 재처리 필요
+    end
+    App-->>Client: 변경 성공 · DB 기준
+```
+
+Outbox 처리기는 커밋된 이벤트를 읽어 캐시 삭제를 재시도하고, 삭제 성공 뒤 처리 완료를 기록한다. 중복 `DEL`은 허용한다. 메모리 안의 이벤트나 `AFTER_COMMIT` 콜백만으로는 프로세스 종료 뒤 재처리를 보장하지 못한다.
+
+## 남는 경쟁 조건: 삭제 뒤 이전 값이 다시 적재될 수 있다
+
+```mermaid
+sequenceDiagram
+    accTitle: Cache Aside의 stale refill 경쟁 조건
+    participant Read as 읽기 요청 A
+    participant Write as 쓰기 요청 B
+    participant DB as Aurora Writer
+    participant Redis
+    Read->>Redis: GET product:v2:42
+    Redis-->>Read: Cache Miss
+    Read->>DB: SELECT product
+    DB-->>Read: 이전 값 v1
+    Write->>DB: UPDATE v2 · COMMIT
+    DB-->>Write: 커밋 완료
+    Write->>Redis: DEL product:v2:42
+    Redis-->>Write: 삭제 완료
+    Read->>Redis: 뒤늦게 SET v1 EX ttl
+    Note over Redis: DB는 v2, 캐시는 v1
+```
+
+따라서 **커밋 후 삭제와 TTL만으로 강한 정합성을 보장하지 않는다.** TTL은 적재 시점부터 오래된 값이 남는 시간을 제한하고 jitter는 만료 시각을 분산한다. Outbox 재무효화도 늦은 적재와 다시 경쟁할 수 있다. 엄격한 최신 값이 필요한 가격 확정·재고 차감은 DB의 트랜잭션과 조건부 갱신으로 판단하고, 캐시에 의존해야 한다면 별도의 버전 검증·동시성 프로토콜을 설계한다.
+
+## 장애: DB 우회에도 상한을 둔다
+
+```mermaid
+flowchart TD
+    accTitle: Redis 장애 시 제한된 DB 우회
+    Read["Redis 조회 실패 또는 Circuit Open"] --> Budget{"DB 우회 예산 여유?"}
+    Budget -->|"아니오"|Reject["503 등 부하 차단 응답"]
+    Budget -->|"예"|DB["제한 시간 안에 DB 조회"]
+    DB --> Result{"조회 성공?"}
+    Result -->|"아니오"|Reject
+    Result -->|"예"|Response["조회 결과 응답"]
+    Set["DB 조회 성공 후 Redis 적재만 실패"] --> Response
+```
+
+Circuit Breaker는 Redis 호출을 차단하고, 별도의 동시성 제한과 요청 예산이 DB 우회량을 제한한다. 캐시 적재 실패는 관측하고 조회 결과를 반환할 수 있지만, DB 조회 실패를 정상 응답으로 숨기지는 않는다. 요청 합치기의 대기 시간에도 상한을 둔다.
 
 ---
 
 # 선택지 비교
 
-| 기준 | 선택 A | 선택 B | 결정 기준 |
-|---|---|---|---|
 | 전략 | 장점 | 위험 | 적용 |
+|---|---|---|---|
 | Cache Aside | 단순하고 지연 로딩 | Miss 폭주 | 상품 조회 |
 | Write Through | 캐시 즉시 갱신 | 쓰기 결합 | 강한 필요 시 |
 | 삭제 | 모델 단순 | 짧은 stale | 기본 선택 |
@@ -112,7 +182,7 @@ flowchart TD
 
 7. Hot Key는 높은 요청률과 큰 값으로 단일 Redis Node를 압박하므로 로컬 캐시나 키 분할을 검토한다.
 
-8. Redis Timeout은 짧게 두고 Circuit Breaker로 DB 우회량을 제한한다.
+8. Redis Timeout은 짧게 두고 Circuit Breaker로 실패 호출을 차단한다. DB 우회량은 별도의 동시성 제한과 요청 예산으로 제한한다.
 
 9. 캐시 장애 중 상품 조회는 제한적으로 DB로 우회하지만 재고 차감은 캐시에 의존하지 않는다.
 
@@ -123,6 +193,8 @@ flowchart TD
 ---
 
 # 구현 예
+
+아래 코드는 정상적인 Cache Aside 조회만 보여 주는 최소 예제다. 요청 합치기, 캐시 예외 처리, DB 우회 제한, 쓰기 트랜잭션과 Outbox 처리는 포함하지 않는다.
 
 ```java
 public ProductView findProduct(long productId) {

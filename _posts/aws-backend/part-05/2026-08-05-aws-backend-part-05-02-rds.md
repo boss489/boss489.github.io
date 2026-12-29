@@ -55,17 +55,11 @@ RDS 인스턴스는 선택한 VPC의 DB Subnet Group과 보안 그룹에 연결�
 
 ```mermaid
 flowchart TD
-    N0["Private Subnet A · Spring Boot API"]
-    N1["DB Security Group"]
-    N0 -->|"TCP 5432"|N1
-    N2["Private Subnet C · Spring Boot API"]
-    N2 -->|"TCP 5432"|N1
-    N3["RDS DB Endpoint"]
-    N1 --> N3
-    N4["PostgreSQL RDS"]
-    N3 --> N4
-    N5["Managed Storage"]
-    N4 --> N5
+    accTitle: RDS 접속과 Security Group
+    A["Private Subnet A · Spring Boot"] -->|"DB 엔드포인트 · TCP 5432"| DB["RDS PostgreSQL"]
+    C["Private Subnet C · Spring Boot"] -->|"DB 엔드포인트 · TCP 5432"| DB
+    SG["DB Security Group"] -. "App SG에서 5432 허용" .-> DB
+    DB --- Storage["Managed Storage"]
 ```
 
 DB Subnet Group은 RDS가 사용할 수 있는 여러 AZ의 서브넷 집합이며 실제 접근 허용 여부는 보안 그룹이 결정한다.

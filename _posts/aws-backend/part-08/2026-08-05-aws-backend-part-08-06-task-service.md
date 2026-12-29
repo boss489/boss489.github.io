@@ -87,26 +87,14 @@ Application Auto Scaling을 연결하면 CPU, 메모리 또는 ALB 요청 지표
 # 전체 동작 흐름
 ```mermaid
 flowchart TD
-    N0["Developer"]
-    N1["CI Build"]
-    N0 --> N1
-    N2["ECR Push"]
-    N1 --> N2
-    N3["Task Definition Revision"]
-    N2 --> N3
-    N4["ECS Service"]
-    N3 --> N4
-    N5["Scheduler"]
-    N4 --> N5
-    N6["Task"]
-    N5 --> N6
-    N7["ENI"]
-    N6 --> N7
-    N8["Spring Boot :8080"]
-    N6 --> N8
-    N9["ALB Target Group"]
-    N4 --> N9
-    N9 --> N8
+    accTitle: ECS Service 배포와 Target 등록
+    CI["CI · Image Build / ECR Push"] --> TD["Task Definition Revision"]
+    TD --> Service["ECS Service 배포"]
+    Service --> Task["Scheduler가 Task 시작"]
+    Task --- ENI["awsvpc ENI"]
+    Task --- App["Spring Boot :8080"]
+    Service -. "Task IP를 Target으로 등록" .-> ALB["ALB · Target Group 설정"]
+    ALB -->|"Health Check / 사용자 요청"| App
 ```
 1. CI가 고유 Tag 또는 Digest로 Image를 ECR에 Push한다.
 2. Image URI를 포함한 새 Task Definition Revision을 등록한다.

@@ -47,6 +47,7 @@ Troubleshooting은 관찰 가능한 증거로 가능한 원인을 줄이고 서�
 
 ```mermaid
 flowchart TD
+    accTitle: 장애 조사 범위를 좁히는 순서
     N0["User symptom"]
     N1["DNS and edge"]
     N0 --> N1
@@ -61,6 +62,8 @@ flowchart TD
     N6["Redis / RDS"]
     N5 --> N6
 ```
+
+요청의 물리적 이동 경로가 아니라 진단 순서다. DNS 조회, ALB 설정, 네트워크, 실행 환경, 의존성을 증거에 따라 확인한다.
 
 상위 계층의 증상은 하위 계층의 원인으로 발생할 수 있으므로 요청 경로를 따라 경계를 확인한다.
 

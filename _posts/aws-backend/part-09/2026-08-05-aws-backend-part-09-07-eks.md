@@ -47,19 +47,13 @@ AWS가 Control Plane 운영을 관리한다.
 
 ```mermaid
 flowchart TD
-    N0["Developer / CI"]
-    N1["EKS Control Plane · AWS managed · API / etcd / Ctrl"]
-    N0 -->|"kubectl"|N1
-    N2["EC2 Managed Node · kubelet + Pods"]
-    N1 --> N2
-    N3["VPC CNI"]
-    N2 --> N3
-    N4["Pod IP"]
-    N3 --> N4
-    N5["VPC"]
-    N4 --> N5
-    N6["Fargate · Pods"]
-    N1 --> N6
+    accTitle: EKS Control Plane과 실행 환경
+    Dev["Developer / CI"] -->|"Kubernetes API"| Control["EKS Control Plane · AWS 관리"]
+    Control -. "선언된 상태" .-> Node["EC2 Managed Node · kubelet / Pods"]
+    Control -. "선언된 상태" .-> Fargate["Fargate Pods"]
+    CNI["VPC CNI"] -. "EC2의 Pod 네트워크 구성" .-> Node
+    Node --- IP["VPC에서 통신 가능한 Pod IP"]
+    Fargate --- FIP["Pod 전용 ENI / IP"]
 ```
 
 1. 사용자가 API에 Deployment를 제출한다.

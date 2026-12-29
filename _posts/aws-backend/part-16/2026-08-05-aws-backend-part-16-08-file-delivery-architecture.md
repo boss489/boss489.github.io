@@ -59,26 +59,44 @@ URL 발급 성공과 업로드 완료는 다르므로 PENDING과 VERIFIED 상태
 
 ```mermaid
 sequenceDiagram
+    accTitle: 격리 업로드와 검증 Worker의 SQS 수신
     participant Browser
-    participant API as ECS API
-    participant S3 as S3 quarantine
-    participant Q as SQS queue
-    participant W as Scan/Transform Worker
-    participant O as S3 private origin
-    participant C as CloudFront
-    Browser->>API: request URL
-    API-->>Browser: signed PUT
-    Browser->>S3: upload
-    S3->>Q: Event
-    Q->>W: 작업 전달
-    W->>O: verified immutable key로 저장
-    Browser->>C: 파일 조회
-    C->>O: OAC 서명 원본 요청
-    O-->>C: 파일 응답
-    C-->>Browser: 파일 응답
+    participant API
+    participant S3 as S3 Quarantine
+    participant Q as SQS
+    participant Worker
+    Browser->>API: 인증된 업로드 URL 요청
+    API-->>Browser: Presigned PUT URL
+    Browser->>S3: 파일 업로드
+    S3-->>Browser: 업로드 성공 · 검증 대기
+    S3-)Q: ObjectCreated 알림
+    Worker->>Q: ReceiveMessage · Long Poll
+    Q-->>Worker: 메시지 · Receipt Handle
+    Worker->>S3: GetObject · 원본 읽기
+    S3-->>Worker: 파일
+    Note over Worker: 검사·변환 후 Private Origin에 저장<br/>완료 상태 기록 · 중복 작업에 멱등하게 처리
+    Worker->>Q: 성공 후 DeleteMessage
+    Browser->>API: 처리 상태 조회
+    API-->>Browser: 완료된 경우 배포 URL
 ```
 
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
+검증이 끝난 파일만 배포 URL을 공개한다. 악성 파일은 격리 상태를 유지하고, 처리 실패는 재시도와 DLQ 정책으로 관리한다.
+
+```mermaid
+sequenceDiagram
+    accTitle: 검증 완료 파일의 CloudFront 조회
+    participant Browser
+    participant CDN as CloudFront
+    participant Origin as S3 Private Origin
+    Browser->>CDN: 검증 완료 파일 URL 조회
+    alt Cache Hit
+        CDN-->>Browser: 캐시 파일
+    else Cache Miss
+        CDN->>Origin: OAC 서명 GET
+        Origin-->>CDN: 파일
+        CDN-->>Browser: 파일
+    end
+```
 
 ---
 

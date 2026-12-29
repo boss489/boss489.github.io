@@ -14,8 +14,6 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 # Chapter 08. Part 8 Summary
 ## Container Platform 핵심 정리
 
-![ECS deployment](/assets/aws-backend/ecs-deployment.png)
-
 ---
 
 # 핵심 개념

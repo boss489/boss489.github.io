@@ -47,18 +47,16 @@ Ingress 객체 자체는 규칙일 뿐이며 실제 트래픽을 처리하지 �
 
 ```mermaid
 flowchart TD
-    N0["Internet"]
-    N1["Ingress Controller / ALB · host=api.example.com"]
-    N0 -->|"HTTPS"|N1
-    N2["order-api Service"]
-    N1 -->|"/orders/*"|N2
-    N3["Order Pods"]
-    N2 --> N3
-    N4["payment-api Service"]
-    N1 -->|"/payments/*"|N4
-    N5["Payment Pods"]
-    N4 --> N5
+    accTitle: Ingress 규칙과 HTTP Proxy 구현
+    Ingress["Ingress 객체 · host / path 규칙"] -. "Controller가 설정 반영" .-> Proxy["Ingress HTTP Proxy"]
+    Internet["Internet"] -->|"HTTPS"| Proxy
+    Proxy -->|"/orders/*"| OS["order-api Service"]
+    OS --> OP["Order Pods"]
+    Proxy -->|"/payments/*"| PS["payment-api Service"]
+    PS --> PP["Payment Pods"]
 ```
+
+클러스터 안의 HTTP Proxy를 사용하는 예다. AWS ALB의 IP Target 모드에서는 ALB가 Pod IP로 직접 전달하므로 Service의 ClusterIP를 경유하지 않는다.
 
 1. 사용자가 Ingress 규칙을 API Server에 생성한다.
 2. Controller가 자신이 담당하는 Ingress를 감지한다.

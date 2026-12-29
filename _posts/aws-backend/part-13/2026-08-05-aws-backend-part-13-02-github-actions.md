@@ -30,20 +30,20 @@ GitHub Actions는 저장소 이벤트로 Workflow를 실행하며 OIDC Token을 
 ---
 # 전체 흐름
 ```mermaid
-flowchart TD
-    N0["GitHub Push"]
-    N1["Workflow Runner"]
-    N0 --> N1
-    N2["OIDC Token"]
-    N1 --> N2
-    N3["AWS STS AssumeRole"]
-    N2 --> N3
-    N4["Gradle Test"]
-    N3 --> N4
-    N5["BuildKit"]
-    N4 --> N5
-    N6["ECR SHA Tag"]
-    N5 --> N6
+sequenceDiagram
+    accTitle: GitHub Actions OIDC와 이미지 배포
+    participant Runner as Workflow Runner
+    participant GitHub as GitHub OIDC
+    participant STS as AWS STS
+    participant ECR
+    Note over Runner: Checkout · Gradle Test · Image Build
+    Runner->>GitHub: OIDC Token 요청
+    GitHub-->>Runner: ID Token
+    Runner->>STS: AssumeRoleWithWebIdentity
+    Note over STS: Trust Policy의 aud / sub 등 확인
+    STS-->>Runner: 임시 AWS 자격 증명
+    Runner->>ECR: 빌드 이미지 Push · Commit SHA / Digest
+    ECR-->>Runner: Push 결과
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

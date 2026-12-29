@@ -59,21 +59,12 @@ Bucket은 리전을 선택해 생성하며 객체 데이터는 선택한 리전�
 
 ```mermaid
 flowchart TD
-    N0["Upload Request"]
-    N1["Spring Boot"]
-    N0 --> N1
-    N2["S3 Bucket"]
-    N1 -->|"Key: users/42/profile/{uuid}.png"|N2
-    N3["Object"]
-    N2 --> N3
-    N4["Key"]
-    N3 --> N4
-    N5["Data"]
-    N3 --> N5
-    N6["Metadata"]
-    N3 --> N6
-    N7["Storage Class"]
-    N3 --> N7
+    accTitle: S3 객체 주소와 구성
+    App["Spring Boot"] -->|"PutObject · Bucket + Key 지정"| Object["S3 Object"]
+    Object --- Key["Key · users/42/profile/uuid.png"]
+    Object --- Data["Data"]
+    Object --- Meta["Metadata"]
+    Object --- Class["Storage Class"]
 ```
 
 1. 서버가 인증된 사용자와 업로드 목적을 확인한다.

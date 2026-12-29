@@ -39,6 +39,7 @@ Part 1의 핵심은 Cloud가 왜 등장했고, AWS 인프라가 어떤 기본 �
 
 ```mermaid
 flowchart TD
+    accTitle: 클라우드 기초 학습 순서
     N0["On-Premise"]
     N1["Virtualization"]
     N0 --> N1
@@ -55,6 +56,8 @@ flowchart TD
     N7["Shared Responsibility"]
     N6 --> N7
 ```
+
+화살표는 이 Part의 학습 순서다. 리소스의 포함 관계나 네트워크 경로를 뜻하지 않는다.
 
 ---
 

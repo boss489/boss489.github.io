@@ -41,8 +41,6 @@ Multi-AZ는 데이터베이스를 여러 Availability Zone에 배치해 장애�
 
 Primary에 장애가 발생하면 Standby로 Failover한다.
 
-![Database operations](/assets/aws-backend/database-operations.png)
-
 일반적인 RDS Multi-AZ DB 인스턴스 배포에서 Standby는 고가용성을 위한 대기 인스턴스이며 읽기 트래픽에 사용하지 않는다.
 
 Multi-AZ는 제품 이름 하나가 아니라 RDS 엔진과 배포 유형에 따라 구조가 다른 고가용성 선택지이다.
@@ -53,15 +51,9 @@ Multi-AZ는 제품 이름 하나가 아니라 RDS 엔진과 배포 유형에 따
 
 ```mermaid
 flowchart TD
-    N0["Availability Zone A · Spring Boot API"]
-    N1["하나의 DB Endpoint"]
-    N0 --> N1
-    N2["Primary DB · Read/Write"]
-    N1 --> N2
-    N3["Standby DB · 읽기 불가"]
-    N2 -->|"동기 복제"|N3
-    N4["Availability Zone C · Spring Boot API"]
-    N4 --> N1
+    accTitle: RDS Multi-AZ DB 인스턴스 배포
+    App["여러 AZ의 Spring Boot API"] -->|"같은 DB 엔드포인트로 연결"| Primary["AZ A · Primary · Read / Write"]
+    Primary -->|"동기 복제"| Standby["AZ C · Standby · 읽기 불가"]
 ```
 
 애플리케이션은 Primary와 Standby의 주소를 직접 선택하지 않고 하나의 RDS 엔드포인트에 연결한다.

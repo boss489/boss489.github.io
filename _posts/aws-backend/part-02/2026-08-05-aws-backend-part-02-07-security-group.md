@@ -18,7 +18,21 @@ Security Group은 EC2, ALB, RDS 같은 리소스에 붙는 가상 방화벽이�
 
 인바운드와 아웃바운드 트래픽을 제어한다.
 
-![Security controls](/assets/aws-backend/security-controls.png)
+```mermaid
+flowchart TD
+    accTitle: Subnet NACL과 리소스 Security Group의 적용 범위
+    subgraph Public["Public Subnet · NACL 적용"]
+        ALB["ALB · ALB SG"]
+    end
+    subgraph Private["Private App Subnet · NACL 적용"]
+        App["App ENI · App SG"]
+    end
+    subgraph Data["DB Subnet · NACL 적용"]
+        DB["RDS · DB SG"]
+    end
+    ALB -->|"App 포트 허용"| App
+    App -->|"DB 포트 허용"| DB
+```
 
 ---
 

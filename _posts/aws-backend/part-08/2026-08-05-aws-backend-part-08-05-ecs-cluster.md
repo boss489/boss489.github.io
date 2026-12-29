@@ -94,27 +94,17 @@ Spot Capacity는 중단될 수 있으므로 재시작 가능한 Stateless 워크
 # Task 배치와 네트워크 흐름
 ```mermaid
 flowchart TD
-    N0["Developer"]
-    N1["CI Build"]
-    N0 --> N1
-    N2["ECR Push"]
-    N1 --> N2
-    N3["ECS Service"]
-    N2 --> N3
-    N4["Scheduler"]
-    N3 --> N4
-    N5["Fargate Task"]
-    N4 -->|"Capacity 선택"|N5
-    N6["ENI / IP"]
-    N5 --> N6
-    N7["EC2 Container Instance"]
-    N4 -->|"Capacity 선택"|N7
-    N8["Task"]
-    N7 --> N8
-    N8 --> N6
-    N9["ALB Target Group"]
-    N9 --> N6
+    accTitle: ECS Scheduler의 Capacity 선택
+    Service["ECS Service · Task Definition"] --> Scheduler["ECS Scheduler"]
+    Scheduler -->|"Fargate Capacity"| F["Fargate Task · 자체 ENI"]
+    Scheduler -->|"EC2 Capacity"| E["EC2 위 Task · awsvpc ENI"]
+    ECR["ECR 이미지"] -. "실행 Agent가 Pull" .-> F
+    ECR -. "실행 Agent가 Pull" .-> E
+    ALB["ALB"] -->|"등록한 Task IP로 요청"| F
+    ALB -->|"등록한 Task IP로 요청"| E
 ```
+
+두 경로 모두 awsvpc / IP Target을 사용하는 예다. ECS Cluster와 Service는 논리적 관리 단위이며, Task들이 하나의 ENI를 공유하는 구조가 아니다.
 1. Service가 원하는 Task 수를 Scheduler에 전달한다.
 2. Scheduler는 Capacity Provider Strategy와 가용 자원을 확인한다.
 3. Subnet, Security Group과 제약 조건을 만족하는 위치에 Task를 배치한다.

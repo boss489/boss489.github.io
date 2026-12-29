@@ -18,8 +18,6 @@ NAT Gateway는 Private Subnet의 리소스가 인터넷으로 나갈 수 있게 
 
 반대로 인터넷에서 Private Subnet으로 직접 들어오는 요청은 허용하지 않는다.
 
-![Route table flow](/assets/aws-backend/route-table.png)
-
 ---
 
 # 왜 필요한가
@@ -43,15 +41,10 @@ NAT Gateway는 Public Subnet에 둔다.
 
 ```mermaid
 flowchart TD
-    N0["Private Subnet"]
-    N1["Route Table"]
-    N0 --> N1
-    N2["NAT Gateway (Public Subnet)"]
-    N1 --> N2
-    N3["Internet Gateway"]
-    N2 --> N3
-    N4["Internet"]
-    N3 --> N4
+    accTitle: Public NAT Gateway를 통한 IPv4 아웃바운드
+    App["Private Subnet의 App"] -->|"0.0.0.0/0 경로"| NAT["Public Subnet의 NAT Gateway · EIP"]
+    NAT -->|"0.0.0.0/0 경로"| IGW["Internet Gateway"]
+    IGW --> Internet["인터넷 목적지"]
 ```
 
 Private Subnet의 Route Table에는 다음 Route를 둔다.

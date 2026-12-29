@@ -31,14 +31,10 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["AWS SDK for Java v1"]
-    N1["DynamoDBMapper"]
-    N0 --> N1
-    N2["AWS SDK for Java v2"]
-    N3["DynamoDbClient"]
-    N2 --> N3
-    N4["DynamoDbEnhancedClient"]
-    N3 --> N4
+    accTitle: Java SDK의 DynamoDB 클라이언트 계층
+    V1["AWS SDK for Java v1"] --- Mapper["DynamoDBMapper"]
+    V2["AWS SDK for Java v2"] --- Enhanced["DynamoDbEnhancedClient"]
+    Enhanced -->|"내부에서 API 호출 위임"| Low["DynamoDbClient"]
 ```
 
 SDK가 달라져도:
@@ -302,15 +298,10 @@ Enhanced Client는 여러 Table/Key를 묶은 Batch API도 제공한다.
 
 구분:
 
-```mermaid
-flowchart TD
-    N0["BatchGet"]
-    N1["정확한 여러 Key 조회"]
-    N0 --> N1
-    N2["BatchWrite"]
-    N3["여러 Put/Delete"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| BatchGet | 정확한 여러 Key 조회 |
+| BatchWrite | 여러 Put/Delete |
 
 Unprocessed Key/Item 가능성을 항상 고려한다.
 
@@ -330,15 +321,10 @@ Enhanced Client의 Transaction API를 사용하여:
 
 중요:
 
-```mermaid
-flowchart TD
-    N0["Batch"]
-    N1["처리 효율"]
-    N0 --> N1
-    N2["Transaction"]
-    N3["원자성"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| Batch | 처리 효율 |
+| Transaction | 원자성 |
 
 ---
 
@@ -355,15 +341,10 @@ Reactive/비동기 Application에서는 동기 Client를 Event Loop에서 직접
 
 WebFlux를 사용한다면:
 
-```mermaid
-flowchart TD
-    N0["동기 DynamoDB Client"]
-    N1["Blocking I/O 가능"]
-    N0 --> N1
-    N2["Async DynamoDB Client"]
-    N3["비동기 흐름과 더 자연스럽게 결합 가능"]
-    N2 --> N3
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| 동기 DynamoDB Client | Blocking I/O 가능 |
+| Async DynamoDB Client | 비동기 흐름과 더 자연스럽게 결합 가능 |
 
 단, SDK가 Async라고 해서 Backpressure/메모리/재시도 문제가 자동 해결되는 것은 아니다.
 
@@ -450,18 +431,11 @@ Capacity/설정
 
 다음 변환을 설명할 수 있어야 한다.
 
-```mermaid
-flowchart TD
-    N0["DynamoDBMapper.load()"]
-    N1["DynamoDbTable.getItem()"]
-    N0 --> N1
-    N2["KeyConditionExpression begins_with"]
-    N3["QueryConditional.sortBeginsWith()"]
-    N2 --> N3
-    N4["PaginatedQueryList"]
-    N5["PageIterable / PagePublisher"]
-    N4 --> N5
-```
+| 항목 | 의미 / 선택 |
+|---|---|
+| DynamoDBMapper.load() | DynamoDbTable.getItem() |
+| KeyConditionExpression begins_with | QueryConditional.sortBeginsWith() |
+| PaginatedQueryList | PageIterable / PagePublisher |
 
 그리고 SDK 변경과 Repository 설계는 별개의 문제라는 것을 이해해야 한다.
 

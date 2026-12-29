@@ -10,14 +10,14 @@
   <link rel="preload" href="{{ '/assets/journal/pretendard.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   {% if page.layout == 'home' or page.layout == 'categories' %}<link rel="preload" as="image" href="{{ '/assets/journal/topics.webp' | relative_url }}"><link rel="preload" as="image" href="{{ '/assets/journal/skills.webp' | relative_url }}">{% endif %}
   <script>try{if(localStorage.getItem('boss489-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-  <link rel="stylesheet" href="{{ '/assets/journal/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/journal/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% if page.url contains '/mysql-performance/' %}
   <link rel="stylesheet" href="{{ '/assets/css/mysql-performance.css' | relative_url }}">
   {% endif %}
   <script defer src="{{ '/assets/journal/main.js' | relative_url }}"></script>
   {% if content contains 'language-mermaid' %}
   <script defer src="{{ '/assets/journal/vendor/mermaid-13.0.0.min.js' | relative_url }}"></script>
-  <script defer src="{{ '/assets/journal/diagrams.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/journal/diagrams.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
 </head>
 <body>

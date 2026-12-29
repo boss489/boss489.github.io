@@ -51,16 +51,22 @@ ALB Access Log의 `elb_status_code`와 `target_status_code`를 비교해야 두 
 # 계층 구조
 
 ```mermaid
-flowchart TD
-    N0["Client"]
-    N1["ALB listener"]
-    N0 --> N1
-    N2["Target connection"]
-    N1 -->|"elb_status_code"|N2
-    N3["Spring Boot connector"]
-    N2 -->|"target_status_code"|N3
-    N4["Controller and dependency"]
-    N3 --> N4
+sequenceDiagram
+    accTitle: ALB에서 생성한 502와 Target의 502
+    participant Client
+    participant ALB
+    participant App
+    Client->>ALB: 요청
+    ALB->>App: 전달 시도
+    alt 연결 실패 / 잘못된 응답
+        App--xALB: 정상 HTTP 응답을 얻지 못함
+        ALB-->>Client: 502
+        Note over ALB: elb_status_code=502<br/>target_status_code=- 가능
+    else App이 502를 반환
+        App-->>ALB: HTTP 502
+        ALB-->>Client: HTTP 502
+        Note over ALB: elb_status_code=502<br/>target_status_code=502
+    end
 ```
 
 502는 요청 경로의 어느 경계에서 유효한 응답이 깨졌는지 찾아야 해결할 수 있다.

@@ -43,26 +43,15 @@ Service는 Desired Count와 `minimumHealthyPercent`, `maximumPercent` 범위 안
 # 전체 배포 흐름
 ```mermaid
 flowchart TD
-    N0["Developer"]
-    N1["CI Test & Docker Build"]
-    N0 -->|"Git Push"|N1
-    N2["ECR Push: git-a1b2c3d"]
-    N1 --> N2
-    N3["Task Definition Revision :13"]
-    N2 --> N3
-    N4["ECS Service Deployment"]
-    N3 --> N4
-    N5["New Task"]
-    N4 --> N5
-    N6["Health Check"]
-    N5 --> N6
-    N7["ALB Target Group"]
-    N6 --> N7
-    N8["Old Task"]
-    N4 --> N8
-    N9["Deregistration"]
-    N8 --> N9
-    N9 --> N7
+    accTitle: ECS 새 Task 준비와 이전 Task 종료
+    CI["CI · Test / Image Push"] --> TD["Task Definition 새 Revision"]
+    TD --> Deploy["ECS Service Deployment"]
+    Deploy --> Start["New Task 시작 및 Target 등록"]
+    Start --> Healthy{"ALB Health Check와 배포 조건 충족?"}
+    Healthy -->|"예"| Traffic["New Task 트래픽 수신"]
+    Traffic --> Drain["Old Target 등록 해제 · Draining"]
+    Drain --> Stop["Old Task 종료"]
+    Healthy -->|"기한 내 실패"| Failure["배포 실패 판정 · 설정에 따라 롤백"]
 ```
 ![ECS deployment](/assets/aws-backend/ecs-deployment.png)
 1. CI가 테스트를 통과한 Commit으로 Image를 빌드한다.

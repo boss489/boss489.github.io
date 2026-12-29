@@ -60,9 +60,9 @@ sequenceDiagram
     participant P4 as Client B
     P0->>P1: 발급 요청
     P4->>P3: 발급 요청
-    P1->>P2: SET key token / NX PX 5000
+    P1->>P2: SET key token-A / NX PX 5000
     P2-->>P1: OK · 락 획득
-    P3->>P2: SET key token / NX PX 5000
+    P3->>P2: SET key token-B / NX PX 5000
     P2-->>P3: null · 획득 실패
     Note over P1: 임계 작업 수행
     P1->>P2: Lua: 소유자 확인 / 일치할 때만 삭제

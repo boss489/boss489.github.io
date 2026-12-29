@@ -71,24 +71,22 @@ Private Subnet의 서버가 외부 API나 패키지 저장소에 접근해야 �
 
 ```mermaid
 flowchart LR
-    N0["VPC 10.0.0.0/16"]
-    N1["ap-northeast-2a"]
-    N0 --> N1
-    N2["Public Subnet 10.0.1.0/24"]
-    N1 --> N2
-    N3["Private Subnet 10.0.11.0/24"]
-    N1 --> N3
-    N4["DB Subnet 10.0.21.0/24"]
-    N1 --> N4
-    N5["ap-northeast-2c"]
-    N0 --> N5
-    N6["Public Subnet 10.0.2.0/24"]
-    N5 --> N6
-    N7["Private Subnet 10.0.12.0/24"]
-    N5 --> N7
-    N8["DB Subnet 10.0.22.0/24"]
-    N5 --> N8
+    accTitle: 하나의 VPC에 속한 AZ별 서브넷
+    subgraph VPC["VPC 10.0.0.0/16"]
+        subgraph A["ap-northeast-2a에 배치한 서브넷"]
+            PA["Public 10.0.1.0/24"]
+            AA["Private App 10.0.11.0/24"]
+            DA["DB 10.0.21.0/24"]
+        end
+        subgraph C["ap-northeast-2c에 배치한 서브넷"]
+            PC["Public 10.0.2.0/24"]
+            AC["Private App 10.0.12.0/24"]
+            DC["DB 10.0.22.0/24"]
+        end
+    end
 ```
+
+VPC는 여러 AZ에 걸칠 수 있고 각 서브넷은 한 AZ에 속한다. 박스는 서브넷의 배치를 나타낸다.
 
 ---
 

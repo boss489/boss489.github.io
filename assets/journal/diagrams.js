@@ -9,6 +9,12 @@
   dialog.innerHTML = '<div class="diagram-toolbar"><strong>다이어그램 확대</strong><button type="button" data-zoom="0.8" aria-label="축소">−</button><button type="button" data-zoom="1.25" aria-label="확대">＋</button><button type="button" data-close>닫기</button></div><div class="diagram-scroll" tabindex="0" role="region" aria-label="확대된 다이어그램. 상하좌우로 스크롤할 수 있습니다."></div>';
   document.body.append(dialog);
   const expanded = dialog.querySelector('.diagram-scroll');
+  const showStart = region => {
+    const node = region.querySelector('svg .node');
+    if (!node) return;
+    const bounds = node.getBoundingClientRect();
+    region.scrollLeft += bounds.left - region.getBoundingClientRect().left - (region.clientWidth - bounds.width) / 2;
+  };
   let zoom = 1, opener;
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', ev => { if (ev.target === dialog) dialog.close(); });
@@ -55,11 +61,19 @@
       canvas.innerHTML = svg;
       bindFunctions?.(canvas);
       const drawing = canvas.querySelector('svg');
+      // Mermaid leaves message labels transparent over intervening lifelines.
+      drawing.querySelectorAll('text.messageText, text.loopText, text.sectionTitle').forEach(text => {
+        const box = text.getBBox(), background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        for (const [name, value] of Object.entries({ x: box.x - 3, y: box.y - 1, width: box.width + 6, height: box.height + 2, class: 'diagram-label-bg', 'aria-hidden': 'true' })) background.setAttribute(name, value);
+        if (text.hasAttribute('transform')) background.setAttribute('transform', text.getAttribute('transform'));
+        text.before(background);
+      });
       const width = drawing.viewBox.baseVal.width;
       drawing.style.width = `min(100%, ${width}px)`;
       drawing.style.minWidth = width * .85 + 'px';
       drawing.style.maxWidth = 'none';
       drawing.style.height = 'auto';
+      new ResizeObserver(() => showStart(canvas)).observe(canvas);
       drawing.setAttribute('role', 'img');
       if (!drawing.hasAttribute('aria-labelledby')) drawing.setAttribute('aria-label', source.match(/^\s*accTitle:\s*(.+)$/m)?.[1] || '본문 다이어그램');
       figure.dataset.diagram = 'ready'; open.disabled = false;
@@ -75,6 +89,7 @@
         large.style.width = width + 'px'; large.style.minWidth = '0';
         zoom = 1; opener = open; dialog.showModal();
         expanded.scrollTo(0, 0);
+        showStart(expanded);
       });
     } catch (error) {
       figure.dataset.diagram = 'error';

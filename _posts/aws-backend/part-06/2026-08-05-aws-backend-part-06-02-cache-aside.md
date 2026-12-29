@@ -51,20 +51,26 @@ Lazy Loading이라고도 하며 실제 요청을 받은 데이터만 저장하�
 
 ```mermaid
 sequenceDiagram
-    accTitle: Cache Aside · 읽기
-    accDescr: App이 Redis에서 캐시를 찾지 못하면 DB를 조회합니다. 조회 결과를 Redis에 60초 TTL로 저장한 뒤 Client에 반환합니다.
-    participant P0 as Client
-    participant P1 as App
-    participant P2 as Redis
-    participant P3 as DB
-    P0->>P1: GET product
-    P1->>P2: GET p:1
-    P2-->>P1: Cache Miss
-    P1->>P3: SELECT product
-    P3-->>P1: product
-    P1->>P2: SET p:1 #60;product#62; / EX 60
-    P1-->>P0: product
+    accTitle: Cache Aside 읽기 · Hit와 Miss
+    participant Client
+    participant App
+    participant Redis
+    participant DB
+    Client->>App: GET product
+    App->>Redis: GET product:1
+    alt Cache Hit
+        Redis-->>App: product
+    else Cache Miss
+        Redis-->>App: nil
+        App->>DB: SELECT product
+        DB-->>App: product
+        App->>Redis: SET product:1 value EX 60
+        Redis-->>App: OK
+    end
+    App-->>Client: product
 ```
+
+호출이 성공하는 기본 경로다. 적재 실패·무효화 실패·동시성은 [Cache Consistency](/aws-backend/part-16/05-cache-consistency/)에서 다룬다.
 
 1. 애플리케이션이 캐시 키 `product:1`을 조회한다.
 2. 값이 있으면 역직렬화하여 즉시 반환한다.
@@ -90,8 +96,11 @@ sequenceDiagram
     P1->>P2: UPDATE product
     P2-->>P1: 커밋 완료
     P1->>P3: DEL product:1
+    P3-->>P1: 삭제 완료
     P1-->>P0: 200 OK
 ```
+
+삭제까지 성공한 경우다. 커밋 후 삭제 실패나 동시 읽기의 재적재는 남을 수 있으므로 [재처리와 경쟁 조건](/aws-backend/part-16/05-cache-consistency/)을 함께 설계한다.
 
 캐시를 먼저 삭제하고 DB 갱신이 늦어지면 다른 요청이 변경 전 DB 값을 다시 캐시에 넣을 수 있다.
 

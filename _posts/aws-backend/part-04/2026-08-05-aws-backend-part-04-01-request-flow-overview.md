@@ -43,25 +43,28 @@ Spring Boot 로그에 요청이 남지 않는다면 애플리케이션 코드만
 
 ```mermaid
 sequenceDiagram
+    accTitle: DNS 조회와 HTTP 요청 경로
     participant Client
-    participant DNS as DNS Resolver / Route 53
+    participant DNS as DNS Resolver
     participant CDN as CloudFront
     participant ALB
-    participant TG as Target Group
-    participant App as Spring Boot API
-    Client->>DNS: 1. api.example.com 조회
-    DNS-->>Client: 2. 접속할 주소 응답
+    participant App as Spring Boot
+    Client->>DNS: api.example.com 조회
+    DNS-->>Client: CloudFront 접속 주소
     Client->>CDN: HTTPS 요청
-    CDN->>ALB: 3. 캐시 확인 후 원본 요청
-    ALB->>TG: 4. Listener / Rule 평가
-    TG->>App: 5. 정상 Target 선택
-    Note over App: 6. 비즈니스 로직 실행
-    App-->>ALB: Response
-    ALB-->>CDN: Response
-    CDN-->>Client: Response
+    alt 캐시 가능한 응답의 Hit
+        CDN-->>Client: 캐시 응답
+    else Miss 또는 캐시하지 않는 요청
+        CDN->>ALB: 원본 요청
+        Note over ALB: Listener / Rule 평가<br/>Target Group에서 대상 선택
+        ALB->>App: 선택한 Target에 전달
+        App-->>ALB: 응답
+        ALB-->>CDN: 응답
+        CDN-->>Client: 응답
+    end
 ```
 
-![Request flow](/assets/aws-backend/request-flow.png)
+Target Group은 대상과 상태를 관리하는 논리적 그룹이다. 요청을 중계하는 별도 서버는 아니다.
 
 ---
 
@@ -133,21 +136,15 @@ ALB는 [Health Check](/aws-backend/part-04/06-health-check/) 결과가 정상인
 Internet-facing ALB는 Public Subnet에 배치하고, Spring Boot 서버는 일반적으로 Private Subnet에 배치한다.
 
 ```mermaid
-flowchart LR
-    N0["VPC"]
-    N1["Public Subnet"]
-    N0 --- N1
-    N2["ALB Security Group"]
-    N1 --- N2
-    N3["Inbound: HTTPS 443 from Internet"]
-    N2 --- N3
-    N4["Private Subnet"]
-    N0 --- N4
-    N5["App Security Group"]
-    N4 --- N5
-    N6["Inbound: App Port from ALB Security Group"]
-    N5 --- N6
+flowchart TD
+    accTitle: ALB와 App의 Security Group 연결
+    Internet["인터넷 사용자"] -->|"HTTPS 443"| ALB["Public Subnets의 ALB"]
+    ALB -->|"App 포트"| App["Private Subnets의 App ENI"]
+    ASG["ALB SG · 443 허용"] -. "연결" .-> ALB
+    TSG["App SG · ALB SG에서 온 App 포트 허용"] -. "ENI에 연결" .-> App
 ```
+
+Security Group은 서브넷 전체에 붙는 방화벽이 아니다. 서브넷 경계의 NACL과 구분한다.
 
 애플리케이션 Security Group은 인터넷 전체가 아니라 **ALB Security Group을 출발지로 허용**하는 것이 핵심이다.
 
@@ -223,7 +220,7 @@ Target Group은 여러 AZ의 서버를 포함하며, 비정상 서버를 요청 
 | TLS 인증서 오류 | CloudFront, ALB Listener | 인증서 도메인 불일치 |
 | 연결 시간 초과 | Route, Security Group | 포트 미허용, 경로 오류 |
 | ALB 502 | Target, 애플리케이션 | 연결 종료, 잘못된 응답 |
-| ALB 503 | Target Group | 정상 Target 없음 |
+| ALB 자체 503 | Target Group | Target 미등록·모두 unused 등 확인 |
 | ALB 504 | 애플리케이션 | 처리 지연, 타임아웃 |
 
 Spring Boot Access Log에 요청이 없다면 DNS와 ALB 계층부터 확인한다.
@@ -237,7 +234,7 @@ Access Log에는 요청이 있지만 애플리케이션 오류가 발생한다�
 - 사용자의 요청은 DNS, Route 53, 선택적인 CloudFront, ALB, Target Group을 거쳐 Spring Boot에 도착한다.
 - DNS는 주소를 해석하고 ALB는 HTTP 요청을 실제 서버로 전달한다.
 - ALB Listener와 Rule은 요청의 진입점과 전달 조건을 결정한다.
-- Target Group은 정상 Target만 요청 경로에 포함한다.
+- ALB는 정상 Target을 우선 선택하지만, 모두 Unhealthy이면 fail-open할 수 있다.
 - Auto Scaling으로 추가된 서버는 Health Check를 통과한 뒤 요청을 받는다.
 - Security Group과 애플리케이션 포트가 맞지 않으면 논리적 구성이 올바라도 통신할 수 없다.
 - 장애는 Client에서 애플리케이션 방향으로 계층별 지표와 로그를 확인한다.
@@ -257,5 +254,4 @@ Access Log에는 요청이 있지만 애플리케이션 오류가 발생한다�
 요청 흐름 장애는 한 지점만 보면 안 된다.
 
 DNS, ALB Listener, Target Group, Security Group, 애플리케이션 포트를 순서대로 확인해야 한다.
-
 

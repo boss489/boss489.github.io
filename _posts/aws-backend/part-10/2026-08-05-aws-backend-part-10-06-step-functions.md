@@ -62,26 +62,26 @@ Lambda, ECS Task, Batch, SNS, SQS 등과 연결할 수 있다.
 
 ```mermaid
 flowchart TD
-    N0["OrderCompleted"]
-    N1["결제 승인"]
-    N0 --> N1
-    N2["재고 차감"]
-    N1 -->|"성공"|N2
-    N3["배송 요청"]
-    N2 -->|"성공"|N3
-    N4["알림 발송"]
-    N3 -->|"성공"|N4
-    N5["완료"]
-    N4 --> N5
-    N6["주문 실패"]
-    N1 -->|"실패"|N6
-    N7["재고 복구"]
-    N3 -->|"최종 실패"|N7
-    N8["결제 취소"]
-    N7 --> N8
-    N9["보상 완료"]
-    N8 --> N9
+    accTitle: 주문 Saga의 성공 경로
+    Start["주문 접수"] --> Pay["결제 승인"]
+    Pay -->|"성공"| Stock["재고 차감"]
+    Stock -->|"성공"| Ship["배송 요청"]
+    Ship -->|"성공"| Notify["알림 발송 · 실패 시 별도 재처리"]
+    Notify --> Done["주문 처리 완료"]
 ```
+
+실패 분기는 성공 경로와 분리해 읽는다.
+
+| 실패 지점과 확인된 결과 | 후속 처리 |
+|---|---|
+| 결제 거절 확정 | 주문 실패로 종료 |
+| 결제 성공 뒤 재고 미차감 확정 | 결제 취소 |
+| 재고 차감 뒤 배송 미접수 확정 | 재고 복구 후 결제 취소 |
+| 결제·재고·배송 호출 결과를 알 수 없음 | 결과 조회와 중복 처리 방지 후 재시도 또는 보상 결정 |
+| 배송 요청 성공 뒤 알림 실패 | 알림만 별도로 재처리 |
+| 재고 복구 또는 결제 취소 실패 | 재시도·경보·수동 확인, 보상 완료로 처리하지 않음 |
+
+업무상 되돌릴 수 있는 단계만 보상한다. Timeout은 실패 확정이 아니므로 외부 결제·배송 결과를 확인해야 한다. 알림 실패를 이유로 완료된 배송을 자동 취소하지 않는다.
 
 1. 주문 완료 이벤트가 상태 머신 실행을 시작한다.
 2. 결제 승인 Task가 성공하면 재고 차감으로 이동하고 업무 오류면 실패 상태로 분기한다.
@@ -109,7 +109,7 @@ flowchart TD
 
 # 설정 예시
 
-다음 ASL 정의는 결제 Task를 재시도하고 최종 실패 시 결제를 취소하는 간단한 흐름이다.
+다음 ASL은 `Retry`와 `Catch`를 보여 주는 축약 예제다. 결제·배송 호출의 결과를 알 수 없으면 확인이 필요한 실패 상태로 종료한다. 앞의 전체 Saga를 구현한 코드는 아니며, 운영에서는 결제 결과 조회와 멱등성 확인 후 재처리·보상을 결정하는 단계를 연결해야 한다.
 
 ```json
 {
@@ -122,6 +122,7 @@ flowchart TD
         "FunctionName": "approve-payment",
         "Payload.$": "$"
       },
+      "ResultPath": "$.payment",
       "Retry": [{
         "ErrorEquals": ["Lambda.ServiceException"],
         "MaxAttempts": 3,
@@ -129,7 +130,8 @@ flowchart TD
       }],
       "Catch": [{
         "ErrorEquals": ["States.ALL"],
-        "Next": "CancelPayment"
+        "ResultPath": "$.workflowError",
+        "Next": "NeedsReconciliation"
       }],
       "Next": "RequestDelivery"
     },
@@ -137,17 +139,18 @@ flowchart TD
       "Type": "Task",
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {"FunctionName": "request-delivery", "Payload.$": "$"},
+      "ResultPath": "$.delivery",
+      "Catch": [{
+        "ErrorEquals": ["States.ALL"],
+        "ResultPath": "$.workflowError",
+        "Next": "NeedsReconciliation"
+      }],
       "End": true
     },
-    "CancelPayment": {
-      "Type": "Task",
-      "Resource": "arn:aws:states:::lambda:invoke",
-      "Parameters": {"FunctionName": "cancel-payment", "Payload.$": "$"},
-      "Next": "WorkflowFailed"
-    },
-    "WorkflowFailed": {
+    "NeedsReconciliation": {
       "Type": "Fail",
-      "Cause": "보상 완료"
+      "Error": "OperationOutcomeUnknown",
+      "Cause": "외부 작업 결과를 확인한 뒤 재처리 또는 보상을 결정해야 함"
     }
   }
 }
@@ -251,4 +254,3 @@ Parallel과 Map의 동시성을 크게 높이면 처리 시간은 줄지만 Lamb
 다음 Chapter는 **Chapter 07. Part 10 Summary**이다.
 
 Lambda, API Gateway, EventBridge, DynamoDB, Step Functions를 하나의 서버리스 아키텍처로 연결하고 서비스 선택 기준과 장애 대응 원칙을 정리한다.
-

@@ -37,17 +37,11 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["AMI"]
-    N1["EC2 생성"]
-    N0 --> N1
-    N2["EBS/ENI 연결"]
-    N1 --> N2
-    N3["Linux 부팅"]
-    N2 --> N3
-    N4["Docker 또는 Systemd로 Spring Boot 실행"]
-    N3 --> N4
-    N5["ALB Health Check 응답"]
-    N4 --> N5
+    accTitle: EC2 프로비저닝과 애플리케이션 시작
+    AMI["AMI와 실행 설정 선택"] --> Provision["EC2 프로비저닝 · EBS / ENI 준비"]
+    Provision --> Boot["Linux 부팅"]
+    Boot --> Run["Docker 또는 systemd로 Spring Boot 실행"]
+    Run --> Health["ALB Health Check 통과 후 트래픽 수신"]
 ```
 
 EC2는 단순히 서버 한 대를 만드는 서비스가 아니다. 어떤 이미지로 시작할지, 디스크를 어떻게 보존할지, 어느 네트워크에 붙일지, 프로세스가 죽었을 때 어떻게 다시 시작할지를 함께 결정해야 한다.

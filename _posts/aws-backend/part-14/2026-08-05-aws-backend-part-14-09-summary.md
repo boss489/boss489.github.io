@@ -24,27 +24,16 @@ Part 14의 핵심은 비용을 단순히 낮추는 것이 아니라 비즈니스
 
 ```mermaid
 flowchart TD
-    N0["사용자"]
-    N1["CloudFront / S3"]
-    N0 --> N1
-    N2["ALB / NAT / Network"]
-    N1 --> N2
-    N3["EC2 / ECS / Lambda"]
-    N2 --> N3
-    N4["EBS / RDS / Aurora"]
-    N3 --> N4
-    N5["Billing data"]
-    N4 --> N5
-    N6["detect"]
-    N5 --> N6
-    N7["allocate"]
-    N6 --> N7
-    N8["optimize"]
-    N7 --> N8
-    N9["govern"]
-    N8 --> N9
-    N10["cost/order + SLO"]
-    N9 --> N10
+    accTitle: 서비스 비용 수집과 FinOps 검토
+    Edge["CloudFront / S3"] --> Billing["Billing Data"]
+    Network["ALB / NAT / Network"] --> Billing
+    Compute["EC2 / ECS / Lambda"] --> Billing
+    DB["EBS / RDS / Aurora"] --> Billing
+    Billing --> Detect["Detect"]
+    Detect --> Allocate["Allocate"]
+    Allocate --> Optimize["Optimize"]
+    Optimize --> Govern["Govern"]
+    Govern --> Unit["Cost per Order + SLO 확인"]
 ```
 
 ---

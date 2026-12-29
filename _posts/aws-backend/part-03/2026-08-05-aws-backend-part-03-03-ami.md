@@ -60,17 +60,12 @@ AMI에는 루트 볼륨을 만들 Snapshot 매핑, 가상화 정보, 부팅 권�
 
 ```mermaid
 flowchart TD
-    N0["AMI"]
-    N1["Root Volume Snapshot"]
-    N0 --> N1
-    N2["새 EBS Root Volume"]
-    N1 --> N2
-    N3["EC2 Boot"]
-    N2 --> N3
-    N4["Block Device Mapping"]
-    N0 --> N4
-    N5["Launch Permissions"]
-    N0 --> N5
+    accTitle: EBS 기반 AMI로 인스턴스 시작
+    AMI["AMI"] -. "참조" .-> Snapshot["Root Volume Snapshot"]
+    AMI --- Mapping["Block Device Mapping"]
+    AMI --- Permissions["Launch Permissions"]
+    Snapshot -->|"실행 시 생성"| Volume["새 EBS Root Volume"]
+    Volume -->|"Root 디스크로 사용"| Boot["EC2 Boot"]
 ```
 
 AMI에서 여러 인스턴스를 시작해도 각 인스턴스의 루트 EBS 볼륨은 독립적으로 생성된다.

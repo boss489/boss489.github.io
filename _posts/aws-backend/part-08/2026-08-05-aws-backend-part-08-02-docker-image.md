@@ -99,7 +99,7 @@ flowchart TD
     N5 --> N6
     N7["Image Tag + Digest"]
     N2 --> N7
-    N8["ALB Target Group"]
+    N8["ALB · 등록 Target 선택"]
     N8 -->|"Health Check / Traffic"|N6
 ```
 1. CI는 같은 Commit에서 테스트와 패키징을 수행한다.

@@ -50,28 +50,22 @@ Failover는 중단 시간을 줄이지만 진행 중 연결과 트랜잭션을 �
 # 내부 동작 원리
 
 ```mermaid
-flowchart TD
-    N0["Spring Boot"]
-    N1["DNS"]
-    N0 --> N1
-    N2["DB Endpoint"]
-    N1 --> N2
-    N3["Primary A"]
-    N2 --> N3
-    N4["Standby C"]
-    N3 --> N4
-    N5["Primary A 실패"]
-    N6["장애 감지"]
-    N5 --> N6
-    N7["Standby C 승격"]
-    N6 --> N7
-    N8["Endpoint DNS 변경"]
-    N7 --> N8
-    N9["애플리케이션 재조회"]
-    N8 --> N9
-    N10["새 JDBC 연결"]
-    N9 --> N10
+sequenceDiagram
+    accTitle: RDS Multi-AZ Failover 뒤 재접속
+    participant App as Spring Boot
+    participant DNS
+    participant A as Primary A
+    participant C as Standby C
+    App->>A: 기존 JDBC 연결의 쿼리
+    A--xApp: 장애 · 연결 끊김
+    Note over A,C: RDS 장애 감지 · C를 Primary로 승격
+    Note over DNS: 같은 DB 엔드포인트의 대상 변경
+    App->>DNS: 캐시 만료 등을 거쳐 엔드포인트 재조회
+    DNS-->>App: 새 Primary C 주소
+    App->>C: 새 JDBC 연결 · 안전하게 재시도
 ```
+
+진행 중 트랜잭션은 보존되지 않는다. 결과를 알 수 없는 쓰기는 중복 처리 방지와 결과 확인 후 재시도한다.
 
 1. AWS가 DB 인스턴스, 스토리지, 네트워크 또는 AZ 이상을 감지한다.
 2. 배포 유형에 맞는 Standby 또는 Replica가 새 Writer로 승격된다.

@@ -46,7 +46,7 @@ flowchart TD
     N2 --> N3
     N4["ECS Service deployment"]
     N3 --> N4
-    N5["Target Group Health Check"]
+    N5["ALB Health Check"]
     N4 --> N5
     N6["Traffic"]
     N5 --> N6

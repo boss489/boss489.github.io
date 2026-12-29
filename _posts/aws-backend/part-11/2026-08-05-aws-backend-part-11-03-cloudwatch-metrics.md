@@ -47,22 +47,17 @@ CloudWatch Metric은 Namespace 안에서 이름, Dimension, timestamp, value, un
 
 ```mermaid
 flowchart TD
-    N0["Spring Boot / ECS / ALB"]
-    N1["Namespace ShoppingMall/Order"]
-    N0 -->|"datapoints"|N1
-    N2["Metric: CheckoutLatency"]
-    N1 --> N2
-    N3["Dimensions: Service=order, Env=prod"]
-    N1 --> N3
-    N4["Period: 60 seconds"]
-    N2 --> N4
-    N5["Statistics: Sum, Average, p95, p99"]
-    N2 --> N5
-    N6["Dashboard"]
-    N2 --> N6
-    N7["Alarm"]
-    N2 --> N7
+    accTitle: 사용자 메트릭과 AWS 기본 메트릭의 Namespace
+    App["Spring Boot · Micrometer"] -->|"사용자 메트릭 게시"| Custom["ShoppingMall/Order · CheckoutLatency"]
+    Custom --- Dimensions["Dimensions · Service=order / Env=prod"]
+    ALB["ALB 기본 메트릭"] --> AWSALB["AWS/ApplicationELB"]
+    ECS["ECS 기본 메트릭"] --> AWSECS["AWS/ECS"]
+    Custom --> View["Period / Statistic으로 조회 · Dashboard / Alarm"]
+    AWSALB --> View
+    AWSECS --> View
 ```
+
+ALB와 ECS의 기본 메트릭이 사용자 Namespace에 자동으로 들어가지는 않는다. 같은 이름이라도 Dimension 조합이 다르면 별도 시계열이다.
 
 흐름은 다음 순서로 이해한다.
 

@@ -58,25 +58,17 @@ ECS의 EC2 Launch Type은 EC2 위에 컨테이너를 배치하므로 VM과 컨�
 Spring Boot 소스 코드는 CI에서 Image로 빌드되고 ECR을 거쳐 ECS Service의 Task로 실행된다.
 ```mermaid
 flowchart TD
-    N0["Developer"]
-    N1["CI Test & Docker Build"]
-    N0 -->|"Git Push"|N1
-    N2["ECR Repository"]
-    N1 --> N2
-    N3["ECS Cluster"]
-    N2 -->|"Image Pull"|N3
-    N4["Service"]
-    N3 --> N4
-    N5["Task · Container (Spring Boot)"]
-    N4 --> N5
-    N6["Task · Container (Spring Boot)"]
-    N4 --> N6
-    N7["ALB Target Group"]
-    N7 -->|"Health Check / Traffic"|N5
-    N7 -->|"Health Check / Traffic"|N6
+    accTitle: 이미지 배포와 ECS 실행의 관계
+    Dev["Developer"] -->|"Git Push"| CI["CI · Test / Docker Build"]
+    CI -->|"Image Push"| ECR["ECR"]
+    CI -->|"새 Revision 배포"| Service["ECS Service"]
+    Service -. "Task 실행·개수 유지" .-> Runtime["ECS / Fargate Agent와 Runtime"]
+    Runtime -->|"Image Pull"| ECR
+    Runtime -->|"Container 시작"| A["Task A · Spring Boot"]
+    Runtime -->|"Container 시작"| B["Task B · Spring Boot"]
+    ALB["ALB"] -->|"등록된 Target으로 요청"| A
+    ALB -->|"등록된 Target으로 요청"| B
 ```
-![ECS deployment](/assets/aws-backend/ecs-deployment.png)
-
 흐름은 다음 순서로 진행한다.
 1. 개발자가 코드를 Push하면 CI가 테스트를 실행한다.
 2. CI는 Dockerfile로 Image를 한 번 빌드하고 식별 가능한 Tag를 붙인다.

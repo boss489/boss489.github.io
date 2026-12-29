@@ -31,20 +31,18 @@ Rolling Deployment는 하나의 ECS Service에서 새 Task를 점진적으로 �
 # 전체 흐름
 ```mermaid
 flowchart TD
-    N0["Old Tasks serving traffic"]
-    N1["Start New Task"]
-    N0 --> N1
-    N2["Grace Period"]
-    N1 --> N2
-    N3["Healthy"]
-    N2 --> N3
-    N4["Deregister Old Target"]
-    N3 --> N4
-    N5["Graceful Shutdown"]
-    N4 --> N5
-    N6["Stop"]
-    N5 --> N6
+    accTitle: ECS Rolling Deployment의 준비 상태 확인
+    Old["기존 Task가 요청 처리"] --> New["새 Task 시작 및 Target 등록"]
+    New --> Check{"Readiness / Health Check 성공?"}
+    Grace["Grace Period · 초기 실패로 인한 교체 유예"] -. "ECS 판단에 적용" .-> Check
+    Check -->|"예 · 배포 용량 조건 충족"| Drain["이전 Target 등록 해제 · Draining"]
+    Drain --> Stop["Graceful Shutdown 후 이전 Task 종료"]
+    Check -->|"아니오"| Deadline{"배포 제한 시간·실패 기준 도달?"}
+    Deadline -->|"아니오"| Check
+    Deadline -->|"예"| Rollback["실패 처리 · 설정에 따라 롤백"]
 ```
+
+Grace Period가 지나면 자동으로 Healthy가 되는 것이 아니다. ALB Health Check는 계속 수행하며, 유예 기간은 ECS가 초기 실패를 처리하는 방식에 영향을 준다.
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.
 ---

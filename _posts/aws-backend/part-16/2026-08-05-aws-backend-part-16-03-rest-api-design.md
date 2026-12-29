@@ -59,23 +59,15 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["Client"]
-    N1["OrderController"]
-    N0 -->|"POST /v1/orders + Idempotency-Key"|N1
-    N2["OrderService"]
-    N1 -->|"@Valid"|N2
-    N3["Aurora transaction"]
-    N2 --> N3
-    N4["Idempotency record"]
-    N2 --> N4
-    N5["응답 · 오류는 Problem response + traceId"]
-    N1 -->|"201 / 409"|N5
-    N6["CI compatibility check"]
-    N7["OpenAPI contract"]
-    N6 --> N7
+    accTitle: 주문 API와 멱등성 기록의 트랜잭션 경계
+    Client["Client"] -->|"POST /v1/orders · Idempotency-Key"| Controller["OrderController · 입력 검증"]
+    Controller --> Service["OrderService"]
+    Service --> TX["Aurora 트랜잭션 · 주문과 멱등성 기록을 함께 저장"]
+    TX --> Result["커밋 결과 또는 기존 처리 결과 확인"]
+    Result --> Response["201 또는 계약에 정한 응답 · 오류는 Problem + traceId"]
+    Response --> Client
+    Contract["OpenAPI Contract"] -. "CI에서 호환성 검증" .-> Controller
 ```
-
-다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.
 
 ---
 

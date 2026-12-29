@@ -60,10 +60,12 @@ sequenceDiagram
     P0->>P1: PUT product
     P1->>P2: UPDATE product
     P2-->>P1: 커밋 완료
-    P1->>P3: SET product:1 #60;product#62;
+    P1->>P3: SET product:1 #60;product#62; EX 60
     P3-->>P1: OK
     P1-->>P0: 200 OK
 ```
+
+DB 커밋과 캐시 저장이 모두 성공한 경우다. 캐시 저장 실패가 DB 커밋을 되돌리지는 않는다. 동시 쓰기의 캐시 반영 순서가 뒤집힐 수도 있으므로 강한 정합성을 자동으로 보장하는 패턴으로 이해하지 않는다.
 
 1. 애플리케이션이 요청을 검증하고 DB 데이터를 변경한다.
 2. DB 트랜잭션을 커밋하여 원본을 확정한다.

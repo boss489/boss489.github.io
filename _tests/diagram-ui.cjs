@@ -52,6 +52,39 @@ const base = process.argv[2] || 'http://127.0.0.1:4000';
     assert(markers.length > 0, 'Missing flowchart arrows');
     assert.deepEqual(await dialog.locator('svg .marker').evaluateAll(es => es.map(e => e.getAttribute('d'))), markers);
     await page.keyboard.press('Escape');
+    // Branch labels and long messages need opaque backgrounds over lifelines.
+    await page.goto(base + '/aws-backend/part-16/05-cache-consistency/');
+    await page.waitForFunction(() => document.querySelectorAll('figure[data-diagram="ready"]').length === 4);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+      const labels = await page.locator('figure.diagram svg text.messageText, figure.diagram svg text.loopText, figure.diagram svg text.sectionTitle').evaluateAll(texts => texts.map(text => {
+        const bg = text.previousElementSibling, b = bg?.getBoundingClientRect(), t = text.getBoundingClientRect();
+        return { covered: bg?.classList.contains('diagram-label-bg') && b.left <= t.left && b.right >= t.right && b.top <= t.top && b.bottom >= t.bottom, fill: bg && getComputedStyle(bg).fill, background: getComputedStyle(text.closest('figure')).backgroundColor };
+      }));
+      assert(labels.length > 20, 'Missing sequence/branch labels');
+      assert(labels.every(l => l.covered && l.fill === l.background), `${theme}: transparent or undersized message background`);
+    }
+    assert(await page.locator('figure.diagram svg .loopText, figure.diagram svg .sectionTitle').count() >= 4, 'Missing Hit/Miss and failure branches');
+    await page.locator('figure.diagram').first().getByRole('button', { name: '크게 보기' }).click();
+    assert.equal(await dialog.locator('.diagram-label-bg').count(), await page.locator('figure.diagram').first().locator('.diagram-label-bg').count());
+    await page.keyboard.press('Escape');
+    // Wide flowcharts should initially show their entry node on small screens.
+    await page.goto(base + '/aws-backend/part-16/06-event-driven-architecture/');
+    await page.waitForSelector('figure[data-diagram="ready"]');
+    async function entryVisible(region) {
+      await page.waitForFunction(selector => {
+        const box = document.querySelector(selector), node = box?.querySelector('svg .node');
+        if (!node) return false;
+        const b = box.getBoundingClientRect(), n = node.getBoundingClientRect();
+        return n.left >= b.left - 1 && n.right <= b.right + 1;
+      }, region);
+    }
+    await entryVisible('figure.diagram .diagram-scroll');
+    await page.setViewportSize({ width: 360, height: 844 });
+    await entryVisible('figure.diagram .diagram-scroll');
+    await page.getByRole('button', { name: '크게 보기' }).click();
+    await entryVisible('dialog .diagram-scroll');
+    await page.keyboard.press('Escape');
     await page.goto(url);
     // A failed library download must leave readable, copyable source code.
     await context.route('**/mermaid-13.0.0.min.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));

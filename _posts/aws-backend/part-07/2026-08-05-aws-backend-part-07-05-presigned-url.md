@@ -47,8 +47,6 @@ URL을 받은 주체는 별도 AWS 자격 증명 없이 서명된 범위 안에�
 
 Presigned URL을 사용해도 Bucket이 공개로 바뀌는 것은 아니며 URL을 생성한 IAM 주체의 권한을 넘어설 수 없다.
 
-![S3 file service](/assets/aws-backend/s3-file-service.png)
-
 ---
 
 # 동작 흐름
@@ -71,6 +69,8 @@ sequenceDiagram
     P1->>P2: 5. HeadObject
     P2-->>P1: 크기 · 메타데이터
     P1->>P3: 검증 후 COMPLETED 저장
+    P3-->>P1: 저장 완료
+    P1-->>P0: 완료 응답
 ```
 
 1. 브라우저가 파일명, 크기와 콘텐츠 타입을 서버에 전달한다.

@@ -19,6 +19,7 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
+    accTitle: DynamoDB 설계 검토 순서
     N0["요구사항"]
     N1["Access Pattern"]
     N0 --> N1
@@ -37,6 +38,8 @@ flowchart TD
     N8["운영"]
     N7 --> N8
 ```
+
+학습·검토 순서다. 성능, 비용, 동시성, 운영 요구는 Key 설계 단계에서도 함께 확인하고 필요하면 앞 단계로 돌아간다.
 
 ---
 
@@ -672,13 +675,10 @@ Condition 실패는:
 
 ```mermaid
 flowchart TD
-    N0["DynamoDB"]
-    N1["Streams"]
-    N0 --> N1
-    N2["Consumer"]
-    N1 --> N2
-    N3["Search"]
-    N2 --> N3
+    accTitle: DynamoDB와 검색 시스템의 비동기 동기화
+    DB["DynamoDB 변경"] --> Stream["Streams"]
+    Consumer["Consumer"] -->|"변경 레코드 읽기"| Stream
+    Consumer -->|"멱등하게 반영"| Search["Search"]
 ```
 
 Consumer 요구사항:
@@ -794,37 +794,16 @@ flowchart TD
 
 다음 연결이 자연스러우면 된다.
 
-```mermaid
-flowchart TD
-    N0["orderId"]
-    N1["GetItem"]
-    N0 --> N1
-    N2["customerId + time"]
-    N3["GSI Query"]
-    N2 --> N3
-    N4["productId"]
-    N5["order"]
-    N4 --> N5
-    N6["Inverted Index"]
-    N5 --> N6
-    N7["FAILED only"]
-    N8["Sparse GSI"]
-    N7 --> N8
-    N9["재고"]
-    N10["Atomic/Conditional Update"]
-    N9 --> N10
-    N11["주문 + 재고"]
-    N12["Transaction"]
-    N11 --> N12
-    N13["검색 동기화"]
-    N14["Streams"]
-    N13 --> N14
-    N15["목록 다음 페이지"]
-    N16["LastEvaluatedKey / Cursor"]
-    N15 --> N16
-    N17["대규모 Traffic"]
-    N18["Hot Key / Partition 분산 검토"]
-    N17 --> N18
-```
+| 항목 | 의미 |
+|---|---|
+| orderId | GetItem |
+| customerId + time | GSI Query |
+| productId로 order 조회 | Inverted Index |
+| FAILED만 조회 | Sparse GSI |
+| 재고 차감 | Atomic / Conditional Update |
+| 주문 + 재고의 원자성 | Transaction |
+| 검색 동기화 | Streams |
+| 목록 다음 페이지 | LastEvaluatedKey / Cursor |
+| 대규모 트래픽 | Hot Key / Partition 분산 검토 |
 
 여기까지 이해하면 단순 DynamoDB API 사용을 넘어 실무 데이터 모델과 코드 리뷰를 할 수 있는 단계다.

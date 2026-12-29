@@ -47,23 +47,16 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 ```mermaid
 flowchart TD
-    N0["고객 요청"]
-    N1["ALB"]
-    N0 --> N1
-    N2["Spring Boot 주문 API"]
-    N1 --> N2
-    N3["결제 API"]
-    N2 --> N3
-    N4["CloudWatch / ADOT"]
-    N1 -->|"Metrics"|N4
-    N2 -->|"JSON Logs"|N4
-    N3 -->|"Trace"|N4
-    N5["Alarm"]
-    N4 --> N5
-    N6["Dashboard"]
-    N4 --> N6
-    N7["Runbook"]
-    N4 --> N7
+    accTitle: 업무 요청과 관측 데이터 경로
+    User["고객"] --> ALB["ALB"]
+    ALB --> App["Spring Boot 주문 API"]
+    App --> Payment["결제 API"]
+    ALB -. "기본 메트릭" .-> CW["CloudWatch"]
+    App -. "JSON Logs / Micrometer Metrics" .-> CW
+    App -. "계측된 Trace" .-> ADOT["ADOT Collector"]
+    ADOT --> XRay["X-Ray"]
+    CW --> Alarm["Alarm / Dashboard"]
+    Alarm --> Runbook["운영자의 Runbook 실행"]
 ```
 
 흐름은 다음 순서로 이해한다.

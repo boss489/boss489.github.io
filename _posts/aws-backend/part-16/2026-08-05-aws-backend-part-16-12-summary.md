@@ -29,15 +29,15 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 flowchart TD
     N0["Users"]
     N1["Route 53"]
-    N0 --> N1
+    N0 -. "DNS 조회 · 응답" .-> N1
     N2["CloudFront"]
-    N1 --> N2
+    N0 -->|"HTTPS"| N2
     N3["Private S3"]
     N2 -->|"OAC"|N3
     N4["WAF"]
-    N2 --> N4
+    N4 -. "Web ACL 연결" .-> N2
     N5["Public ALB"]
-    N4 --> N5
+    N2 -->|"API 원본 요청"| N5
     N6["Private ECS Tasks across AZs"]
     N5 --> N6
     N7["Aurora"]
@@ -49,7 +49,9 @@ flowchart TD
     N10["CloudWatch Logs/Metrics/Traces"]
     N6 -->|"관측 데이터"|N10
 ```
-CloudFront는 정적 파일과 API Behavior를 분리하고 ALB는 정상 ECS Target에만 요청을 전달한다.
+
+DNS는 주소를 알려 주며 사용자 HTTP 요청을 중계하지 않는다. WAF는 연결한 CloudFront 또는 ALB에서 요청을 검사한다. 점선은 조회·설정·관측 관계다.
+CloudFront는 정적 파일과 API Behavior를 분리한다. ALB는 정상 ECS Target을 우선 선택하지만 모두 Unhealthy이면 fail-open할 수 있다.
 ECS, Aurora와 Redis는 Private Subnet에 배치하고 S3 접근에는 VPC Endpoint를 검토한다.
 NAT Gateway는 외부 통신에 필요할 수 있지만 AZ별 가용성과 처리 비용을 함께 계산한다.
 ---

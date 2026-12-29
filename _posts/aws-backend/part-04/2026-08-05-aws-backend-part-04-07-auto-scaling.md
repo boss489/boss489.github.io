@@ -47,17 +47,11 @@ EC2에서는 Auto Scaling Group이 인스턴스 수를 관리하고 ECS에서는
 
 ```mermaid
 flowchart TD
-    N0["CloudWatch Metric"]
-    N1["Scaling Policy"]
-    N0 --> N1
-    N2["Scale Out"]
-    N1 --> N2
-    N3["Target 추가"]
-    N2 --> N3
-    N4["Scale In"]
-    N1 --> N4
-    N5["Target 제거"]
-    N4 --> N5
+    accTitle: Scaling Policy의 용량 조절
+    Metric["CloudWatch Metric"] --> Policy{"Scaling Policy 평가"}
+    Policy -->|"확장 조건 충족"| Out["Scale Out · 새 Target 준비"]
+    Policy -->|"축소 조건 충족"| In["Scale In · 연결 종료 후 Target 제거"]
+    Policy -->|"조건 미충족"| Keep["용량 유지"]
 ```
 
 Auto Scaling은 서버의 수를 조절하며 애플리케이션 코드의 병목이나 데이터베이스 한계를 자동으로 해결하지 않는다.
@@ -78,14 +72,13 @@ Min은 장애와 배포 중에도 유지해야 할 최소 가용 용량을 기�
 
 Desired는 정책과 운영 명령에 따라 Min과 Max 범위 안에서 변한다.
 
-```mermaid
-flowchart LR
-    N0["Min = 2 · 최소"]
-    N1["Desired = 4 · 현재 목표"]
-    N0 -->|"허용 범위"|N1
-    N2["Max = 10 · 최대"]
-    N1 -->|"허용 범위"|N2
-```
+| 설정 | 예시 값 |
+|---|---|
+| 최소 용량 Min | 2 |
+| 목표 용량 Desired | 4 |
+| 최대 용량 Max | 10 |
+
+이 예시의 범위는 **2 ≤ Desired ≤ 10**이다. Min → Desired → Max 순서로 항상 확장한다는 뜻은 아니다.
 
 Max를 크게 설정하는 것만으로 안전해지는 것은 아니며 계정 할당량과 하위 시스템 용량도 확인해야 한다.
 
