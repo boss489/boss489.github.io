@@ -38,32 +38,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 학습 순서
 
-```
-On-Premise
-      │
-      ▼
-Virtualization
-      │
-      ▼
-Hypervisor
-      │
-      ▼
-Cloud Computing
-      │
-      ▼
-AWS
-      │
-      ▼
-Global Infrastructure
-      │
-      ▼
-Region
-      │
-      ▼
-Availability Zone
-      │
-      ▼
-Edge Location
+```mermaid
+flowchart TD
+    N0["On-Premise"]
+    N1["Virtualization"]
+    N0 --> N1
+    N2["Hypervisor"]
+    N1 --> N2
+    N3["Cloud Computing"]
+    N2 --> N3
+    N4["AWS"]
+    N3 --> N4
+    N5["Global Infrastructure"]
+    N4 --> N5
+    N6["Region"]
+    N5 --> N6
+    N7["Availability Zone"]
+    N6 --> N7
+    N8["Edge Location"]
+    N7 --> N8
 ```
 
 ---

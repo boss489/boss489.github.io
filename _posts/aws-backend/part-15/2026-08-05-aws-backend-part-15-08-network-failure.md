@@ -56,20 +56,21 @@ connection refused는 경로가 도달했지만 해당 port에 listener가 없�
 
 # 계층 구조
 
-```text
-Application socket
-      |
-ENI and Security Group
-      |
-Subnet NACL
-      |
-Route Table
-      |
-IGW / NAT / Transit path
-      |
-Destination policy
-      |
-Application listener
+```mermaid
+flowchart TD
+    N0["Application socket"]
+    N1["ENI and Security Group"]
+    N0 --> N1
+    N2["Subnet NACL"]
+    N1 --> N2
+    N3["Route Table"]
+    N2 --> N3
+    N4["IGW / NAT / Transit path"]
+    N3 --> N4
+    N5["Destination policy"]
+    N4 --> N5
+    N6["Application listener"]
+    N5 --> N6
 ```
 
 정방향 허용뿐 아니라 응답 packet이 돌아오는 역방향 경로도 검증해야 한다.

@@ -33,15 +33,17 @@ ICP가 버릴 후보를 줄이고 커버링이 컬럼을 인덱스에서 얻도�
 
 데이터가 메모리에 없는 대량 범위 조회에서 도움이 될 수 있다. 반대로 후보가 적거나 커버링 접근이면 이점이 작거나 적용할 필요가 없다. 적용은 비용으로 결정하며, MRR 자체가 쿼리의 `ORDER BY`를 만족시킨다는 뜻은 아니다. [MySQL MRR 문서](https://dev.mysql.com/doc/refman/8.4/en/mrr-optimization.html)
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">MRR이 바꾸는 행 조회 순서</strong>
-  <ol class="mysql-flow">
-    <li><span class="mysql-step">01</span><strong>세컨더리 인덱스 탐색</strong><span>조건에 맞는 후보의 PK를 얻음</span></li>
-    <li><span class="mysql-step">02</span><strong>버퍼에 PK 모으기</strong><span>모은 PK를 순서대로 정리</span></li>
-    <li><span class="mysql-step">03</span><strong>PK 순서로 본문 조회</strong><span>페이지를 오가는 랜덤 접근을 줄임</span></li>
-  </ol>
-  <figcaption>MRR은 읽을 행의 순서를 조정한다. 쿼리의 ORDER BY를 보장하는 기능은 아니다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: MRR이 바꾸는 행 조회 순서
+    N0["1. 세컨더리 인덱스에서 후보 PK 획득"]
+    N1["2. 버퍼에 PK를 모아 순서대로 정리"]
+    N0 --> N1
+    N2["3. PK 순서로 본문 조회 · 페이지 간 랜덤 접근 감소"]
+    N1 --> N2
+```
+
+MRR은 읽을 행의 순서를 조정한다. 쿼리의 ORDER BY를 보장하는 기능은 아니다.
 
 ## 함수 결과에 인덱스 만들기
 

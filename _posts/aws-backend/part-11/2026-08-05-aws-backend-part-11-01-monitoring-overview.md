@@ -45,17 +45,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 동작 흐름
 
-```
-고객 요청
-  │
-  ▼
-ALB ──▶ Spring Boot 주문 API ──▶ 결제 API
-  │              │                    │
-  ├─ Metrics     ├─ JSON Logs         └─ Trace
-  │              │
-  └──────── CloudWatch / ADOT ────────┘
-                    │
-          Alarm ─ Dashboard ─ Runbook
+```mermaid
+flowchart TD
+    N0["고객 요청"]
+    N1["ALB"]
+    N0 --> N1
+    N2["Spring Boot 주문 API"]
+    N1 --> N2
+    N3["결제 API"]
+    N2 --> N3
+    N4["CloudWatch / ADOT"]
+    N1 -->|"Metrics"|N4
+    N2 -->|"JSON Logs"|N4
+    N3 -->|"Trace"|N4
+    N5["Alarm"]
+    N4 --> N5
+    N6["Dashboard"]
+    N4 --> N6
+    N7["Runbook"]
+    N4 --> N7
 ```
 
 흐름은 다음 순서로 이해한다.

@@ -41,9 +41,14 @@ Route Table은 목적지와 대상의 목록이다.
 
 Public Subnet은 인터넷 방향 Route가 Internet Gateway로 향한다.
 
-```
-10.0.0.0/16  -> local
-0.0.0.0/0    -> igw-xxxx
+```mermaid
+flowchart TD
+    N0["10.0.0.0/16"]
+    N1["local"]
+    N0 --> N1
+    N2["0.0.0.0/0"]
+    N3["igw-xxxx"]
+    N2 --> N3
 ```
 
 이 Route가 있어야 외부 인터넷과 통신할 수 있다.
@@ -54,9 +59,14 @@ Public Subnet은 인터넷 방향 Route가 Internet Gateway로 향한다.
 
 Private Subnet은 인터넷 방향 Route가 NAT Gateway로 향한다.
 
-```
-10.0.0.0/16  -> local
-0.0.0.0/0    -> nat-xxxx
+```mermaid
+flowchart TD
+    N0["10.0.0.0/16"]
+    N1["local"]
+    N0 --> N1
+    N2["0.0.0.0/0"]
+    N3["nat-xxxx"]
+    N2 --> N3
 ```
 
 이 구조에서는 외부에서 Private Subnet으로 직접 들어올 수 없다.
@@ -69,28 +79,30 @@ Private Subnet의 서버가 외부로 요청을 보낼 수만 있다.
 
 Spring Boot 서버가 외부 결제 API를 호출하는 경우:
 
-```
-ECS Task
-  │
-Private Subnet Route Table
-  │
-NAT Gateway
-  │
-Internet Gateway
-  │
-External API
+```mermaid
+flowchart TD
+    N0["ECS Task"]
+    N1["Private Subnet Route Table"]
+    N0 --> N1
+    N2["NAT Gateway"]
+    N1 --> N2
+    N3["Internet Gateway"]
+    N2 --> N3
+    N4["External API"]
+    N3 --> N4
 ```
 
 사용자가 API를 호출하는 경우:
 
-```
-User
-  │
-Internet Gateway
-  │
-ALB
-  │
-ECS Task
+```mermaid
+flowchart TD
+    N0["User"]
+    N1["Internet Gateway"]
+    N0 --> N1
+    N2["ALB"]
+    N1 --> N2
+    N3["ECS Task"]
+    N2 --> N3
 ```
 
 ---

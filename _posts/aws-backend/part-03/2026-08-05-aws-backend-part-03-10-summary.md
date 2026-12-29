@@ -37,14 +37,21 @@ Part 3의 핵심은 EC2가 어떤 구성 요소로 만들어지고, Spring Boot 
 
 # 실행 흐름
 
-```
-AMI
-  -> EC2 Instance
-  -> EBS attached
-  -> ENI attached
-  -> Linux boot
-  -> Docker or Systemd
-  -> Spring Boot running
+```mermaid
+flowchart TD
+    N0["AMI"]
+    N1["EC2 Instance"]
+    N0 --> N1
+    N2["EBS attached"]
+    N1 --> N2
+    N3["ENI attached"]
+    N2 --> N3
+    N4["Linux boot"]
+    N3 --> N4
+    N5["Docker or Systemd"]
+    N4 --> N5
+    N6["Spring Boot running"]
+    N5 --> N6
 ```
 
 ---

@@ -29,15 +29,21 @@ Rolling Deployment는 하나의 ECS Service에서 새 Task를 점진적으로 �
 같은 Artifact를 여러 환경에서 승격해야 검증 결과와 운영 결과 사이의 인과관계를 보존할 수 있다.
 ---
 # 전체 흐름
-```text
-Old Tasks serving traffic
-         |
-         +-> Start New Task -> Grace Period -> Healthy
-                                      |
-                                      v
-                          Deregister Old Target
-                                      |
-                           Graceful Shutdown -> Stop
+```mermaid
+flowchart TD
+    N0["Old Tasks serving traffic"]
+    N1["Start New Task"]
+    N0 --> N1
+    N2["Grace Period"]
+    N1 --> N2
+    N3["Healthy"]
+    N2 --> N3
+    N4["Deregister Old Target"]
+    N3 --> N4
+    N5["Graceful Shutdown"]
+    N4 --> N5
+    N6["Stop"]
+    N5 --> N6
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

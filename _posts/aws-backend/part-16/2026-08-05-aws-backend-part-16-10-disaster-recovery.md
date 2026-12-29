@@ -57,17 +57,33 @@ Multi-Site Active/Active는 빠른 전환 잠재력이 있지만 데이터 쓰�
 
 # 아키텍처
 
-```text
-Primary Region
- ECS --> Aurora primary --> async global replica
-  |             |
-  +--> S3 -- CRR -------------------+
-  +--> backups in separate account   |
-                                      v
-DR Region: IaC + reduced/full stack + data
-Route 53 failover after promotion decision
-Runbook: freeze writes -> promote -> verify -> shift
-Failback is a separate planned migration
+```mermaid
+flowchart TD
+    N0["Primary Region · ECS"]
+    N1["Aurora primary"]
+    N0 --> N1
+    N2["async global replica"]
+    N1 --> N2
+    N3["DR Region · IaC + reduced/full stack + data"]
+    N2 --> N3
+    N4["S3"]
+    N0 --> N4
+    N4 -->|"CRR"|N3
+    N5["backups in separate account"]
+    N0 --> N5
+    N6["Runbook"]
+    N7["freeze writes"]
+    N6 --> N7
+    N8["promote"]
+    N7 --> N8
+    N9["verify"]
+    N8 --> N9
+    N10["Route 53 failover · shift"]
+    N9 --> N10
+    N3 -->|"승격 결정 후"|N10
+    N11["Failback"]
+    N12["별도로 계획한 마이그레이션"]
+    N11 --> N12
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

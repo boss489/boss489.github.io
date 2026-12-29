@@ -57,18 +57,29 @@ Spring Batch Chunk는 일정 수를 읽고 처리하고 쓰며 Commit 지점을 
 
 # 아키텍처
 
-```text
-EventBridge Schedule
-         |
-Step Functions(optional)
-    +----+----+
-    |         |
-ECS RunTask  AWS Batch
-    |
-Spring Batch Job
-Reader -> Processor -> Writer
-       chunk commit/checkpoint
-Failed item -> quarantine / alarm
+```mermaid
+flowchart TD
+    N0["EventBridge Schedule"]
+    N1["Step Functions (optional)"]
+    N0 --> N1
+    N2["ECS RunTask"]
+    N1 --> N2
+    N3["Spring Batch Job"]
+    N2 --> N3
+    N4["Reader"]
+    N3 --> N4
+    N5["Processor"]
+    N4 --> N5
+    N6["Writer"]
+    N5 --> N6
+    N7["chunk commit / checkpoint"]
+    N6 --> N7
+    N8["AWS Batch"]
+    N1 --> N8
+    N8 --> N3
+    N9["Failed item"]
+    N10["quarantine / alarm"]
+    N9 --> N10
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

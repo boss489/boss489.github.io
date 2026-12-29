@@ -74,10 +74,13 @@ VPC는 **Region 단위의 리소스**이다.
 
 예를 들어 서울 리전(`ap-northeast-2`)에 생성한 VPC는 서울 리전에서만 사용할 수 있다.
 
-```
-AWS
-└── Seoul Region
-    └── VPC
+```mermaid
+flowchart LR
+    N0["AWS"]
+    N1["Seoul Region"]
+    N0 --- N1
+    N2["VPC"]
+    N1 --- N2
 ```
 
 하나의 VPC는 여러 Availability Zone(AZ)에 걸쳐 사용할 수 있다.
@@ -94,12 +97,17 @@ VPC는 하나의 큰 네트워크이다.
 
 이 큰 네트워크를 실제로 사용하기 위해서는 여러 개의 작은 네트워크로 나누게 되는데, 이것이 **Subnet**이다.
 
-```
-VPC
-├── Subnet
-├── Subnet
-├── Subnet
-└── Subnet
+```mermaid
+flowchart LR
+    N0["VPC"]
+    N1["Subnet"]
+    N0 --- N1
+    N2["Subnet"]
+    N0 --- N2
+    N3["Subnet"]
+    N0 --- N3
+    N4["Subnet"]
+    N0 --- N4
 ```
 
 즉,
@@ -164,12 +172,17 @@ Spring Boot 서비스를 AWS에 배포한다고 가정해 보자.
 
 일반적인 구조는 다음과 같다.
 
-```
-VPC
-├── ALB
-├── ECS
-├── RDS
-└── Redis
+```mermaid
+flowchart LR
+    N0["VPC"]
+    N1["ALB"]
+    N0 --- N1
+    N2["ECS"]
+    N0 --- N2
+    N3["RDS"]
+    N0 --- N3
+    N4["Redis"]
+    N0 --- N4
 ```
 
 모든 리소스는 동일한 VPC 안에 존재한다.

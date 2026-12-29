@@ -76,19 +76,16 @@ S3는 일반 디렉터리 구조 대신 Bucket 안에서 Object Key로 객체를
 
 일반적인 파일 서비스는 애플리케이션이 메타데이터를 관리하고 S3가 실제 바이트 데이터를 보관하는 구조이다.
 
-```
-Browser
-   │  업로드 요청
-   ▼
-Spring Boot ───── 메타데이터 ───▶ Database
-   │
-   │ PutObject
-   ▼
-  S3 Bucket
-   │
-   │ GetObject 또는 CloudFront
-   ▼
-Browser
+```mermaid
+flowchart TD
+    N0["Browser"]
+    N1["Spring Boot"]
+    N0 -->|"업로드 요청"|N1
+    N2["Database"]
+    N1 -->|"메타데이터"|N2
+    N3["S3 Bucket"]
+    N1 -->|"PutObject"|N3
+    N3 -->|"GetObject 또는 CloudFront"|N0
 ```
 
 1. 브라우저가 파일과 업무 정보를 애플리케이션에 전달한다.

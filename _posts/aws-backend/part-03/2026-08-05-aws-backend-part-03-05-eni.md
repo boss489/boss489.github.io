@@ -57,17 +57,23 @@ ENI에는 다음이 연결된다.
 
 Primary ENI는 인스턴스를 시작한 Subnet에 생성되며 기본 Private IPv4 주소를 가진다.
 
-```
-Client
-  │
-Route Table
-  │
-Subnet
-  │
-ENI ── Private IP
- ├── Security Group
- ├── Public IP / Elastic IP 매핑
- └── EC2 ── Spring Boot :8080
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["Route Table"]
+    N0 --> N1
+    N2["Subnet"]
+    N1 --> N2
+    N3["ENI"]
+    N2 --> N3
+    N4["EC2 · Spring Boot :8080"]
+    N3 --> N4
+    N5["Private IP"]
+    N3 --> N5
+    N6["Security Group"]
+    N3 --> N6
+    N7["Public IP / Elastic IP 매핑"]
+    N3 --> N7
 ```
 
 인터넷 요청은 Public IP에 도착한 뒤 ENI의 Private IP로 변환되어 전달된다.
@@ -155,14 +161,15 @@ server:
 
 ALB에서 EC2로 요청을 전달할 때 EC2 Security Group의 `8080` 인바운드 소스를 ALB Security Group으로 제한한다.
 
-```
-Internet
-   │ :443
-ALB ENI [ALB-SG]
-   │ :8080
-EC2 ENI [APP-SG]
-   │ :5432
-RDS ENI [DB-SG]
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["ALB ENI [ALB-SG]"]
+    N0 -->|"443"|N1
+    N2["EC2 ENI [APP-SG]"]
+    N1 -->|"8080"|N2
+    N3["RDS ENI [DB-SG]"]
+    N2 -->|"5432"|N3
 ```
 
 IP 대역 전체를 허용하는 대신 Security Group 참조를 사용하면 인스턴스가 교체되어 IP가 바뀌어도 규칙을 수정하지 않아도 된다.

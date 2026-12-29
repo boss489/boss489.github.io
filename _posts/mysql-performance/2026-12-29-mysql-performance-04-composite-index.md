@@ -60,28 +60,22 @@ CREATE INDEX idx_orders_status_ordered_at
 
 여기서 테이블 접근이 전부 사라지는 것은 아니다. 이 쿼리는 인덱스에 없는 `member_id`, `total_price`도 반환하므로 선택된 행의 본문은 읽어야 한다. 줄어드는 것은 상태가 맞지 않아 버릴 행의 불필요한 접근이다. 커버링 여부는 SELECT 목록까지 확인해야 한다. InnoDB 세컨더리 인덱스의 구성은 [클러스터드 인덱스와 세컨더리 인덱스 문서](https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html)에 설명돼 있다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">배송 완료 주문을 찾는 두 경로</strong>
-  <div class="mysql-compare">
-    <div class="mysql-panel">
-      <strong>날짜 단일 인덱스</strong>
-      <div class="mysql-node"><code>(ordered_at)</code><span>날짜 범위 안에 여러 상태가 섞임</span></div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node"><strong>후보의 본문 읽기</strong><span>상태를 확인하고 맞지 않으면 버림</span></div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node mysql-leaf"><strong>1,000건을 찾으면 종료</strong></div>
-    </div>
-    <div class="mysql-panel">
-      <strong>상태·날짜 복합 인덱스</strong>
-      <div class="mysql-node"><code>(order_status, ordered_at)</code><span>배송 완료 구간에서 날짜 범위 탐색</span></div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node"><strong>선택한 행의 본문 읽기</strong><span>member_id, total_price 가져오기</span></div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node mysql-leaf"><strong>1,000건을 찾으면 종료</strong></div>
-    </div>
-  </div>
-  <figcaption>복합 인덱스는 상태가 맞지 않는 행의 조회를 줄인다. 인덱스 밖의 반환 컬럼을 읽는 작업은 남는다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 배송 완료 주문을 찾는 두 경로
+    N0["날짜 단일 인덱스 (ordered_at) · 날짜 범위에 여러 상태가 섞임"]
+    N1["후보 본문에서 상태 확인 · 맞지 않으면 버림"]
+    N0 --> N1
+    N2["1,000건을 찾으면 종료"]
+    N1 --> N2
+    N3["상태·날짜 복합 인덱스 (order_status, ordered_at) · 배송 완료 구간의 날짜 범위 탐색"]
+    N4["선택한 행의 본문에서 member_id, total_price 읽기"]
+    N3 --> N4
+    N5["1,000건을 찾으면 종료"]
+    N4 --> N5
+```
+
+복합 인덱스는 상태가 맞지 않는 행의 조회를 줄인다. 인덱스 밖의 반환 컬럼을 읽는 작업은 남는다.
 
 ## 자료의 측정 결과를 읽는 방법
 

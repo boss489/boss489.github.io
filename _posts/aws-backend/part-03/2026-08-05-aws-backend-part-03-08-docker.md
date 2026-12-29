@@ -41,17 +41,27 @@ Docker는 서버를 없애는 기술이 아니라 서버 위에서 프로세스�
 
 Docker Image는 읽기 전용 Layer로 구성되고 Container는 그 위에 쓰기 가능한 Layer와 격리된 프로세스를 추가한다.
 
-```
-EC2 Linux Kernel
-└── Docker Engine
-    ├── Image Layers
-    │   ├── Base OS
-    │   ├── JRE
-    │   └── app.jar
-    └── Container
-        ├── Java Process
-        ├── Writable Layer
-        └── Network Namespace
+```mermaid
+flowchart LR
+    N0["EC2 Linux Kernel"]
+    N1["Docker Engine"]
+    N0 --- N1
+    N2["Image Layers"]
+    N1 --- N2
+    N3["Base OS"]
+    N2 --- N3
+    N4["JRE"]
+    N2 --- N4
+    N5["app.jar"]
+    N2 --- N5
+    N6["Container"]
+    N1 --- N6
+    N7["Java Process"]
+    N6 --- N7
+    N8["Writable Layer"]
+    N6 --- N8
+    N9["Network Namespace"]
+    N6 --- N9
 ```
 
 컨테이너는 별도 가상 머신이 아니며 호스트 Linux 커널을 공유한다.
@@ -66,10 +76,13 @@ Docker Image는 실행 가능한 템플릿이다.
 
 Container는 Image를 실제로 실행한 프로세스다.
 
-```
-Docker Image
-  -> docker run
-  -> Container
+```mermaid
+flowchart TD
+    N0["Docker Image"]
+    N1["docker run"]
+    N0 --> N1
+    N2["Container"]
+    N1 --> N2
 ```
 
 | 구분 | Image | Container |
@@ -189,16 +202,17 @@ Health Check는 프로세스 존재가 아니라 실제 요청 처리 가능 여
 
 CI에서 테스트 후 이미지를 한 번 빌드하고 Registry에 Push한 뒤 개발·스테이징·운영에서 같은 Digest를 사용한다.
 
-```
-Git Commit
-   │
-Test & Build
-   │
-Docker Image
-   │
-Registry
-   │
-EC2 / ECS
+```mermaid
+flowchart TD
+    N0["Git Commit"]
+    N1["Test & Build"]
+    N0 --> N1
+    N2["Docker Image"]
+    N1 --> N2
+    N3["Registry"]
+    N2 --> N3
+    N4["EC2 / ECS"]
+    N3 --> N4
 ```
 
 EC2 한두 대에서는 Docker와 Systemd로 관리할 수 있지만 서버 수와 배포 빈도가 늘면 ECS 같은 오케스트레이션이 유리하다.

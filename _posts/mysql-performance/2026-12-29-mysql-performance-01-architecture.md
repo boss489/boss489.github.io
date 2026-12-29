@@ -68,20 +68,21 @@ MySQL에서 쿼리가 처리되는 흐름을 역할별로 나누면 다음과 �
 
 실행 계획은 서버가 선택한 접근 경로를 보여준다. `EXPLAIN ANALYZE`는 그 경로를 실제로 실행했을 때의 행 수와 시간까지 보여준다. 두 결과를 비교하면 인덱스 설계 문제인지, 추정 문제인지 구분할 근거가 생긴다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">SQL에서 데이터 페이지까지</strong>
-  <ol class="mysql-flow">
-    <li><span class="mysql-step">01 · MySQL 서버</span><strong>분석과 최적화</strong><span>SQL을 해석하고 통계로 실행 계획을 선택</span></li>
-    <li><span class="mysql-step">02 · 실행 엔진</span><strong>계획 실행</strong><span>행을 요청하고 필터·조인·집계를 수행</span></li>
-    <li><span class="mysql-step">03 · InnoDB</span><strong>페이지 탐색</strong><span>인덱스를 따라 필요한 데이터 페이지를 확인</span></li>
-  </ol>
-  <span class="mysql-arrow" aria-hidden="true">↓</span>
-  <div class="mysql-compare">
-    <div class="mysql-node mysql-leaf"><strong>버퍼 풀에 있음</strong><span>메모리에 있는 페이지에서 읽기</span></div>
-    <div class="mysql-node"><strong>버퍼 풀에 없음</strong><span>디스크에서 페이지를 가져온 뒤 읽기</span></div>
-  </div>
-  <figcaption>같은 인덱스 탐색이라도 페이지가 메모리에 있는지에 따라 물리 I/O가 달라진다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: SQL에서 데이터 페이지까지
+    N0["MySQL 서버 · SQL 해석과 통계 기반 실행 계획 선택"]
+    N1["실행 엔진 · 행 요청, 필터, 조인, 집계"]
+    N0 --> N1
+    N2["InnoDB · 인덱스를 따라 데이터 페이지 탐색"]
+    N1 --> N2
+    N3["메모리 페이지 읽기"]
+    N2 -->|"버퍼 풀에 있음"|N3
+    N4["디스크에서 페이지를 가져온 뒤 읽기"]
+    N2 -->|"버퍼 풀에 없음"|N4
+```
+
+같은 인덱스 탐색이라도 페이지가 메모리에 있는지에 따라 물리 I/O가 달라진다.
 
 ## InnoDB는 페이지 단위로 읽는다
 

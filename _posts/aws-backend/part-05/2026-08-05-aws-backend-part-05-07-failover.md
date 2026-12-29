@@ -49,17 +49,28 @@ Failover는 중단 시간을 줄이지만 진행 중 연결과 트랜잭션을 �
 
 # 내부 동작 원리
 
-```
-정상 상태
-Spring Boot ── DNS ── DB Endpoint ── Primary A
-                                      │
-                                   Standby C
-
-장애 발생
-Primary A 실패 → 장애 감지 → Standby C 승격
-                         → Endpoint DNS 변경
-                         → 애플리케이션 재조회
-                         → 새 JDBC 연결
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["DNS"]
+    N0 --> N1
+    N2["DB Endpoint"]
+    N1 --> N2
+    N3["Primary A"]
+    N2 --> N3
+    N4["Standby C"]
+    N3 --> N4
+    N5["Primary A 실패"]
+    N6["장애 감지"]
+    N5 --> N6
+    N7["Standby C 승격"]
+    N6 --> N7
+    N8["Endpoint DNS 변경"]
+    N7 --> N8
+    N9["애플리케이션 재조회"]
+    N8 --> N9
+    N10["새 JDBC 연결"]
+    N9 --> N10
 ```
 
 1. AWS가 DB 인스턴스, 스토리지, 네트워크 또는 AZ 이상을 감지한다.

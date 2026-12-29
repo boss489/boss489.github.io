@@ -37,15 +37,23 @@ Part 1의 핵심은 Cloud가 왜 등장했고, AWS 인프라가 어떤 기본 �
 
 # 전체 흐름
 
-```
-On-Premise
-  -> Virtualization
-  -> Cloud Computing
-  -> AWS
-  -> Region
-  -> AZ
-  -> Edge Network
-  -> Shared Responsibility
+```mermaid
+flowchart TD
+    N0["On-Premise"]
+    N1["Virtualization"]
+    N0 --> N1
+    N2["Cloud Computing"]
+    N1 --> N2
+    N3["AWS"]
+    N2 --> N3
+    N4["Region"]
+    N3 --> N4
+    N5["AZ"]
+    N4 --> N5
+    N6["Edge Network"]
+    N5 --> N6
+    N7["Shared Responsibility"]
+    N6 --> N7
 ```
 
 ---

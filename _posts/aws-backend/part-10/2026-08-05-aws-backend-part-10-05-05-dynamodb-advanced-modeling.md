@@ -59,16 +59,20 @@ GSI1SK = 20260821$ORDER$101
 
 Filter:
 
-```text
-많은 Item 평가
-→ FAILED만 반환
+```mermaid
+flowchart TD
+    N0["많은 Item 평가"]
+    N1["FAILED만 반환"]
+    N0 --> N1
 ```
 
 Sparse GSI:
 
-```text
-FAILED Item만 Index
-→ GSI Query
+```mermaid
+flowchart TD
+    N0["FAILED Item만 Index"]
+    N1["GSI Query"]
+    N0 --> N1
 ```
 
 실패 주문 조회가 핵심 Access Pattern이면 Sparse GSI가 훨씬 자연스러울 수 있다.
@@ -80,10 +84,13 @@ FAILED Item만 Index
 
 기본:
 
-```text
-CUSTOMER$100
- ├ ORDER$1
- └ ORDER$2
+```mermaid
+flowchart LR
+    N0["CUSTOMER$100"]
+    N1["ORDER$1"]
+    N0 --- N1
+    N2["ORDER$2"]
+    N0 --- N2
 ```
 
 새 요구:
@@ -107,8 +114,9 @@ GSI1SK = ORDER$1
 
 Many-to-Many:
 
-```text
-USER ↔ GROUP
+```mermaid
+flowchart LR
+    User["USER"] <--> Group["GROUP"]
 ```
 
 ```text
@@ -174,12 +182,14 @@ Trade-off:
 
 전체 이벤트를 조회하거나 집계해야 하면 `#0`부터 `#9`까지 모든 shard를 Query한 뒤 애플리케이션에서 합쳐야 한다. 그래서 shard 수는 시작 시 고정하고, 같은 `eventId`는 항상 같은 shard로 가도록 결정한다.
 
-```text
-쓰기 API
-→ eventId hash로 shard 1개 선택
-
-전체 조회 API
-→ 모든 shard 병렬 Query + 결과 병합
+```mermaid
+flowchart TD
+    N0["쓰기 API"]
+    N1["eventId hash로 shard 1개 선택"]
+    N0 --> N1
+    N2["전체 조회 API"]
+    N3["모든 shard 병렬 Query + 결과 병합"]
+    N2 --> N3
 ```
 
 ---
@@ -370,24 +380,26 @@ Offline 분석은 DynamoDB 온라인 Access Pattern과 별도 데이터 파이�
 
 ## 12. 고급 패턴 선택 순서
 
-```text
-일부 Item만 빠르게?
-→ Sparse GSI
-
-반대 방향 조회?
-→ Inverted Index
-
-Many-to-Many?
-→ Adjacency List
-
-특정 Key Write 폭증?
-→ Write Sharding
-
-시간에 따라 무한 증가?
-→ Time Partition
-
-GSI 수가 많아짐?
-→ Overloading 가능성 검토
+```mermaid
+flowchart TD
+    N0["일부 Item만 빠르게?"]
+    N1["Sparse GSI"]
+    N0 --> N1
+    N2["반대 방향 조회?"]
+    N3["Inverted Index"]
+    N2 --> N3
+    N4["Many-to-Many?"]
+    N5["Adjacency List"]
+    N4 --> N5
+    N6["특정 Key Write 폭증?"]
+    N7["Write Sharding"]
+    N6 --> N7
+    N8["시간에 따라 무한 증가?"]
+    N9["Time Partition"]
+    N8 --> N9
+    N10["GSI 수가 많아짐?"]
+    N11["Overloading 가능성 검토"]
+    N10 --> N11
 ```
 
 ---

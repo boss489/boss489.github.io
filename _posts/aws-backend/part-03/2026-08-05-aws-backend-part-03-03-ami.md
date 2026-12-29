@@ -58,17 +58,19 @@ AMI는 실행 중인 가상 머신 자체가 아니라 EC2를 시작하기 위�
 
 AMI에는 루트 볼륨을 만들 Snapshot 매핑, 가상화 정보, 부팅 권한 같은 메타데이터가 포함된다.
 
-```
-AMI
-├── Root Volume Snapshot
-├── Block Device Mapping
-└── Launch Permissions
-          │
-          ▼
-    새 EBS Root Volume
-          │
-          ▼
-      EC2 Boot
+```mermaid
+flowchart TD
+    N0["AMI"]
+    N1["Root Volume Snapshot"]
+    N0 --> N1
+    N2["새 EBS Root Volume"]
+    N1 --> N2
+    N3["EC2 Boot"]
+    N2 --> N3
+    N4["Block Device Mapping"]
+    N0 --> N4
+    N5["Launch Permissions"]
+    N0 --> N5
 ```
 
 AMI에서 여러 인스턴스를 시작해도 각 인스턴스의 루트 EBS 볼륨은 독립적으로 생성된다.
@@ -152,18 +154,19 @@ AMI 등록을 해제해도 연결된 Snapshot이 자동으로 모두 삭제되�
 
 운영에서는 사람이 서버를 수정한 뒤 이미지를 만드는 방식보다 코드로 이미지를 생성하고 검사하는 방식이 안전하다.
 
-```
-Base AMI
-   │
-Packer / Image Builder
-   │
-패치와 에이전트 설치
-   │
-보안·부팅 테스트
-   │
-Versioned AMI
-   │
-Launch Template 배포
+```mermaid
+flowchart TD
+    N0["Base AMI"]
+    N1["Packer / Image Builder"]
+    N0 --> N1
+    N2["패치와 에이전트 설치"]
+    N1 --> N2
+    N3["보안·부팅 테스트"]
+    N2 --> N3
+    N4["Versioned AMI"]
+    N3 --> N4
+    N5["Launch Template 배포"]
+    N4 --> N5
 ```
 
 새 AMI는 바로 전체 서버에 적용하지 않고 테스트 인스턴스나 일부 트래픽으로 검증한다.

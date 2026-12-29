@@ -28,11 +28,15 @@ Region은 AWS 리소스를 배치하는 지리적 단위다.
 
 AZ는 Region 안에서 독립적으로 장애가 격리되는 데이터센터 그룹이다.
 
-```
-Region
-├── AZ 1
-├── AZ 2
-└── AZ 3
+```mermaid
+flowchart LR
+    N0["Region"]
+    N1["AZ 1"]
+    N0 --- N1
+    N2["AZ 2"]
+    N0 --- N2
+    N3["AZ 3"]
+    N0 --- N3
 ```
 
 ---

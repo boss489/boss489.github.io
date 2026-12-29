@@ -35,9 +35,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 이 Part에서 연결할 실행 흐름
 
-```text
-AMI → EC2 생성 → EBS/ENI 연결 → Linux 부팅
-    → Docker 또는 Systemd로 Spring Boot 실행 → ALB Health Check 응답
+```mermaid
+flowchart TD
+    N0["AMI"]
+    N1["EC2 생성"]
+    N0 --> N1
+    N2["EBS/ENI 연결"]
+    N1 --> N2
+    N3["Linux 부팅"]
+    N2 --> N3
+    N4["Docker 또는 Systemd로 Spring Boot 실행"]
+    N3 --> N4
+    N5["ALB Health Check 응답"]
+    N4 --> N5
 ```
 
 EC2는 단순히 서버 한 대를 만드는 서비스가 아니다. 어떤 이미지로 시작할지, 디스크를 어떻게 보존할지, 어느 네트워크에 붙일지, 프로세스가 죽었을 때 어떻게 다시 시작할지를 함께 결정해야 한다.

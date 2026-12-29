@@ -60,15 +60,23 @@ Part 3에서는 가장 기본이 되는 EC2를 중심으로 학습한다.
 
 Spring Boot 애플리케이션은 여러 계층 위에서 하나의 프로세스로 실행된다.
 
-```
-AWS 물리 서버
-└── 가상화 계층
-    └── EC2 인스턴스
-        └── Linux
-            ├── JVM
-            │   └── Spring Boot 프로세스
-            └── Docker Engine
-                └── Spring Boot 컨테이너
+```mermaid
+flowchart LR
+    N0["AWS 물리 서버"]
+    N1["가상화 계층"]
+    N0 --- N1
+    N2["EC2 인스턴스"]
+    N1 --- N2
+    N3["Linux"]
+    N2 --- N3
+    N4["JVM"]
+    N3 --- N4
+    N5["Spring Boot 프로세스"]
+    N4 --- N5
+    N6["Docker Engine"]
+    N3 --- N6
+    N7["Spring Boot 컨테이너"]
+    N6 --- N7
 ```
 
 ![Compute runtime](/assets/aws-backend/compute-runtime.png)
@@ -95,14 +103,21 @@ ECS, EKS, Lambda를 쓰더라도 Compute의 기본 개념은 EC2에서 시작한
 
 EC2 한 대는 독립된 제품이 아니라 여러 AWS 자원이 결합된 결과이다.
 
-```
-EC2 Instance
-├── AMI: 시작할 OS와 파일 시스템
-├── Instance Type: CPU와 메모리
-├── EBS: 영속 블록 스토리지
-├── ENI: VPC에 연결되는 네트워크 카드
-├── Security Group: 송수신 접근 규칙
-└── IAM Role: AWS API를 호출할 권한
+```mermaid
+flowchart LR
+    N0["EC2 Instance"]
+    N1["AMI: 시작할 OS와 파일 시스템"]
+    N0 --- N1
+    N2["Instance Type: CPU와 메모리"]
+    N0 --- N2
+    N3["EBS: 영속 블록 스토리지"]
+    N0 --- N3
+    N4["ENI: VPC에 연결되는 네트워크 카드"]
+    N0 --- N4
+    N5["Security Group: 송수신 접근 규칙"]
+    N0 --- N5
+    N6["IAM Role: AWS API를 호출할 권한"]
+    N0 --- N6
 ```
 
 Part 2에서 배운 VPC와 Subnet은 서버가 놓일 네트워크를 결정한다.
@@ -175,15 +190,18 @@ AWS API 호출 권한은 고정 Access Key 대신 EC2 IAM Role로 제공해야 �
 
 초기 서비스는 EC2 한 대에서 시작할 수 있지만 운영 서비스는 인스턴스 장애를 전제로 설계한다.
 
-```
-Internet
-   │
-  ALB
-   │
-├── EC2-A ── Spring Boot
-└── EC2-B ── Spring Boot
-        │
-       RDS
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["ALB"]
+    N0 --> N1
+    N2["EC2-A · Spring Boot"]
+    N1 --> N2
+    N3["RDS"]
+    N2 --> N3
+    N4["EC2-B · Spring Boot"]
+    N1 --> N4
+    N4 --> N3
 ```
 
 애플리케이션을 무상태로 만들면 문제가 생긴 인스턴스를 고치기보다 새 인스턴스로 교체하기 쉽다.

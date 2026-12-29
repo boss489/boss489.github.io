@@ -57,18 +57,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 아키텍처
 
-```text
-Order API
-  | local transaction
-Aurora Writer
-  +-- orders / order_lines / payments
-  +-- outbox
-           | CDC or publisher
-           v
-       Event Broker
-Aurora Reader <--- delay-tolerant query
-Writer <----------- read-after-write
-DynamoDB <--------- key-value workload only
+```mermaid
+flowchart TD
+    N0["Order API"]
+    N1["Aurora Writer"]
+    N0 -->|"local transaction"|N1
+    N2["orders / order_lines / payments"]
+    N1 --> N2
+    N3["outbox"]
+    N1 --> N3
+    N4["Event Broker"]
+    N3 -->|"CDC or publisher"|N4
+    N5["delay-tolerant query"]
+    N6["Aurora Reader"]
+    N5 --> N6
+    N7["read-after-write"]
+    N7 --> N1
+    N8["key-value workload only"]
+    N9["DynamoDB"]
+    N8 --> N9
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

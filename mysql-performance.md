@@ -8,16 +8,17 @@ permalink: /mysql-performance/
 
 김영한의 「실전 데이터베이스 - 성능 최적화와 고급 기능편」 수업 자료 `db5-v20260728`을 바탕으로, 진단부터 인덱스 설계와 집계 구조 변경까지 12편으로 정리했다. 기준 환경은 MySQL 8.4와 InnoDB다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">쿼리 튜닝에서 줄여가는 작업</strong>
-  <ol class="mysql-flow">
-    <li><span class="mysql-step">01 · 진단</span><strong>실제로 한 일 확인</strong><span>실행 계획, 행 수, 반복 횟수</span></li>
-    <li><span class="mysql-step">02 · 접근 경로</span><strong>읽고 버리는 행 줄이기</strong><span>복합 인덱스, ICP, 커버링</span></li>
-    <li><span class="mysql-step">03 · 처리 방식</span><strong>정렬과 집계 개선</strong><span>조기 종료, 커서, 스트리밍 집계</span></li>
-    <li><span class="mysql-step">04 · 구조 검토</span><strong>반복 계산 줄이기</strong><span>필요하면 사전 집계와 갱신 방식 검토</span></li>
-  </ol>
-  <figcaption>원자료의 설명을 바탕으로 재구성한 HTML 도식이다. 각 단계의 변경 뒤에는 같은 조건으로 다시 측정한다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 쿼리 튜닝에서 줄여가는 작업
+    A["1. 진단 · 실행 계획, 행 수, 반복 횟수로 실제 작업 확인"]
+    B["2. 접근 경로 · 복합 인덱스, ICP, 커버링으로 읽고 버리는 행 줄이기"]
+    C["3. 처리 방식 · 조기 종료, 커서, 스트리밍 집계로 정렬과 집계 개선"]
+    D["4. 구조 검토 · 필요하면 사전 집계와 갱신 방식으로 반복 계산 줄이기"]
+    A --> B --> C --> D
+```
+
+원자료의 설명을 바탕으로 재구성한 도식이다. 각 단계의 변경 뒤에는 같은 조건으로 다시 측정한다.
 
 ## 글 목록
 

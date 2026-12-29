@@ -97,18 +97,21 @@ LIMIT 20;
 
 다른 필터를 추가할 때는 OR로 연결한 커서 조건 전체를 괄호로 감싸고, 모든 페이지에 같은 필터를 적용해야 한다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">같은 시각 안에서는 PK로 경계를 나눈다</strong>
-  <div class="mysql-node"><code>ORDER BY ordered_at DESC, order_id DESC</code></div>
-  <span class="mysql-arrow" aria-hidden="true">↓</span>
-  <ul class="mysql-records">
-    <li><span>23:57:59 · ID 880123</span><span>이미 읽은 행</span></li>
-    <li class="mysql-cursor"><strong>23:57:59 · ID 245876</strong><strong>마지막 행 · 커서</strong></li>
-    <li class="mysql-next"><span>23:57:59 · 더 작은 ID</span><span>다음 페이지</span></li>
-    <li class="mysql-next"><span>더 이른 주문 시각</span><span>다음 페이지</span></li>
-  </ul>
-  <figcaption>원자료의 페이지 경계 예시. 다음 요청은 시각과 ID를 함께 비교한다. 시각 하나만 비교하면 같은 시각의 나머지 행을 놓칠 수 있다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 같은 시각 안에서는 PK로 경계를 나눈다
+    N0["ORDER BY ordered_at DESC, order_id DESC"]
+    N1["23:57:59 · ID 880123 · 이미 읽은 행"]
+    N0 --> N1
+    N2["23:57:59 · ID 245876 · 마지막 행, 커서"]
+    N1 --> N2
+    N3["23:57:59 · 더 작은 ID · 다음 페이지"]
+    N2 --> N3
+    N4["더 이른 주문 시각 · 다음 페이지"]
+    N3 --> N4
+```
+
+원자료의 페이지 경계 예시. 다음 요청은 시각과 ID를 함께 비교한다. 시각 하나만 비교하면 같은 시각의 나머지 행을 놓칠 수 있다.
 
 ## 커서 방식의 범위와 한계
 

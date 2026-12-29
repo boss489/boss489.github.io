@@ -55,20 +55,21 @@ KMS Key의 핵심 재료는 서비스 보호 경계 안에서 관리되며 API�
 
 대용량 데이터를 KMS API로 직접 처리하지 않고 Data Key로 데이터를 암호화하는 방식을 Envelope Encryption이라고 한다.
 
-```
-KMS Key
-   │ GenerateDataKey
-   ▼
-Plaintext Data Key + Encrypted Data Key
-   │                         │
-   │ 데이터 암호화           └──▶ 암호문과 함께 저장
-   ▼
-Ciphertext
-
-복호화 시 Encrypted Data Key ──▶ KMS Decrypt
-                                      │
-                                      ▼
-                              Plaintext Data Key
+```mermaid
+flowchart TD
+    N0["KMS Key"]
+    N1["Plaintext Data Key"]
+    N0 -->|"GenerateDataKey"|N1
+    N2["Ciphertext"]
+    N1 -->|"데이터 암호화"|N2
+    N3["Encrypted Data Key"]
+    N0 -->|"GenerateDataKey"|N3
+    N4["암호문과 함께 저장"]
+    N3 --> N4
+    N2 --> N4
+    N5["KMS Decrypt"]
+    N3 -->|"복호화 시"|N5
+    N5 -->|"복원"|N1
 ```
 
 평문 Data Key는 메모리에서 사용한 직후 제거하고 저장하지 않는다.
@@ -139,16 +140,21 @@ Key를 삭제하면 복구 기간이 지난 뒤 데이터가 영구적으로 복
 
 # 서비스 구조
 
-```text
-Spring Boot Task Role
-   │ PutObject with SSE-KMS
-   ▼
-S3 ─────▶ KMS Key
-│          │ Key Policy와 IAM 평가
-│          ▼
-└──── 암호화된 Object 저장
-
-GetObject 시 S3 권한과 KMS 복호화 권한을 각각 평가
+```mermaid
+flowchart TD
+    N0["Spring Boot Task Role"]
+    N1["S3"]
+    N0 -->|"PutObject with SSE-KMS"|N1
+    N2["KMS Key"]
+    N1 --> N2
+    N3["Key Policy와 IAM 평가"]
+    N2 --> N3
+    N4["암호화된 Object 저장"]
+    N3 --> N4
+    N1 --> N4
+    N5["GetObject"]
+    N6["S3 권한과 KMS 복호화 권한을 각각 평가"]
+    N5 --> N6
 ```
 
 S3 읽기 권한만 있고 KMS 복호화 권한이 없으면 SSE-KMS 객체 읽기가 실패할 수 있다.

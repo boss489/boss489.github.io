@@ -69,18 +69,25 @@ Private Subnet의 서버가 외부 API나 패키지 저장소에 접근해야 �
 
 # 설계 예시
 
-```
-VPC 10.0.0.0/16
-
-ap-northeast-2a
-├── Public Subnet  10.0.1.0/24
-├── Private Subnet 10.0.11.0/24
-└── DB Subnet      10.0.21.0/24
-
-ap-northeast-2c
-├── Public Subnet  10.0.2.0/24
-├── Private Subnet 10.0.12.0/24
-└── DB Subnet      10.0.22.0/24
+```mermaid
+flowchart LR
+    N0["VPC 10.0.0.0/16"]
+    N1["ap-northeast-2a"]
+    N0 --> N1
+    N2["Public Subnet 10.0.1.0/24"]
+    N1 --> N2
+    N3["Private Subnet 10.0.11.0/24"]
+    N1 --> N3
+    N4["DB Subnet 10.0.21.0/24"]
+    N1 --> N4
+    N5["ap-northeast-2c"]
+    N0 --> N5
+    N6["Public Subnet 10.0.2.0/24"]
+    N5 --> N6
+    N7["Private Subnet 10.0.12.0/24"]
+    N5 --> N7
+    N8["DB Subnet 10.0.22.0/24"]
+    N5 --> N8
 ```
 
 ---

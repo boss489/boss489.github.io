@@ -35,9 +35,21 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 이 Part에서 연결할 배포 흐름
 
-```text
-Source → Docker Image build → ECR push → Task Definition revision
-       → ECS Service deployment → Target Group Health Check → Traffic
+```mermaid
+flowchart TD
+    N0["Source"]
+    N1["Docker Image build"]
+    N0 --> N1
+    N2["ECR push"]
+    N1 --> N2
+    N3["Task Definition revision"]
+    N2 --> N3
+    N4["ECS Service deployment"]
+    N3 --> N4
+    N5["Target Group Health Check"]
+    N4 --> N5
+    N6["Traffic"]
+    N5 --> N6
 ```
 
 컨테이너화는 실행 환경을 고정하는 일이고, ECS는 그 컨테이너를 원하는 수만큼 실행·교체하는 일이다. 둘을 구분하면 배포 실패 지점도 Image, Task, Service, Load Balancer 순서로 좁힐 수 있다.

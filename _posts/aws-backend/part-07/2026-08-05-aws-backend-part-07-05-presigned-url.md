@@ -55,12 +55,23 @@ Presigned URL을 사용해도 Bucket이 공개로 바뀌는 것은 아니며 URL
 
 업로드 완료를 URL 발급과 분리하고 서버가 결과를 검증하는 것이 핵심이다.
 
-{% include sequence-diagram.html
-   file="presigned-upload.svg"
-   caption="Presigned URL · 직접 업로드"
-   alt="Browser가 Spring Boot에서 Presigned URL을 받아 S3로 파일을 직접 업로드합니다. 완료 통지를 받은 서버는 S3 HeadObject로 크기와 메타데이터를 검증한 뒤 DB 상태를 완료로 바꿉니다."
-   width=900 height=770
-%}
+```mermaid
+sequenceDiagram
+    accTitle: Presigned URL · 직접 업로드
+    accDescr: Browser가 Spring Boot에서 Presigned URL을 받아 S3로 파일을 직접 업로드합니다. 완료 통지를 받은 서버는 S3 HeadObject로 크기와 메타데이터를 검증한 뒤 DB 상태를 완료로 바꿉니다.
+    participant P0 as Browser
+    participant P1 as Spring Boot
+    participant P2 as S3
+    participant P3 as DB
+    P0->>P1: 1. URL 발급 요청
+    P1-->>P0: 2. URL + Key
+    P0->>P2: 3. PUT file · 직접 업로드
+    P2-->>P0: 업로드 성공
+    P0->>P1: 4. 완료 통지 + Key
+    P1->>P2: 5. HeadObject
+    P2-->>P1: 크기 · 메타데이터
+    P1->>P3: 검증 후 COMPLETED 저장
+```
 
 1. 브라우저가 파일명, 크기와 콘텐츠 타입을 서버에 전달한다.
 2. 서버가 사용자 권한을 검증하고 고유 Key로 Presigned PUT URL을 발급한다.

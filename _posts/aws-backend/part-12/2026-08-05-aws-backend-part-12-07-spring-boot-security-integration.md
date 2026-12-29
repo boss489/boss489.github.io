@@ -37,17 +37,24 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 권장 구조
 
-```text
-ECS Task
-  │
-  ├── Task Role ── STS Temporary Credentials
-  │
-  ▼
-Spring Boot 3.x
-  │ DefaultCredentialsProvider
-  ├──▶ Secrets Manager
-  ├──▶ S3
-  └──▶ KMS
+```mermaid
+flowchart TD
+    N0["ECS Task"]
+    N1["Task Role"]
+    N0 --> N1
+    N2["STS Temporary Credentials"]
+    N1 --> N2
+    N3["Spring Boot 3.x"]
+    N0 --> N3
+    N4["DefaultCredentialsProvider"]
+    N3 --> N4
+    N5["Secrets Manager"]
+    N4 --> N5
+    N6["S3"]
+    N4 --> N6
+    N7["KMS"]
+    N4 --> N7
+    N2 --> N4
 ```
 
 애플리케이션은 자격 증명 값을 알지 않고 SDK 공급자에게 현재 실행 Identity를 요청한다.

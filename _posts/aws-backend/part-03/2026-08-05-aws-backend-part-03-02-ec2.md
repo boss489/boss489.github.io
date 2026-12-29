@@ -58,15 +58,23 @@ EC2는 다음 요소와 함께 만들어진다.
 
 인스턴스 시작 요청은 여러 자원을 조합해 하나의 실행 환경을 만든다.
 
-```
-VPC
-└── Subnet(AZ)
-    └── ENI ── Security Group
-        └── EC2 Instance
-            ├── Instance Type
-            └── EBS Root Volume
-                  ▲
-                 AMI
+```mermaid
+flowchart TD
+    N0["VPC"]
+    N1["Subnet (AZ)"]
+    N0 --> N1
+    N2["ENI"]
+    N1 --> N2
+    N3["EC2 Instance"]
+    N2 --> N3
+    N4["Instance Type"]
+    N3 --> N4
+    N5["Security Group"]
+    N2 --> N5
+    N6["EBS Root Volume"]
+    N3 --> N6
+    N7["AMI"]
+    N7 -->|"생성"|N6
 ```
 
 AMI로부터 루트 볼륨이 생성되고, 선택한 Subnet에 ENI가 만들어져 Private IP를 받는다.
@@ -103,8 +111,17 @@ Spring Boot 일반 API 서버는 처음에는 `t` 또는 `m` 계열로 시작하
 
 EC2는 상태를 가진다.
 
-```
-pending -> running -> stopping -> stopped -> terminated
+```mermaid
+flowchart TD
+    N0["pending"]
+    N1["running"]
+    N0 --> N1
+    N2["stopping"]
+    N1 --> N2
+    N3["stopped"]
+    N2 --> N3
+    N4["terminated"]
+    N3 --> N4
 ```
 
 `stopped` 상태에서는 EBS 루트 볼륨이 남아 있을 수 있다.
@@ -183,13 +200,16 @@ JVM 힙을 인스턴스 메모리 전체로 잡으면 운영체제와 모니터�
 
 운영 API는 한 인스턴스에 의존하지 않고 둘 이상의 AZ에 분산하는 것이 기본 방향이다.
 
-```
-             ALB
-          ┌───┴───┐
-     AZ-a │       │ AZ-c
-        EC2       EC2
-          └───┬───┘
-             RDS
+```mermaid
+flowchart TD
+    N0["ALB"]
+    N1["AZ-a의 EC2"]
+    N0 --> N1
+    N2["RDS"]
+    N1 --> N2
+    N3["AZ-c의 EC2"]
+    N0 --> N3
+    N3 --> N2
 ```
 
 인스턴스는 수동으로 고치는 장비가 아니라 동일한 설정으로 다시 만들 수 있는 교체 가능한 자원으로 취급한다.

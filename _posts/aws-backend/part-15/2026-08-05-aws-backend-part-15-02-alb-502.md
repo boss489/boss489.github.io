@@ -50,16 +50,17 @@ ALB Access Log의 `elb_status_code`와 `target_status_code`를 비교해야 두 
 
 # 계층 구조
 
-```text
-Client
-  |
-ALB listener
-  |  elb_status_code
-Target connection
-  |  target_status_code
-Spring Boot connector
-  |
-Controller and dependency
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["ALB listener"]
+    N0 --> N1
+    N2["Target connection"]
+    N1 -->|"elb_status_code"|N2
+    N3["Spring Boot connector"]
+    N2 -->|"target_status_code"|N3
+    N4["Controller and dependency"]
+    N3 --> N4
 ```
 
 502는 요청 경로의 어느 경계에서 유효한 응답이 깨졌는지 찾아야 해결할 수 있다.

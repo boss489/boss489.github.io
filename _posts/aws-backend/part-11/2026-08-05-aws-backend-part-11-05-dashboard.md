@@ -45,17 +45,15 @@ CloudWatch Dashboard는 여러 Region과 서비스의 메트릭, 로그 쿼리, 
 
 # 동작 흐름
 
-```
-Executive: 주문량 / 매출 / 전환율
-                │ drill down
-                ▼
-Service RED: Rate / Errors / Duration
-                │
-                ▼
-Resource USE: Utilization / Saturation / Errors
-                │
-                ▼
-Logs Insights / Trace / Runbook
+```mermaid
+flowchart TD
+    N0["Executive: 주문량 / 매출 / 전환율"]
+    N1["Service RED: Rate / Errors / Duration"]
+    N0 -->|"drill down"|N1
+    N2["Resource USE: Utilization / Saturation / Errors"]
+    N1 --> N2
+    N3["Logs Insights / Trace / Runbook"]
+    N2 --> N3
 ```
 
 흐름은 다음 순서로 이해한다.

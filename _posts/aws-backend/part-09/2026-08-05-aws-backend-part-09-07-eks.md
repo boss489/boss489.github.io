@@ -45,21 +45,21 @@ AWS가 Control Plane 운영을 관리한다.
 
 # 구조와 동작 흐름
 
-```text
-Developer / CI
-      │ kubectl
-      ▼
-┌────────────────────┐
-│ EKS Control Plane  │  AWS managed
-│ API / etcd / Ctrl  │
-└─────────┬──────────┘
-          │
-    ┌─────┴───────────────┐
-    ▼                     ▼
-EC2 Managed Node       Fargate
-kubelet + Pods         Pods
-    │
-VPC CNI ── Pod IP ── VPC
+```mermaid
+flowchart TD
+    N0["Developer / CI"]
+    N1["EKS Control Plane · AWS managed · API / etcd / Ctrl"]
+    N0 -->|"kubectl"|N1
+    N2["EC2 Managed Node · kubelet + Pods"]
+    N1 --> N2
+    N3["VPC CNI"]
+    N2 --> N3
+    N4["Pod IP"]
+    N3 --> N4
+    N5["VPC"]
+    N4 --> N5
+    N6["Fargate · Pods"]
+    N1 --> N6
 ```
 
 1. 사용자가 API에 Deployment를 제출한다.

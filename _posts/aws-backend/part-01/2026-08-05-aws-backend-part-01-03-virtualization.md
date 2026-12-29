@@ -40,12 +40,17 @@ Virtual Machine은 소프트웨어로 만든 서버이다.
 
 각 VM은 독립된 OS를 가진다.
 
-```
-Physical Server
-└── Hypervisor
-    ├── VM 1
-    ├── VM 2
-    └── VM 3
+```mermaid
+flowchart LR
+    N0["Physical Server"]
+    N1["Hypervisor"]
+    N0 --- N1
+    N2["VM 1"]
+    N1 --- N2
+    N3["VM 2"]
+    N1 --- N3
+    N4["VM 3"]
+    N1 --- N4
 ```
 
 VM마다 CPU, Memory, Disk, Network가 할당된다.

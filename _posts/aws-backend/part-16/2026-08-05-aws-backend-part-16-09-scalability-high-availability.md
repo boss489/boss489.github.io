@@ -57,17 +57,36 @@ Task를 늘려도 Aurora Writer와 Connection 수가 한계면 처리량은 늘�
 
 # 아키텍처
 
-```text
-ALB
- | healthy targets only
- +--> ECS AZ-a --+
- +--> ECS AZ-b --+--> bounded pool --> Aurora
-                    +--> Redis
-Queue --> autoscaled workers --> downstream
-  ^             |
-backpressure <- saturation signals
-Metrics: RPS, p95/p99, errors, saturation
-Failure test: task/AZ/dependency loss
+```mermaid
+flowchart TD
+    N0["ALB"]
+    N1["ECS AZ-a"]
+    N0 -->|"healthy targets only"|N1
+    N2["bounded pool"]
+    N1 --> N2
+    N3["Aurora"]
+    N2 --> N3
+    N4["ECS AZ-b"]
+    N0 -->|"healthy targets only"|N4
+    N4 --> N2
+    N5["Redis"]
+    N2 --> N5
+    N6["Queue"]
+    N7["autoscaled workers"]
+    N6 --> N7
+    N8["downstream"]
+    N7 --> N8
+    N9["saturation signals"]
+    N7 --> N9
+    N10["backpressure"]
+    N9 --> N10
+    N10 --> N6
+    N11["Metrics"]
+    N12["RPS, p95/p99, errors, saturation"]
+    N11 --> N12
+    N13["Failure test"]
+    N14["task / AZ / dependency loss"]
+    N13 --> N14
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

@@ -58,14 +58,21 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 비용 흐름
 
-```
-AWS 사용량
-  -> Billing 데이터
-  -> Cost Explorer ── 추세 탐색
-  -> Budgets ─────── 계획 임계치
-  -> Anomaly Detection ─ 이상 탐지
-  -> CUR / Data Exports ─ 상세 분석
-  -> Tag / Category / Account ─ 소유자 할당
+```mermaid
+flowchart TD
+    N0["AWS 사용량"]
+    N1["Billing 데이터"]
+    N0 --> N1
+    N2["Cost Explorer · 추세 탐색"]
+    N1 --> N2
+    N3["Budgets · 계획 임계치"]
+    N1 --> N3
+    N4["Anomaly Detection · 이상 탐지"]
+    N1 --> N4
+    N5["CUR / Data Exports · 상세 분석"]
+    N1 --> N5
+    N6["Tag / Category / Account · 소유자 할당"]
+    N1 --> N6
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

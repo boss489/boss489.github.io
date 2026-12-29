@@ -57,18 +57,29 @@ Cost Optimization은 고정 비용과 요청당 비용과 유휴 자원을 분�
 
 # 아키텍처
 
-```text
-Requirements
-     |
-Architecture + data flows
-     |
-Well-Architected six pillars
-     +--> Threat model
-     +--> Failure mode review
-     +--> Cost estimate
-     +--> Operational readiness
-     | evidence and owners
-ADR --> decision --> metric --> review date
+```mermaid
+flowchart TD
+    N0["Requirements"]
+    N1["Architecture + data flows"]
+    N0 --> N1
+    N2["Well-Architected six pillars"]
+    N1 --> N2
+    N3["Threat model"]
+    N2 --> N3
+    N4["Failure mode review"]
+    N2 --> N4
+    N5["Cost estimate"]
+    N2 --> N5
+    N6["Operational readiness"]
+    N2 --> N6
+    N7["ADR"]
+    N2 -->|"evidence and owners"|N7
+    N8["decision"]
+    N7 --> N8
+    N9["metric"]
+    N8 --> N9
+    N10["review date"]
+    N9 --> N10
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

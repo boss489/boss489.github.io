@@ -41,24 +41,28 @@ ECS Deployment는 Service가 사용하는 Task Definition Revision 또는 배포
 Service는 Desired Count와 `minimumHealthyPercent`, `maximumPercent` 범위 안에서 새 Task와 기존 Task 수를 조절한다.
 ---
 # 전체 배포 흐름
-```text
-Developer
-   │ Git Push
-   ▼
-CI Test & Docker Build
-   │
-   ▼
-ECR Push: git-a1b2c3d
-   │
-   ▼
-Task Definition Revision :13
-   │
-   ▼
-ECS Service Deployment
-   ├── New Task ── Health Check ──┐
-   └── Old Task ── Deregistration │
-                                  ▼
-                           ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Test & Docker Build"]
+    N0 -->|"Git Push"|N1
+    N2["ECR Push: git-a1b2c3d"]
+    N1 --> N2
+    N3["Task Definition Revision :13"]
+    N2 --> N3
+    N4["ECS Service Deployment"]
+    N3 --> N4
+    N5["New Task"]
+    N4 --> N5
+    N6["Health Check"]
+    N5 --> N6
+    N7["ALB Target Group"]
+    N6 --> N7
+    N8["Old Task"]
+    N4 --> N8
+    N9["Deregistration"]
+    N8 --> N9
+    N9 --> N7
 ```
 ![ECS deployment](/assets/aws-backend/ecs-deployment.png)
 1. CI가 테스트를 통과한 Commit으로 Image를 빌드한다.
@@ -105,20 +109,17 @@ Spring Boot Actuator의 Readiness는 요청 수신 가능성을 나타내도록 
 ---
 # 종료와 Deregistration Delay
 기존 Task를 종료하기 전 ALB Target에서 등록 해제하고 진행 중인 연결을 처리할 시간을 줘야 한다.
-```text
-ALB Target Deregistration
-          │
-          ▼
-Deregistration Delay
-          │
-          ▼
-ECS sends stop signal
-          │
-          ▼
-Spring Boot graceful shutdown
-          │
-          ▼
-Task stopped
+```mermaid
+flowchart TD
+    N0["ALB Target Deregistration"]
+    N1["Deregistration Delay"]
+    N0 --> N1
+    N2["ECS sends stop signal"]
+    N1 --> N2
+    N3["Spring Boot graceful shutdown"]
+    N2 --> N3
+    N4["Task stopped"]
+    N3 --> N4
 ```
 Deregistration Delay를 요청 처리 시간보다 지나치게 짧게 두면 배포 중 장기 요청과 연결이 끊길 수 있다.
 

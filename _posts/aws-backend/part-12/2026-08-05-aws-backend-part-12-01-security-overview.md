@@ -60,26 +60,21 @@ S3 내구성이 높아도 공개 정책과 잘못된 삭제 권한은 고객이 
 
 Defense in Depth는 하나의 통제가 실패해도 다른 계층이 공격을 차단하거나 탐지하도록 방어선을 겹치는 원칙이다.
 
-```
-Internet
-   │
-   ▼
-WAF ── 악성 요청 차단
-   │
-   ▼
-ALB + TLS ── 전송 보호
-   │
-   ▼
-Private Subnet + Security Group ── 네트워크 제한
-   │
-   ▼
-ECS Task Role ── 최소 권한
-   │
-   ▼
-KMS + Resource Policy ── 데이터 보호
-   │
-   ▼
-CloudTrail + GuardDuty ── 기록과 탐지
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["WAF · 악성 요청 차단"]
+    N0 --> N1
+    N2["ALB + TLS · 전송 보호"]
+    N1 --> N2
+    N3["Private Subnet + Security Group · 네트워크 제한"]
+    N2 --> N3
+    N4["ECS Task Role · 최소 권한"]
+    N3 --> N4
+    N5["KMS + Resource Policy · 데이터 보호"]
+    N4 --> N5
+    N6["CloudTrail + GuardDuty · 기록과 탐지"]
+    N5 --> N6
 ```
 
 WAF만으로 애플리케이션 권한 검사를 대신할 수 없고 암호화만으로 잘못된 데이터 조회 권한을 막을 수도 없다.

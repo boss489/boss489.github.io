@@ -45,14 +45,13 @@ DNS는 전 세계에 분산된 계층형 데이터베이스이며 하나의 중�
 
 예를 들어 `api.example.com`을 ALB 주소로 연결하면 Client는 도메인을 조회한 뒤 응답받은 대상으로 HTTPS 연결을 시작한다.
 
-```
-api.example.com
-        │ DNS 조회
-        ▼
-ALB DNS Name 또는 IP 주소
-        │ HTTPS 연결
-        ▼
-Spring Boot API
+```mermaid
+flowchart TD
+    N0["api.example.com"]
+    N1["ALB DNS Name 또는 IP 주소"]
+    N0 -->|"DNS 조회"|N1
+    N2["Spring Boot API"]
+    N1 -->|"HTTPS 연결"|N2
 ```
 
 DNS는 HTTP 요청 내용을 전달하지 않고 **연결할 대상을 찾는 역할**만 한다.
@@ -63,12 +62,17 @@ DNS는 HTTP 요청 내용을 전달하지 않고 **연결할 대상을 찾는 �
 
 DNS 이름은 오른쪽에서 왼쪽으로 범위가 구체화된다.
 
-```
-.
-└── com
-    └── example
-        ├── www
-        └── api
+```mermaid
+flowchart LR
+    N0["."]
+    N1["com"]
+    N0 --- N1
+    N2["example"]
+    N1 --- N2
+    N3["www"]
+    N2 --- N3
+    N4["api"]
+    N2 --- N4
 ```
 
 `api.example.com`에서 `com`은 최상위 도메인, `example.com`은 등록 도메인, `api`는 하위 도메인이다.
@@ -83,16 +87,21 @@ DNS 이름은 오른쪽에서 왼쪽으로 범위가 구체화된다.
 
 브라우저가 `api.example.com`을 조회할 때 일반적인 흐름은 다음과 같다.
 
-```
-Client
-  │ 1. 질의
-  ▼
-Recursive Resolver
-  ├── 2. Root Name Server
-  ├── 3. .com Name Server
-  └── 4. example.com Authoritative Server
-          │
-          └── 5. 최종 레코드 응답
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant R as Recursive Resolver
+    participant Root as Root Name Server
+    participant TLD as .com Name Server
+    participant Auth as example.com Authoritative Server
+    C->>R: 1. 질의
+    R->>Root: 2. Root 조회
+    Root-->>R: .com 위임 정보
+    R->>TLD: 3. .com 조회
+    TLD-->>R: example.com 위임 정보
+    R->>Auth: 4. 권한 서버 조회
+    Auth-->>R: 5. 최종 레코드
+    R-->>C: 최종 레코드 응답
 ```
 
 Client는 보통 통신사나 회사, 공개 DNS의 Recursive Resolver에 질의를 맡긴다.
@@ -144,11 +153,17 @@ TTL(Time To Live)은 DNS 응답을 캐시하는 시간이다.
 
 TTL이 길면 DNS 변경 반영이 늦을 수 있고, TTL이 짧으면 DNS 조회가 더 자주 발생한다.
 
-```
-권한 있는 DNS: 새 주소로 변경
-        │
-        ├── TTL 만료된 Resolver → 새 주소
-        └── TTL 남은 Resolver   → 이전 주소
+```mermaid
+flowchart TD
+    N0["권한 있는 DNS: 새 주소로 변경"]
+    N1["TTL 만료된 Resolver"]
+    N0 --> N1
+    N2["새 주소"]
+    N1 --> N2
+    N3["TTL 남은 Resolver"]
+    N0 --> N3
+    N4["이전 주소"]
+    N3 --> N4
 ```
 
 TTL은 변경 후 기다리는 시간이 아니라 **응답을 받은 시점부터 캐시할 수 있는 시간**이다.

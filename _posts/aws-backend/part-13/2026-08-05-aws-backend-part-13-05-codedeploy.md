@@ -29,13 +29,22 @@ CodeDeploy는 Revision 또는 ECS Task Definition을 대상으로 배포 절차�
 같은 Artifact를 여러 환경에서 승격해야 검증 결과와 운영 결과 사이의 인과관계를 보존할 수 있다.
 ---
 # 전체 흐름
-```text
-EC2 Revision -> Agent -> Files + Scripts + Hooks
-
-ECS AppSpec -> Green Task Set -> Test Hook
-                         |
-                         v
-                 Traffic Shift -> Blue Termination
+```mermaid
+flowchart TD
+    N0["EC2 Revision"]
+    N1["Agent"]
+    N0 --> N1
+    N2["Files + Scripts + Hooks"]
+    N1 --> N2
+    N3["ECS AppSpec"]
+    N4["Green Task Set"]
+    N3 --> N4
+    N5["Test Hook"]
+    N4 --> N5
+    N6["Traffic Shift"]
+    N5 --> N6
+    N7["Blue Termination"]
+    N6 --> N7
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

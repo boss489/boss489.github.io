@@ -51,21 +51,37 @@ Security Hub는 여러 Finding과 보안 기준 결과를 모아 우선순위를
 
 # 운영 구조
 
-```text
-AWS Accounts
-  ├── CloudTrail ───────▶ 중앙 Log Archive
-  ├── Config ───────────▶ 구성 이력과 Rule
-  ├── Access Analyzer ──▶ 외부 접근 Finding
-  └── GuardDuty ────────▶ 위협 Finding
-                              │
-                              ▼
-                         Security Hub
-                              │
-                              ▼
-                     EventBridge / Triage
-                              │
-                              ▼
-                   격리 ─ 조사 ─ 복구 ─ 회고
+```mermaid
+flowchart TD
+    N0["AWS Accounts"]
+    N1["CloudTrail"]
+    N0 --> N1
+    N2["중앙 Log Archive"]
+    N1 --> N2
+    N3["Config"]
+    N0 --> N3
+    N4["구성 이력과 Rule"]
+    N3 --> N4
+    N5["Access Analyzer"]
+    N0 --> N5
+    N6["외부 접근 Finding"]
+    N5 --> N6
+    N7["GuardDuty"]
+    N0 --> N7
+    N8["위협 Finding"]
+    N7 --> N8
+    N9["Security Hub"]
+    N8 --> N9
+    N10["EventBridge / Triage"]
+    N9 --> N10
+    N11["격리"]
+    N10 --> N11
+    N12["조사"]
+    N11 --> N12
+    N13["복구"]
+    N12 --> N13
+    N14["회고"]
+    N13 --> N14
 ```
 
 중앙 보안 계정은 로그와 Finding을 Workload 계정의 침해로부터 분리한다.
@@ -126,20 +142,21 @@ Config의 비준수는 취약한 구성 신호이고 GuardDuty Finding은 위협
 
 # Incident Response 흐름
 
-```text
-준비
-  ▼
-탐지와 신고
-  ▼
-Triage와 심각도 결정
-  ▼
-격리와 자격 증명 차단
-  ▼
-증거 보존과 영향 범위 조사
-  ▼
-원인 제거와 안전한 복구
-  ▼
-모니터링 강화와 회고
+```mermaid
+flowchart TD
+    N0["준비"]
+    N1["탐지와 신고"]
+    N0 --> N1
+    N2["Triage와 심각도 결정"]
+    N1 --> N2
+    N3["격리와 자격 증명 차단"]
+    N2 --> N3
+    N4["증거 보존과 영향 범위 조사"]
+    N3 --> N4
+    N5["원인 제거와 안전한 복구"]
+    N4 --> N5
+    N6["모니터링 강화와 회고"]
+    N5 --> N6
 ```
 
 격리는 공격 확산을 막되 증거와 정상 서비스 가용성을 불필요하게 파괴하지 않아야 한다.

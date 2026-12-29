@@ -51,22 +51,17 @@ Multi-AZ는 제품 이름 하나가 아니라 RDS 엔진과 배포 유형에 따
 
 # 구조와 내부 동작
 
-```
-Availability Zone A              Availability Zone C
-┌──────────────────┐            ┌──────────────────┐
-│ Spring Boot API  │            │ Spring Boot API  │
-└────────┬─────────┘            └────────┬─────────┘
-         └───────────┬───────────────────┘
-                     │ 하나의 DB Endpoint
-              ┌──────▼──────┐
-              │ Primary DB  │
-              │ Read/Write  │
-              └──────┬──────┘
-                     │ 동기 복제
-              ┌──────▼──────┐
-              │ Standby DB  │
-              │ 읽기 불가   │
-              └─────────────┘
+```mermaid
+flowchart TD
+    N0["Availability Zone A · Spring Boot API"]
+    N1["하나의 DB Endpoint"]
+    N0 --> N1
+    N2["Primary DB · Read/Write"]
+    N1 --> N2
+    N3["Standby DB · 읽기 불가"]
+    N2 -->|"동기 복제"|N3
+    N4["Availability Zone C · Spring Boot API"]
+    N4 --> N1
 ```
 
 애플리케이션은 Primary와 Standby의 주소를 직접 선택하지 않고 하나의 RDS 엔드포인트에 연결한다.

@@ -47,21 +47,17 @@ Kubernetes는 컨테이너를 여러 서버 위에서 배치, 실행, 복구, �
 
 # 전체 구조
 
-```text
-                  kubectl / API
-                       │
-               ┌───────▼────────┐
-               │ Control Plane  │
-               │ API/Scheduler  │
-               │ Controllers    │
-               └───────┬────────┘
-                       │ desired state
-           ┌───────────┴───────────┐
-    ┌──────▼──────┐         ┌──────▼──────┐
-    │ Worker Node │         │ Worker Node │
-    │ kubelet     │◀───────▶│ kubelet     │
-    │ Pod, Pod    │         │ Pod, Pod    │
-    └─────────────┘         └─────────────┘
+```mermaid
+flowchart TD
+    N0["kubectl / API"]
+    N1["Control Plane · API / Scheduler / Controllers"]
+    N0 --> N1
+    N2["Worker Node · kubelet / Pod / Pod"]
+    N1 -->|"desired state"|N2
+    N3["Worker Node · kubelet / Pod / Pod"]
+    N1 -->|"desired state"|N3
+    N2 --> N3
+    N3 --> N2
 ```
 
 Control Plane은 API 요청과 클러스터 상태를 저장하고 Pod를 실행할 Node를 결정한다.
@@ -81,10 +77,17 @@ Control Plane은 API 요청과 클러스터 상태를 저장하고 Pod를 실행
 
 # 핵심 객체와 동작 흐름
 
-```text
-Ingress → Service → Deployment → ReplicaSet → Pod
-   │          │          │             │
-HTTP 규칙   안정적 주소   배포 전략      개수 유지
+```mermaid
+flowchart TD
+    N0["Ingress · HTTP 규칙"]
+    N1["Service · 안정적 주소"]
+    N0 -->|"트래픽 전달"|N1
+    N2["Pod"]
+    N1 -->|"트래픽 전달"|N2
+    N3["Deployment · 배포 전략"]
+    N4["ReplicaSet · 개수 유지"]
+    N3 -->|"관리"|N4
+    N4 -->|"관리"|N2
 ```
 
 1. Deployment가 새 ReplicaSet을 만든다.

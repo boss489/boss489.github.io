@@ -57,17 +57,31 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 아키텍처
 
-```text
-Internet
-   |
-Route 53 -> CloudFront/WAF
-                 |
-              ALB
-          +------+------+
-       ECS API      ECS API
-          |     +-------+-------+
-       Aurora  Redis       S3
-          \_____ Metrics/Logs _____/
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Route 53"]
+    N0 --> N1
+    N2["CloudFront / WAF"]
+    N1 --> N2
+    N3["ALB"]
+    N2 --> N3
+    N4["ECS API (AZ-a)"]
+    N3 --> N4
+    N5["ECS API (AZ-b)"]
+    N3 --> N5
+    N6["Aurora"]
+    N4 --> N6
+    N5 --> N6
+    N7["Redis"]
+    N4 --> N7
+    N5 --> N7
+    N8["S3"]
+    N4 --> N8
+    N5 --> N8
+    N9["Metrics / Logs"]
+    N4 --> N9
+    N5 --> N9
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

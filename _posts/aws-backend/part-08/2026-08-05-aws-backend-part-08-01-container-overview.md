@@ -56,23 +56,24 @@ ECS의 EC2 Launch Type은 EC2 위에 컨테이너를 배치하므로 VM과 컨�
 ---
 # Part 8 전체 구조
 Spring Boot 소스 코드는 CI에서 Image로 빌드되고 ECR을 거쳐 ECS Service의 Task로 실행된다.
-```text
-Developer
-   │ Git Push
-   ▼
-CI Test & Docker Build
-   │
-   ▼
-ECR Repository
-   │ Image Pull
-   ▼
-ECS Cluster
-   └── Service
-       ├── Task ── Container(Spring Boot)
-       └── Task ── Container(Spring Boot)
-              ▲
-              │ Health Check / Traffic
-         ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Test & Docker Build"]
+    N0 -->|"Git Push"|N1
+    N2["ECR Repository"]
+    N1 --> N2
+    N3["ECS Cluster"]
+    N2 -->|"Image Pull"|N3
+    N4["Service"]
+    N3 --> N4
+    N5["Task · Container (Spring Boot)"]
+    N4 --> N5
+    N6["Task · Container (Spring Boot)"]
+    N4 --> N6
+    N7["ALB Target Group"]
+    N7 -->|"Health Check / Traffic"|N5
+    N7 -->|"Health Check / Traffic"|N6
 ```
 ![ECS deployment](/assets/aws-backend/ecs-deployment.png)
 

@@ -84,15 +84,23 @@ MySQL 8.4의 주요 적용 조건은 다음과 같다.
 
 인덱스 밖의 `memo` 같은 컬럼을 SELECT에 추가하면 커버링 조건이 깨져 같은 스킵 스캔을 사용할 수 없다. 조회 컬럼 하나가 실행 계획을 바꾸는 사례다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">각 최적화가 줄이는 지점</strong>
-  <ul class="mysql-flow">
-    <li><span class="mysql-step">ICP</span><strong>인덱스에서 먼저 거르기</strong><span>후보 탐색 → 조건 검사 → 통과한 행만 본문 조회</span></li>
-    <li><span class="mysql-step">커버링</span><strong>필요한 컬럼을 인덱스에서 얻기</strong><span>후보 탐색 → 인덱스의 값으로 결과 구성</span></li>
-    <li><span class="mysql-step">스킵 스캔</span><strong>인덱스 구간 건너뛰기</strong><span>선행 값별 이동 → 뒤쪽 키의 범위만 읽기</span></li>
-  </ul>
-  <figcaption>서로 다른 비용을 줄이는 기능이다. 특히 ICP 노드가 반환한 행 수는 내부에서 검사한 모든 엔트리 수와 다를 수 있다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 각 최적화가 줄이는 지점
+    N0["ICP · 후보 탐색"]
+    N1["인덱스에서 조건 검사"]
+    N0 --> N1
+    N2["통과한 행만 본문 조회"]
+    N1 --> N2
+    N3["커버링 · 후보 탐색"]
+    N4["인덱스의 값으로 결과 구성"]
+    N3 --> N4
+    N5["스킵 스캔 · 선행 값별 이동"]
+    N6["뒤쪽 키의 범위만 읽기"]
+    N5 --> N6
+```
+
+서로 다른 비용을 줄이는 기능이다. 특히 ICP 노드가 반환한 행 수는 내부에서 검사한 모든 엔트리 수와 다를 수 있다.
 
 ## 무엇이 줄었는지 구분하기
 

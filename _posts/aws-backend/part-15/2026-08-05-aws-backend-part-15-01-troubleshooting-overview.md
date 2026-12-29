@@ -45,20 +45,21 @@ Troubleshooting은 관찰 가능한 증거로 가능한 원인을 줄이고 서�
 
 # 계층 구조
 
-```text
-User symptom
-     |
-DNS and edge
-     |
-ALB and target group
-     |
-Network path
-     |
-EC2 / ECS / EKS
-     |
-Spring Boot
-     |
-Redis / RDS
+```mermaid
+flowchart TD
+    N0["User symptom"]
+    N1["DNS and edge"]
+    N0 --> N1
+    N2["ALB and target group"]
+    N1 --> N2
+    N3["Network path"]
+    N2 --> N3
+    N4["EC2 / ECS / EKS"]
+    N3 --> N4
+    N5["Spring Boot"]
+    N4 --> N5
+    N6["Redis / RDS"]
+    N5 --> N6
 ```
 
 상위 계층의 증상은 하위 계층의 원인으로 발생할 수 있으므로 요청 경로를 따라 경계를 확인한다.

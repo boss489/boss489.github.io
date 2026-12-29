@@ -56,18 +56,19 @@ JVM과 OS 및 로컬 resolver는 각각 DNS 결과를 cache할 수 있다.
 
 # 계층 구조
 
-```text
-Spring Boot JVM cache
-        |
-OS stub resolver
-        |
-Recursive resolver cache
-        |
-Root and TLD delegation
-        |
-Authoritative Route 53 zone
-        |
-Alias / CNAME / A / AAAA
+```mermaid
+flowchart TD
+    N0["Spring Boot JVM cache"]
+    N1["OS stub resolver"]
+    N0 --> N1
+    N2["Recursive resolver cache"]
+    N1 --> N2
+    N3["Root and TLD delegation"]
+    N2 --> N3
+    N4["Authoritative Route 53 zone"]
+    N3 --> N4
+    N5["Alias / CNAME / A / AAAA"]
+    N4 --> N5
 ```
 
 같은 이름도 질의한 resolver와 시각에 따라 cache 상태가 달라질 수 있다.

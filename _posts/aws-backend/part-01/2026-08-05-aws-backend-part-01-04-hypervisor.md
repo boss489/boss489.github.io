@@ -40,10 +40,13 @@ Hypervisor는 다음을 관리한다.
 
 Type 1은 물리 서버 위에서 직접 실행되는 방식이다.
 
-```
-Hardware
-└── Hypervisor
-    └── VM
+```mermaid
+flowchart LR
+    N0["Hardware"]
+    N1["Hypervisor"]
+    N0 --- N1
+    N2["VM"]
+    N1 --- N2
 ```
 
 서버 환경에서 많이 사용한다.
@@ -61,11 +64,15 @@ Hardware
 
 Type 2는 기존 OS 위에서 실행되는 방식이다.
 
-```
-Hardware
-└── Host OS
-    └── Hypervisor
-        └── VM
+```mermaid
+flowchart LR
+    N0["Hardware"]
+    N1["Host OS"]
+    N0 --- N1
+    N2["Hypervisor"]
+    N1 --- N2
+    N3["VM"]
+    N2 --- N3
 ```
 
 개발자 로컬 환경에서 흔히 사용한다.

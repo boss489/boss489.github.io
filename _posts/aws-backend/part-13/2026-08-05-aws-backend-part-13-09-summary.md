@@ -19,18 +19,35 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 > - Source Commit부터 ECS Task까지 Provenance를 추적할 수 있다.
 ---
 # 전체 아키텍처
-```text
-GitHub Commit
-     |
-     v
-CI: Gradle Test -> BuildKit Image -> ECR SHA Tag + Digest
-     |
-     v
-CD: Staging -> Smoke Test -> Approval -> Production
-     |
-     +-> Rolling: New Task -> Healthy -> Old Task Stop
-     |
-     +-> Blue/Green: Green Test -> Traffic Shift -> Blue Stop
+```mermaid
+flowchart TD
+    N0["GitHub Commit"]
+    N1["CI: Gradle Test"]
+    N0 --> N1
+    N2["BuildKit Image"]
+    N1 --> N2
+    N3["ECR SHA Tag + Digest"]
+    N2 --> N3
+    N4["CD: Staging"]
+    N3 --> N4
+    N5["Smoke Test"]
+    N4 --> N5
+    N6["Approval"]
+    N5 --> N6
+    N7["Production"]
+    N6 --> N7
+    N8["Rolling: New Task"]
+    N7 --> N8
+    N9["Healthy"]
+    N8 --> N9
+    N10["Old Task Stop"]
+    N9 --> N10
+    N11["Blue/Green: Green Test"]
+    N7 --> N11
+    N12["Traffic Shift"]
+    N11 --> N12
+    N13["Blue Stop"]
+    N12 --> N13
 ```
 CI는 변경을 검증하고 불변 Artifact를 생산한다.
 

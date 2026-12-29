@@ -45,17 +45,23 @@ Spring Boot Observability는 Actuator, Micrometer, 로깅 문맥, OpenTelemetry�
 
 # 동작 흐름
 
-```
-HTTP Request: X-Correlation-Id
-            │
-            ▼
-Spring Boot 3.x
-  ├─ Logback JSON + MDC ──▶ CloudWatch Logs
-  ├─ Micrometer Registry ─▶ CloudWatch Metrics
-  ├─ /actuator/prometheus ─▶ AMP Collector path
-  └─ OTel Java Agent ─────▶ ADOT ─▶ X-Ray
-            │
-     traceId / service / env / version
+```mermaid
+flowchart TD
+    N0["HTTP Request: X-Correlation-Id"]
+    N1["Spring Boot 3.x"]
+    N0 --> N1
+    N2["CloudWatch Logs"]
+    N1 -->|"Logback JSON + MDC"|N2
+    N3["CloudWatch Metrics"]
+    N1 -->|"Micrometer Registry"|N3
+    N4["AMP Collector path"]
+    N1 -->|"/actuator/prometheus"|N4
+    N5["ADOT"]
+    N1 -->|"OTel Java Agent"|N5
+    N6["X-Ray"]
+    N5 --> N6
+    N7["traceId / service / env / version"]
+    N1 --> N7
 ```
 
 흐름은 다음 순서로 이해한다.

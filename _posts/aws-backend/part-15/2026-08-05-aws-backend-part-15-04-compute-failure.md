@@ -50,18 +50,19 @@ EKS는 Pod phase, event, restart count와 이전 컨테이너 로그가 핵심 �
 
 # 계층 구조
 
-```text
-AWS infrastructure
-       |
-EC2 node or container host
-       |
-ECS Task / EKS Pod
-       |
-JVM process
-       |
-Thread / heap / file / socket
-       |
-Spring Boot request
+```mermaid
+flowchart TD
+    N0["AWS infrastructure"]
+    N1["EC2 node or container host"]
+    N0 --> N1
+    N2["ECS Task / EKS Pod"]
+    N1 --> N2
+    N3["JVM process"]
+    N2 --> N3
+    N4["Thread / heap / file / socket"]
+    N3 --> N4
+    N5["Spring Boot request"]
+    N4 --> N5
 ```
 
 상위 오케스트레이터가 보이는 재시작은 원인이 아니라 하위 자원 문제의 결과일 수 있다.

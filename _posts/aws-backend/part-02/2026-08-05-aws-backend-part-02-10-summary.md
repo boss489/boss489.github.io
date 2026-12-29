@@ -22,20 +22,21 @@ Part 2의 핵심은 VPC 안에서 트래픽 흐름을 설명할 수 있는 것�
 
 # 전체 구조
 
-```
-Internet
-  │
-Internet Gateway
-  │
-Public Subnet
-  │
-ALB
-  │
-Private Subnet
-  │
-ECS / EC2
-  │
-RDS / Redis
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Internet Gateway"]
+    N0 --> N1
+    N2["Public Subnet"]
+    N1 --> N2
+    N3["ALB"]
+    N2 --> N3
+    N4["Private Subnet"]
+    N3 --> N4
+    N5["ECS / EC2"]
+    N4 --> N5
+    N6["RDS / Redis"]
+    N5 --> N6
 ```
 
 ---
@@ -60,14 +61,20 @@ RDS / Redis
 
 Public Subnet:
 
-```
-0.0.0.0/0 -> Internet Gateway
+```mermaid
+flowchart TD
+    N0["0.0.0.0/0"]
+    N1["Internet Gateway"]
+    N0 --> N1
 ```
 
 Private Subnet:
 
-```
-0.0.0.0/0 -> NAT Gateway
+```mermaid
+flowchart TD
+    N0["0.0.0.0/0"]
+    N1["NAT Gateway"]
+    N0 --> N1
 ```
 
 Subnet의 이름이 아니라 Route Table이 기준이다.

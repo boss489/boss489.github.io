@@ -55,17 +55,21 @@ Versioning은 가용성을 대신하는 기능이 아니라 논리적인 삭제�
 
 같은 Key를 반복해서 업로드하면 최신 버전이 기본 조회 결과가 된다.
 
-```
-PUT logo.png (v1)
-       │
-PUT logo.png (v2)
-       │
-DELETE logo.png
-       ▼
-Key: logo.png
-├── Delete Marker  ← 현재 버전
-├── Version v2
-└── Version v1
+```mermaid
+flowchart TD
+    N0["PUT logo.png (v1)"]
+    N1["PUT logo.png (v2)"]
+    N0 --> N1
+    N2["DELETE logo.png"]
+    N1 --> N2
+    N3["Key: logo.png"]
+    N2 --> N3
+    N4["Delete Marker · 현재 버전"]
+    N3 --> N4
+    N5["Version v2"]
+    N3 --> N5
+    N6["Version v1"]
+    N3 --> N6
 ```
 
 1. 첫 업로드가 `v1` Version ID로 저장된다.

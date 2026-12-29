@@ -41,13 +41,18 @@ Health Check는 ALB가 Target이 정상인지 주기적으로 확인하는 기�
 
 정상 대상에게만 사용자 요청을 전달한다.
 
-```
-ALB
-├── GET /actuator/health/readiness → App A: 200 Healthy
-├── GET /actuator/health/readiness → App B: 503 Unhealthy
-└── GET /actuator/health/readiness → App C: 200 Healthy
-
-사용자 요청 → App A 또는 App C
+```mermaid
+flowchart TD
+    N0["ALB"]
+    N1["App A: 200 Healthy"]
+    N0 -->|"GET /actuator/health/readiness"|N1
+    N2["App B: 503 Unhealthy"]
+    N0 -->|"GET /actuator/health/readiness"|N2
+    N3["App C: 200 Healthy"]
+    N0 -->|"GET /actuator/health/readiness"|N3
+    N4["사용자 요청"]
+    N4 --> N1
+    N4 --> N3
 ```
 
 Health Check는 알림만 만드는 기능이 아니라 실제 라우팅 대상을 바꾼다.
@@ -64,16 +69,14 @@ Target Group마다 프로토콜, 포트, 경로, 검사 주기, Timeout, 임계�
 
 연속 실패 횟수가 Unhealthy Threshold에 도달하면 해당 Target으로의 요청 전달을 중단한다.
 
-```
-Initial
-  │ 연속 성공
-  ▼
-Healthy
-  │ 연속 실패
-  ▼
-Unhealthy
-  │ 다시 연속 성공
-  └──────────────→ Healthy
+```mermaid
+flowchart TD
+    N0["Initial"]
+    N1["Healthy"]
+    N0 -->|"연속 성공"|N1
+    N2["Unhealthy"]
+    N1 -->|"연속 실패"|N2
+    N2 -->|"다시 연속 성공"|N1
 ```
 
 한 번의 일시적 실패로 상태가 계속 바뀌는 것을 막기 위해 임계값을 사용한다.
@@ -178,12 +181,17 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 이 동작은 초기화되지 않은 서버가 사용자 요청을 받는 것을 막는다.
 
-```
-새 Target 시작
-  └── Spring Boot 초기화
-      └── Readiness 수락
-          └── Health Check 통과
-              └── 사용자 요청 수신
+```mermaid
+flowchart LR
+    N0["새 Target 시작"]
+    N1["Spring Boot 초기화"]
+    N0 --> N1
+    N2["Readiness 수락"]
+    N1 --> N2
+    N3["Health Check 통과"]
+    N2 --> N3
+    N4["사용자 요청 수신"]
+    N3 --> N4
 ```
 
 배포 시스템은 새 Target이 정상 상태가 된 뒤 구버전 Target을 제거해야 한다.

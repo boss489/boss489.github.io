@@ -35,17 +35,21 @@ Docker Image는 애플리케이션 실행에 필요한 파일과 메타데이터
 Image 자체는 실행 중인 프로세스가 아니며 Runtime이 Image 위에 쓰기 가능한 Layer를 추가해 Container를 만든다.
 
 각 Layer는 내용 기반으로 식별되므로 변경되지 않은 Layer는 로컬 빌드와 Registry 전송에서 재사용될 수 있다.
-```text
-Image
-├── Base Layer: eclipse-temurin:17-jre
-├── Dependencies Layer
-├── Spring Boot Loader Layer
-├── Application Layer
-└── Metadata: ENTRYPOINT, ENV, EXPOSE
-        │
-        └── docker run
-              ▼
-          Container
+```mermaid
+flowchart LR
+    N0["Image"]
+    N1["Base Layer: eclipse-temurin:17-jre"]
+    N0 --> N1
+    N2["Dependencies Layer"]
+    N0 --> N2
+    N3["Spring Boot Loader Layer"]
+    N0 --> N3
+    N4["Application Layer"]
+    N0 --> N4
+    N5["Metadata: ENTRYPOINT, ENV, EXPOSE"]
+    N0 --> N5
+    N6["Container"]
+    N0 -->|"docker run"|N6
 ```
 [Part 3의 Docker Chapter](/aws-backend/part-03/08-docker/)가 Image와 Container의 기본 차이를 다뤘다면, 여기서는 ECS 배포를 위한 Image 설계와 식별에 집중한다.
 ---
@@ -78,23 +82,25 @@ Tag는 사람이 읽기 쉬운 Image 별칭이고 Digest는 Image Manifest 내�
 ECR Repository에서 Tag 불변성을 활성화하면 기존 Tag를 다른 Image에 덮어쓰는 실수를 줄일 수 있다.
 ---
 # Image 빌드 흐름
-```text
-Developer
-   │ Source Commit
-   ▼
-CI Test
-   │
-   ▼
-Docker Build ──> Image Tag + Digest
-   │
-   ▼
-ECR Push
-   │
-   ▼
-Task Definition Revision
-   │
-   ▼
-ECS Service ──> Task ──> ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Test"]
+    N0 -->|"Source Commit"|N1
+    N2["Docker Build"]
+    N1 --> N2
+    N3["ECR Push"]
+    N2 --> N3
+    N4["Task Definition Revision"]
+    N3 --> N4
+    N5["ECS Service"]
+    N4 --> N5
+    N6["Task"]
+    N5 --> N6
+    N7["Image Tag + Digest"]
+    N2 --> N7
+    N8["ALB Target Group"]
+    N8 -->|"Health Check / Traffic"|N6
 ```
 1. CI는 같은 Commit에서 테스트와 패키징을 수행한다.
 2. Docker Build는 Dockerfile과 Build Context로 Image를 생성한다.

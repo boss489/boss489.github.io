@@ -37,23 +37,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 학습 흐름
 
-```text
-Source Commit
-     │
-     ▼
-CI Test & Build
-     │
-     ▼
-Immutable Artifact
-     │
-     ▼
-Staging Verification
-     │
-     ▼
-Approval & Production Deployment
-     │
-     ▼
-Monitoring & Rollback
+```mermaid
+flowchart TD
+    N0["Source Commit"]
+    N1["CI Test & Build"]
+    N0 --> N1
+    N2["Immutable Artifact"]
+    N1 --> N2
+    N3["Staging Verification"]
+    N2 --> N3
+    N4["Approval & Production Deployment"]
+    N3 --> N4
+    N5["Monitoring & Rollback"]
+    N4 --> N5
 ```
 
 각 Chapter는 Spring Boot 3.x와 Java 17 애플리케이션을 기준으로 Source 검증부터 ECS 배포 안전장치까지 연결한다.

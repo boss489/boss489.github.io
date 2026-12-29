@@ -45,18 +45,23 @@ CloudWatch Metric은 Namespace 안에서 이름, Dimension, timestamp, value, un
 
 # 동작 흐름
 
-```
-Spring Boot / ECS / ALB
-       │ datapoints
-       ▼
-Namespace ShoppingMall/Order
-  ├─ Metric: CheckoutLatency
-  ├─ Dimensions: Service=order, Env=prod
-  ├─ Period: 60 seconds
-  └─ Statistics: Sum, Average, p95, p99
-       │
-       ├─ Dashboard
-       └─ Alarm
+```mermaid
+flowchart TD
+    N0["Spring Boot / ECS / ALB"]
+    N1["Namespace ShoppingMall/Order"]
+    N0 -->|"datapoints"|N1
+    N2["Metric: CheckoutLatency"]
+    N1 --> N2
+    N3["Dimensions: Service=order, Env=prod"]
+    N1 --> N3
+    N4["Period: 60 seconds"]
+    N2 --> N4
+    N5["Statistics: Sum, Average, p95, p99"]
+    N2 --> N5
+    N6["Dashboard"]
+    N2 --> N6
+    N7["Alarm"]
+    N2 --> N7
 ```
 
 흐름은 다음 순서로 이해한다.

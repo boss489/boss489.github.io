@@ -45,16 +45,19 @@ Auto Scaling은 부하에 따라 서버나 Task 수를 자동으로 조절하는
 
 EC2에서는 Auto Scaling Group이 인스턴스 수를 관리하고 ECS에서는 Service Auto Scaling이 Task 수를 관리한다.
 
-```
-CloudWatch Metric
-        │
-        ▼
-Scaling Policy
-   ┌────┴────┐
-   │         │
-Scale Out  Scale In
-   │         │
-Target 추가 Target 제거
+```mermaid
+flowchart TD
+    N0["CloudWatch Metric"]
+    N1["Scaling Policy"]
+    N0 --> N1
+    N2["Scale Out"]
+    N1 --> N2
+    N3["Target 추가"]
+    N2 --> N3
+    N4["Scale In"]
+    N1 --> N4
+    N5["Target 제거"]
+    N4 --> N5
 ```
 
 Auto Scaling은 서버의 수를 조절하며 애플리케이션 코드의 병목이나 데이터베이스 한계를 자동으로 해결하지 않는다.
@@ -75,13 +78,13 @@ Min은 장애와 배포 중에도 유지해야 할 최소 가용 용량을 기�
 
 Desired는 정책과 운영 명령에 따라 Min과 Max 범위 안에서 변한다.
 
-```
-Min = 2
-Desired = 4
-Max = 10
-
-허용 범위: 2 ───── 4 ────────── 10
-            최소    현재 목표       최대
+```mermaid
+flowchart LR
+    N0["Min = 2 · 최소"]
+    N1["Desired = 4 · 현재 목표"]
+    N0 -->|"허용 범위"|N1
+    N2["Max = 10 · 최대"]
+    N1 -->|"허용 범위"|N2
 ```
 
 Max를 크게 설정하는 것만으로 안전해지는 것은 아니며 계정 할당량과 하위 시스템 용량도 확인해야 한다.
@@ -131,14 +134,21 @@ EC2 기본 지표만으로 메모리 사용률을 얻지 못하는 경우 CloudW
 
 Scale Out은 지표가 임계값을 넘는 순간 바로 사용자 처리 용량이 늘어나는 작업이 아니다.
 
-```
-지표 상승
-  └── 정책 평가
-      └── EC2 또는 Task 시작
-          └── 애플리케이션 초기화
-              └── Target Group 등록
-                  └── Health Check 통과
-                      └── 요청 처리
+```mermaid
+flowchart LR
+    N0["지표 상승"]
+    N1["정책 평가"]
+    N0 --> N1
+    N2["EC2 또는 Task 시작"]
+    N1 --> N2
+    N3["애플리케이션 초기화"]
+    N2 --> N3
+    N4["Target Group 등록"]
+    N3 --> N4
+    N5["Health Check 통과"]
+    N4 --> N5
+    N6["요청 처리"]
+    N5 --> N6
 ```
 
 전체 확장 시간은 인스턴스 시작, 이미지 다운로드, JVM 시작, 캐시 준비와 [Health Check](/aws-backend/part-04/06-health-check/)에 영향을 받는다.
@@ -151,13 +161,19 @@ Scale Out은 지표가 임계값을 넘는 순간 바로 사용자 처리 용량
 
 Scale In은 비용을 줄이지만 잘못 설계하면 처리 중인 요청을 끊거나 세션을 잃게 한다.
 
-```
-지표 하락
-  └── 정책 평가
-      └── Target 등록 해제
-          └── 새 요청 중단
-              └── 진행 중 요청 완료
-                  └── 프로세스 종료
+```mermaid
+flowchart LR
+    N0["지표 하락"]
+    N1["정책 평가"]
+    N0 --> N1
+    N2["Target 등록 해제"]
+    N1 --> N2
+    N3["새 요청 중단"]
+    N2 --> N3
+    N4["진행 중 요청 완료"]
+    N3 --> N4
+    N5["프로세스 종료"]
+    N4 --> N5
 ```
 
 [Target Group](/aws-backend/part-04/05-target-group/)의 등록 해제 지연과 애플리케이션의 Graceful Shutdown이 조화를 이루어야 한다.

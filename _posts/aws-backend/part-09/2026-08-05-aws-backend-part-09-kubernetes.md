@@ -35,9 +35,21 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 이 Part에서 연결할 배포 흐름
 
-```text
-Deployment → ReplicaSet → Pod
-Client → Ingress → ALB Controller → Service → Pod
+```mermaid
+flowchart TD
+    N0["Deployment"]
+    N1["ReplicaSet"]
+    N0 -->|"관리"|N1
+    N2["Pod"]
+    N1 -->|"관리"|N2
+    N3["Client"]
+    N4["Ingress / ALB"]
+    N3 --> N4
+    N5["Service"]
+    N4 --> N5
+    N5 --> N2
+    N6["ALB Controller"]
+    N6 -->|"설정 반영"|N4
 ```
 
 Kubernetes는 컨테이너 하나를 실행하는 도구가 아니라 원하는 상태를 선언하고, 실제 상태가 그 선언과 같도록 계속 맞추는 플랫폼이다. Pod, Service, Ingress를 각각 배포·내부 접근·외부 HTTP 진입점으로 나누어 이해한다.

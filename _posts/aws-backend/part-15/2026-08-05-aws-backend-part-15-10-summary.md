@@ -30,18 +30,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 복구 후에는 핵심 사용자 여정, backlog와 데이터 정합성까지 확인한다.
 
-```text
-Impact
-  |
-Recent changes
-  |
-Metrics / Logs / Traces
-  |
-Hypothesis
-  |
-Safe mitigation
-  |
-Recovery validation
+```mermaid
+flowchart TD
+    N0["Impact"]
+    N1["Recent changes"]
+    N0 --> N1
+    N2["Metrics / Logs / Traces"]
+    N1 --> N2
+    N3["Hypothesis"]
+    N2 --> N3
+    N4["Safe mitigation"]
+    N3 --> N4
+    N5["Recovery validation"]
+    N4 --> N5
 ```
 
 ---

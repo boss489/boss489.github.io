@@ -41,16 +41,17 @@ NAT Gateway를 사용하면 서버는 숨긴 채 외부 요청만 보낼 수 있
 
 NAT Gateway는 Public Subnet에 둔다.
 
-```
-Private Subnet
-  │
-Route Table
-  │
-NAT Gateway (Public Subnet)
-  │
-Internet Gateway
-  │
-Internet
+```mermaid
+flowchart TD
+    N0["Private Subnet"]
+    N1["Route Table"]
+    N0 --> N1
+    N2["NAT Gateway (Public Subnet)"]
+    N1 --> N2
+    N3["Internet Gateway"]
+    N2 --> N3
+    N4["Internet"]
+    N3 --> N4
 ```
 
 Private Subnet의 Route Table에는 다음 Route를 둔다.

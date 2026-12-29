@@ -57,17 +57,22 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 아키텍처
 
-```text
-Client
-  | POST /v1/orders + Idempotency-Key
-  v
-OrderController -- @Valid --> OrderService
-  |                              |
-  | 201 / 409                    +--> Aurora transaction
-  |                              +--> Idempotency record
-  v
-Problem response + traceId
-OpenAPI contract <- CI compatibility check
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["OrderController"]
+    N0 -->|"POST /v1/orders + Idempotency-Key"|N1
+    N2["OrderService"]
+    N1 -->|"@Valid"|N2
+    N3["Aurora transaction"]
+    N2 --> N3
+    N4["Idempotency record"]
+    N2 --> N4
+    N5["응답 · 오류는 Problem response + traceId"]
+    N1 -->|"201 / 409"|N5
+    N6["CI compatibility check"]
+    N7["OpenAPI contract"]
+    N6 --> N7
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

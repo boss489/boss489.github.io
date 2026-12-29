@@ -58,14 +58,21 @@ Arm 기반 AWS 프로세서 계열로 런타임과 네이티브 의존성 호환
 
 # 비용 흐름
 
-```
-요청량·지연·CPU·메모리
-  -> Right Sizing
-  -> Auto Scaling 정책
-  -> EC2 / Fargate / Lambda 선택
-  -> On-Demand + Spot 조합
-  -> 처리량과 SLO 검증
-  -> 단위 컴퓨팅 비용
+```mermaid
+flowchart TD
+    N0["요청량·지연·CPU·메모리"]
+    N1["Right Sizing"]
+    N0 --> N1
+    N2["Auto Scaling 정책"]
+    N1 --> N2
+    N3["EC2 / Fargate / Lambda 선택"]
+    N2 --> N3
+    N4["On-Demand + Spot 조합"]
+    N3 --> N4
+    N5["처리량과 SLO 검증"]
+    N4 --> N5
+    N6["단위 컴퓨팅 비용"]
+    N5 --> N6
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

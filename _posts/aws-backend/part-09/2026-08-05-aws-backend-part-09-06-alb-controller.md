@@ -45,16 +45,19 @@ Ingress를 보고 ALB를, `type: LoadBalancer` Service를 보고 NLB를 프로�
 
 # 동작 흐름
 
-```text
-Ingress / Service
-       │ watch
-       ▼
-AWS Load Balancer Controller Pod
-       │ AWS API + IRSA
-       ▼
-ALB or NLB ──▶ Listener ──▶ Target Group
-                                  │
-                            Pod IP or Node
+```mermaid
+flowchart TD
+    N0["Ingress / Service"]
+    N1["AWS Load Balancer Controller Pod"]
+    N0 -->|"watch"|N1
+    N2["ALB or NLB"]
+    N1 -->|"AWS API + IRSA"|N2
+    N3["Listener"]
+    N2 --> N3
+    N4["Target Group"]
+    N3 --> N4
+    N5["Pod IP or Node"]
+    N4 --> N5
 ```
 
 1. 사용자가 Ingress를 만든다.

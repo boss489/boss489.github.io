@@ -57,18 +57,25 @@ DB 변경과 캐시 삭제는 원자적이지 않으므로 짧은 TTL과 이벤�
 
 # 아키텍처
 
-```text
-Request
-  |
-Redis GET -- hit --> Response
-  | miss
-  v
-single-flight gate
-  |
-Aurora SELECT
-  |
-Redis SET EX + jitter
-Redis failure --> bounded DB fallback --> load shed
+```mermaid
+flowchart TD
+    N0["Request"]
+    N1["Redis GET"]
+    N0 --> N1
+    N2["Response"]
+    N1 -->|"hit"|N2
+    N3["single-flight gate"]
+    N1 -->|"miss"|N3
+    N4["Aurora SELECT"]
+    N3 --> N4
+    N5["Redis SET EX + jitter"]
+    N4 --> N5
+    N5 --> N2
+    N6["Redis failure"]
+    N7["bounded DB fallback"]
+    N6 --> N7
+    N8["load shed"]
+    N7 -->|"과부하 시"|N8
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

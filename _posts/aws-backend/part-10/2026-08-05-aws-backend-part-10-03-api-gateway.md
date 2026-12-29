@@ -49,23 +49,19 @@ API Gateway는 HTTP, REST, WebSocket API를 만들고 요청을 Lambda, HTTP 엔
 
 Lambda Proxy Integration을 사용하는 주문 조회 흐름은 다음과 같다.
 
-```
-Client
-  │ GET /orders/100
-  │ Authorization: Bearer ...
-  ▼
-API Gateway
-  ├──▶ Route 선택
-  ├──▶ 인증·인가
-  ├──▶ 제한·Access Log
-  ▼
-Lambda
-  │ orderId=100 조회
-  ▼
-DynamoDB
-  │ 결과
-  ▼
-Lambda Response ──▶ API Gateway ──▶ Client
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as API Gateway
+    participant Lambda
+    participant DB as DynamoDB
+    Client->>API: GET /orders/100 · Authorization: Bearer ...
+    Note over API: Route 선택 · 인증/인가 · 제한 · Access Log
+    API->>Lambda: 요청 전달
+    Lambda->>DB: orderId=100 조회
+    DB-->>Lambda: 결과
+    Lambda-->>API: Lambda Response
+    API-->>Client: 응답
 ```
 
 1. Custom Domain과 Stage가 요청을 대상 API로 연결한다.

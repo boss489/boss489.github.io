@@ -41,16 +41,25 @@ Linux 기본 지식은 장애 원인을 애플리케이션과 실행 환경으�
 
 Linux 커널은 CPU 스케줄링, 메모리, 파일 시스템, 네트워크 장치를 관리한다.
 
-```
-EC2
-└── Linux Kernel
-    ├── systemd
-    │   └── java -jar app.jar
-    ├── File System
-    │   ├── /opt/my-api
-    │   └── /var/log
-    └── Network
-        └── TCP :8080
+```mermaid
+flowchart LR
+    N0["EC2"]
+    N1["Linux Kernel"]
+    N0 --- N1
+    N2["systemd"]
+    N1 --- N2
+    N3["java -jar app.jar"]
+    N2 --- N3
+    N4["File System"]
+    N1 --- N4
+    N5["/opt/my-api"]
+    N4 --- N5
+    N6["/var/log"]
+    N4 --- N6
+    N7["Network"]
+    N1 --- N7
+    N8["TCP :8080"]
+    N7 --- N8
 ```
 
 Spring Boot는 PID를 가진 프로세스이며 파일을 열고 메모리를 사용하며 TCP 포트를 Listen한다.

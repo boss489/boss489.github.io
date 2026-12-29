@@ -29,12 +29,23 @@ CodeBuild는 Source를 임시 Build Environment에서 실행하고 로그, Artif
 같은 Artifact를 여러 환경에서 승격해야 검증 결과와 운영 결과 사이의 인과관계를 보존할 수 있다.
 ---
 # 전체 흐름
-```text
-Source -> CodeBuild Project -> Ephemeral Environment
-                              |
-          install -> pre_build -> build -> post_build
-                              |
-                 Artifact + Logs + Image Digest
+```mermaid
+flowchart TD
+    N0["Source"]
+    N1["CodeBuild Project"]
+    N0 --> N1
+    N2["Ephemeral Environment"]
+    N1 --> N2
+    N3["install"]
+    N2 --> N3
+    N4["pre_build"]
+    N3 --> N4
+    N5["build"]
+    N4 --> N5
+    N6["post_build"]
+    N5 --> N6
+    N7["Artifact + Logs + Image Digest"]
+    N6 --> N7
 ```
 각 단계는 입력 식별자와 출력 식별자를 기록하고 실패하면 다음 단계로 진행하지 않는다.
 운영 배포 기록에는 Commit SHA, Image URI와 Digest, 실행 주체, 승인자, 시작과 종료 시각을 남긴다.

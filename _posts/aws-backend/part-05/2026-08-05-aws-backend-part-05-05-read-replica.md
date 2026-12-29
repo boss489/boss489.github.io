@@ -49,14 +49,21 @@ Read Replica는 고가용성을 위한 Standby와 달리 고유 엔드포인트�
 
 # 구조와 내부 동작
 
-```
-                 ┌── 쓰기/즉시 읽기 ── Writer Endpoint
-Spring Boot API ─┤                         │
-                 └── 지연 허용 읽기 ── Reader Endpoint
-                                           │
-                 ┌─────────────────────────┼────────────┐
-                 │                         │            │
-              Primary ── 비동기 복제 ── Replica 1   Replica 2
+```mermaid
+flowchart TD
+    N0["Spring Boot API"]
+    N1["Writer Endpoint"]
+    N0 -->|"쓰기 / 즉시 읽기"|N1
+    N2["Primary"]
+    N1 --> N2
+    N3["Reader Endpoint"]
+    N0 -->|"지연 허용 읽기"|N3
+    N4["Replica 1"]
+    N3 --> N4
+    N5["Replica 2"]
+    N3 --> N5
+    N2 -->|"비동기 복제"|N4
+    N2 -->|"비동기 복제"|N5
 ```
 
 Primary가 트랜잭션을 커밋하면 변경 내용이 복제 스트림에 기록된다.

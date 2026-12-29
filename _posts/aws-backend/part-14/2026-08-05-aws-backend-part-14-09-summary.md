@@ -22,15 +22,29 @@ Part 14의 핵심은 비용을 단순히 낮추는 것이 아니라 비즈니스
 
 # 전체 비용 흐름
 
-```
-사용자
-  -> CloudFront / S3
-  -> ALB / NAT / Network
-  -> EC2 / ECS / Lambda
-  -> EBS / RDS / Aurora
-  -> Billing data
-  -> detect -> allocate -> optimize -> govern
-  -> cost/order + SLO
+```mermaid
+flowchart TD
+    N0["사용자"]
+    N1["CloudFront / S3"]
+    N0 --> N1
+    N2["ALB / NAT / Network"]
+    N1 --> N2
+    N3["EC2 / ECS / Lambda"]
+    N2 --> N3
+    N4["EBS / RDS / Aurora"]
+    N3 --> N4
+    N5["Billing data"]
+    N4 --> N5
+    N6["detect"]
+    N5 --> N6
+    N7["allocate"]
+    N6 --> N7
+    N8["optimize"]
+    N7 --> N8
+    N9["govern"]
+    N8 --> N9
+    N10["cost/order + SLO"]
+    N9 --> N10
 ```
 
 ---
@@ -119,10 +133,16 @@ utilization과 coverage를 함께 검토해 과약정과 미할인 사용량을 
 
 # FinOps 운영 루프
 
-```
-detect -> allocate -> optimize -> govern
-   ^                              |
-   +------------------------------+
+```mermaid
+flowchart LR
+    N0["detect"]
+    N1["allocate"]
+    N0 --> N1
+    N2["optimize"]
+    N1 --> N2
+    N3["govern"]
+    N2 --> N3
+    N3 --> N0
 ```
 
 모든 개선 항목에는 owner, 기한, 예상 효과, 되돌리기와 검증 지표가 있어야 한다.

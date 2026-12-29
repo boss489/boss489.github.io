@@ -53,17 +53,15 @@ Lifecycle 작업은 비동기로 수행되므로 만료 시각에 정확히 객�
 
 로그 데이터의 접근 빈도가 시간에 따라 감소하는 흐름은 다음과 같다.
 
-```
-Object 생성
-    │
-    ▼
-S3 Standard
-    │ 일정 기간 후 전환
-    ▼
-저빈도 또는 Archive Class
-    │ 보존 기간 종료
-    ▼
-Expiration
+```mermaid
+flowchart TD
+    N0["Object 생성"]
+    N1["S3 Standard"]
+    N0 --> N1
+    N2["저빈도 또는 Archive Class"]
+    N1 -->|"일정 기간 후 전환"|N2
+    N3["Expiration"]
+    N2 -->|"보존 기간 종료"|N3
 ```
 
 1. 애플리케이션이 `logs/` prefix에 객체를 저장한다.

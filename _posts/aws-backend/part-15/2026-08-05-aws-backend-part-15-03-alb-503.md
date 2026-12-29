@@ -50,16 +50,17 @@ Access Log에서 `elb_status_code=503`과 `target_status_code=-`이면 ALB 자�
 
 # 계층 구조
 
-```text
-Client
-  |
-ALB listener rule
-  |
-Target Group
-  |
-registered + healthy Target
-  |
-Spring Boot readiness
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["ALB listener rule"]
+    N0 --> N1
+    N2["Target Group"]
+    N1 --> N2
+    N3["registered + healthy Target"]
+    N2 --> N3
+    N4["Spring Boot readiness"]
+    N3 --> N4
 ```
 
 Listener Rule이 올바른 Target Group을 가리켜도 그 그룹에 usable Target이 없으면 전달할 곳이 없다.

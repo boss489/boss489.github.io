@@ -52,20 +52,21 @@ replica lag는 복제 적용 속도가 쓰기 속도를 따라가지 못할 때 
 
 # 계층 구조
 
-```text
-HTTP request
-     |
-Spring transaction
-     |
-HikariCP pool
-     |
-JDBC and network
-     |
-RDS endpoint
-     |
-lock / query / memory / storage
-     |
-Primary and Replica
+```mermaid
+flowchart TD
+    N0["HTTP request"]
+    N1["Spring transaction"]
+    N0 --> N1
+    N2["HikariCP pool"]
+    N1 --> N2
+    N3["JDBC and network"]
+    N2 --> N3
+    N4["RDS endpoint"]
+    N3 --> N4
+    N5["lock / query / memory / storage"]
+    N4 --> N5
+    N6["Primary and Replica"]
+    N5 --> N6
 ```
 
 애플리케이션 timeout은 pool 대기, network 연결, query 실행 또는 lock 대기 중 어디에서든 발생할 수 있다.

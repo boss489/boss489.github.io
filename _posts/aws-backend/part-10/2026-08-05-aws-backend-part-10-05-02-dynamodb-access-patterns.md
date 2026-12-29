@@ -100,14 +100,15 @@ TEMPLATE$886$CORNER$2982
 
 는 단순 문자열이 아니다.
 
-```text
-TEMPLATE
-  ↓
-886
-  ↓
-CORNER
-  ↓
-2982
+```mermaid
+flowchart TD
+    N0["TEMPLATE"]
+    N1["886"]
+    N0 --> N1
+    N2["CORNER"]
+    N1 --> N2
+    N3["2982"]
+    N2 --> N3
 ```
 
 라는 계층과 조회 Prefix를 표현한다.
@@ -132,16 +133,22 @@ CORNER$2982$TEMPLATE$886
 
 첫 번째는:
 
-```text
-Template → Corner
+```mermaid
+flowchart TD
+    N0["Template"]
+    N1["Corner"]
+    N0 --> N1
 ```
 
 목록 조회에 유리하다.
 
 두 번째는:
 
-```text
-Corner → Template
+```mermaid
+flowchart TD
+    N0["Corner"]
+    N1["Template"]
+    N0 --> N1
 ```
 
 방향의 Prefix에는 유리할 수 있다.
@@ -154,10 +161,11 @@ Key 순서는 Access Pattern을 반영한다.
 
 RDB:
 
-```text
-CORNER_PRODUCT
-      ↓ JOIN
-PRODUCT
+```mermaid
+flowchart TD
+    N0["CORNER_PRODUCT"]
+    N1["PRODUCT"]
+    N0 -->|"JOIN"|N1
 ```
 
 DynamoDB에서는 조회가 매우 잦다면 필요한 상품 정보를 관계 Item에 중복 저장할 수 있다.
@@ -227,14 +235,20 @@ GSI1SK = CORNER$2982
 
 Base Table:
 
-```text
-Corner → Product
+```mermaid
+flowchart TD
+    N0["Corner"]
+    N1["Product"]
+    N0 --> N1
 ```
 
 GSI:
 
-```text
-Product → Corner
+```mermaid
+flowchart TD
+    N0["Product"]
+    N1["Corner"]
+    N0 --> N1
 ```
 
 ---
@@ -251,12 +265,14 @@ Product → Corner
 
 중요:
 
-```text
-Base Table / LSI
-→ Strong Read 선택 가능
-
-GSI
-→ Eventually Consistent Read만 지원
+```mermaid
+flowchart TD
+    N0["Base Table / LSI"]
+    N1["Strong Read 선택 가능"]
+    N0 --> N1
+    N2["GSI"]
+    N3["Eventually Consistent Read만 지원"]
+    N2 --> N3
 ```
 
 따라서:
@@ -333,21 +349,25 @@ PK = CORNER$2982
 
 검색용 복제 데이터:
 
-```text
-Product 수정
-→ Corner의 상품명 복제
+```mermaid
+flowchart TD
+    N0["Product 수정"]
+    N1["Corner의 상품명 복제"]
+    N0 --> N1
 ```
 
 몇 초 늦게 반영되어도 괜찮다면 이벤트 기반 Eventually Consistent 구조도 가능하다.
 
 판단 기준:
 
-```text
-같은 요청에서 모두 성공해야 함
-→ Transaction
-
-실패해도 재시도·보상으로 복구 가능하고, 잠시 불일치를 허용함
-→ 이벤트 기반 복제
+```mermaid
+flowchart TD
+    N0["같은 요청에서 모두 성공해야 함"]
+    N1["Transaction"]
+    N0 --> N1
+    N2["실패해도 재시도·보상으로 복구 가능하고, 잠시 불일치를 허용함"]
+    N3["이벤트 기반 복제"]
+    N2 --> N3
 ```
 
 Transaction은 무결성을 위한 도구이고, 검색·목록용 복제는 읽기 모델을 위한 도구다. 둘을 같은 문제로 취급하지 않는다.

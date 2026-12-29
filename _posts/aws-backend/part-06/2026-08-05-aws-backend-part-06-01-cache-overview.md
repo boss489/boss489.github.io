@@ -62,12 +62,22 @@ Cache Hit 비율이 높을수록 DB 조회와 네트워크 왕복이 줄어들�
 
 일반적인 읽기 캐시는 애플리케이션이 캐시를 먼저 확인하고 Miss일 때만 DB에 접근한다.
 
-{% include sequence-diagram.html
-   file="cache-overview.svg"
-   caption="캐시 조회 흐름"
-   alt="Client가 App에 상품을 요청하면 App은 Redis를 조회합니다. Cache Miss이면 DB에서 상품을 읽고 Redis에 60초 TTL로 저장한 뒤 응답합니다."
-   width=900 height=700
-%}
+```mermaid
+sequenceDiagram
+    accTitle: 캐시 조회 흐름
+    accDescr: Client가 App에 상품을 요청하면 App은 Redis를 조회합니다. Cache Miss이면 DB에서 상품을 읽고 Redis에 60초 TTL로 저장한 뒤 응답합니다.
+    participant P0 as Client
+    participant P1 as App
+    participant P2 as Redis
+    participant P3 as DB
+    P0->>P1: GET /products/1
+    P1->>P2: GET p:1
+    P2-->>P1: Cache Miss
+    P1->>P3: SELECT product
+    P3-->>P1: product
+    P1->>P2: SET p:1 #60;product#62; / EX 60
+    P1-->>P0: 200 OK · product
+```
 
 1. 클라이언트가 상품 조회를 요청한다.
 2. 애플리케이션이 Redis에서 키를 조회한다.

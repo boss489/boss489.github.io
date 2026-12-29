@@ -80,10 +80,21 @@ Spring Session Data Redis를 사용하면 `HttpSession` 데이터를 Redis에 �
 
 각 Spring Boot 인스턴스가 같은 Redis를 사용하므로 어느 Target이 요청을 받아도 같은 세션을 조회한다.
 
-```
-            ┌── App A ──┐
-Client ─ ALB├── App B ──┼── Redis Session
-            └── App C ──┘
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["ALB"]
+    N0 --> N1
+    N2["App A"]
+    N1 --> N2
+    N3["Redis Session"]
+    N2 --> N3
+    N4["App B"]
+    N1 --> N4
+    N4 --> N3
+    N5["App C"]
+    N1 --> N5
+    N5 --> N3
 ```
 
 Maven에 Spring Session Redis Starter를 추가한다.
@@ -124,30 +135,35 @@ Keep Alive는 TCP 연결을 요청마다 새로 만들지 않고 재사용하는
 
 연결 생성 비용을 줄이지만, 너무 오래 유지하면 리소스를 점유할 수 있다.
 
-```
-연결 재사용 없음
-Request 1: TCP + TLS + HTTP
-Request 2: TCP + TLS + HTTP
-
-Keep Alive
-TCP + TLS
-  ├── Request 1
-  ├── Request 2
-  └── Request 3
+```mermaid
+flowchart TD
+    N0["연결 재사용 없음"]
+    N1["Request 1: TCP + TLS + HTTP"]
+    N0 --> N1
+    N2["Request 2: TCP + TLS + HTTP"]
+    N0 --> N2
+    N3["Keep Alive"]
+    N4["TCP + TLS"]
+    N3 --> N4
+    N5["Request 1"]
+    N4 --> N5
+    N6["Request 2"]
+    N4 --> N6
+    N7["Request 3"]
+    N4 --> N7
 ```
 
 HTTP/1.1에서는 지속 연결이 일반적이며 여러 요청이 같은 TCP 연결을 순차적으로 사용할 수 있다.
 
 ALB 환경에는 Client와 ALB 사이 연결과 ALB와 Target 사이 연결이 별도로 존재한다.
 
-```
-Client
-  │ Keep Alive A
-  ▼
-ALB
-  │ Keep Alive B
-  ▼
-Spring Boot
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["ALB"]
+    N0 -->|"Keep Alive A"|N1
+    N2["Spring Boot"]
+    N1 -->|"Keep Alive B"|N2
 ```
 
 한쪽 연결이 재사용된다고 다른 쪽도 같은 수명으로 유지되는 것은 아니다.
@@ -177,11 +193,15 @@ Spring Boot 내장 서버, Reverse Proxy, HTTP Client도 각각 연결 관련 Ti
 
 애플리케이션 서버가 ALB보다 먼저 Keep Alive 연결을 닫았는데 ALB가 그 연결을 재사용하려 하면 `502 Bad Gateway`가 발생할 수 있다.
 
-```
-1. ALB ───── App 연결 생성
-2. App ──X── 연결 먼저 종료
-3. ALB ───── 기존 연결 재사용 시도
-4. Client ←─ 502
+```mermaid
+sequenceDiagram
+    participant Client
+    participant ALB
+    participant App
+    ALB->>App: 1. 연결 생성
+    App--xALB: 2. App이 연결을 먼저 종료
+    ALB-xApp: 3. 기존 연결 재사용 시도
+    ALB-->>Client: 4. 502 응답
 ```
 
 일반적으로 Target의 Keep Alive Timeout을 ALB Idle Timeout보다 충분히 길게 설정하여 ALB가 먼저 유휴 연결을 정리하게 한다.

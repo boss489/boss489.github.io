@@ -58,15 +58,23 @@ DB 인스턴스 실행, 저장 공간, I/O 모델, 백업, 전송과 복제 구�
 
 # 비용 흐름
 
-```
-Spring Boot
-  -> EBS ─ volume 성능·snapshot
-  -> S3 ─ request·capacity·lifecycle
-  -> RDS Instance
-       ├ storage / I/O
-       ├ backup retention
-       └ read replica
-  -> 단위 저장·쿼리 비용
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["EBS · volume 성능 / snapshot"]
+    N0 --> N1
+    N2["S3 · request / capacity / lifecycle"]
+    N0 --> N2
+    N3["RDS Instance"]
+    N0 --> N3
+    N4["storage / I/O"]
+    N3 --> N4
+    N5["backup retention"]
+    N3 --> N5
+    N6["read replica"]
+    N3 --> N6
+    N7["단위 저장 / 쿼리 비용"]
+    N0 --> N7
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

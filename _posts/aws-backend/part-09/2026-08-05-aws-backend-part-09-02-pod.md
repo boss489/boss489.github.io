@@ -47,12 +47,17 @@ Pod는 수정하며 오래 쓰는 서버가 아니라 선언으로 다시 생성
 
 # 구조와 생명주기
 
-```text
-Node
-└── Pod (IP: 10.0.1.23)
-    ├── Spring Boot :8080
-    ├── Sidecar :15000
-    └── Shared Volume
+```mermaid
+flowchart LR
+    N0["Node"]
+    N1["Pod (IP: 10.0.1.23)"]
+    N0 --- N1
+    N2["Spring Boot :8080"]
+    N1 --- N2
+    N3["Sidecar :15000"]
+    N1 --- N3
+    N4["Shared Volume"]
+    N1 --- N4
 ```
 
 1. API Server가 Pod 선언을 저장한다.

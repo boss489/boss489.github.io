@@ -56,19 +56,17 @@ Permission Policy가 넓어도 신뢰받지 않은 Principal은 Role을 맡을 �
 
 AWS Security Token Service는 Role 세션에 사용할 임시 Access Key ID, Secret Access Key, Session Token을 발급한다.
 
-```
-Caller
-  │ sts:AssumeRole
-  ▼
-Role Trust Policy ── Principal과 Condition 검사
-  │ 허용
-  ▼
-STS Temporary Credentials
-  │ AccessKey + SecretKey + SessionToken + Expiration
-  ▼
-AWS API
-  │
-  └──▶ Role Permission Policy와 전체 정책 평가
+```mermaid
+flowchart TD
+    N0["Caller"]
+    N1["Role Trust Policy · Principal과 Condition 검사"]
+    N0 -->|"sts:AssumeRole"|N1
+    N2["STS Temporary Credentials"]
+    N1 -->|"허용"|N2
+    N3["AWS API"]
+    N2 -->|"AccessKey + SecretKey + SessionToken + Expiration"|N3
+    N4["Role Permission Policy와 전체 정책 평가"]
+    N3 --> N4
 ```
 
 임시 자격 증명은 만료되므로 유출 시 공격 가능 시간이 장기 키보다 짧다.

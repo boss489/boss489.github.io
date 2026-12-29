@@ -49,19 +49,21 @@ API Gateway, EventBridge, S3, SQS 같은 서비스가 Lambda를 호출할 수 �
 
 S3 이미지 업로드 이벤트를 처리하는 흐름은 다음과 같다.
 
-```
-사용자
-  │ 이미지 업로드
-  ▼
-S3 Bucket
-  │ ObjectCreated Event
-  ▼
-Lambda
-  ├──▶ 원본 이미지 읽기
-  ├──▶ 썸네일 변환
-  └──▶ S3 thumbnail/ 경로에 저장
-             │
-             └──▶ CloudWatch Logs
+```mermaid
+flowchart TD
+    N0["사용자"]
+    N1["S3 Bucket"]
+    N0 -->|"이미지 업로드"|N1
+    N2["Lambda"]
+    N1 -->|"ObjectCreated Event"|N2
+    N3["원본 이미지 읽기"]
+    N2 --> N3
+    N4["썸네일 변환"]
+    N3 --> N4
+    N5["S3 thumbnail/ 경로에 저장"]
+    N4 --> N5
+    N6["CloudWatch Logs"]
+    N2 --> N6
 ```
 
 1. S3는 객체 생성 이벤트를 Lambda에 전달한다.

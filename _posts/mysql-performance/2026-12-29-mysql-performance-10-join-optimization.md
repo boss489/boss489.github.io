@@ -84,26 +84,23 @@ CREATE INDEX idx_orders_member_price
 
 읽어야 하는 주문의 수는 크게 달라지지 않았다. 달라진 것은 그 주문마다 필요한 컬럼을 얻는 경로다. 양쪽 노드가 커버링 접근을 하는지와 후행 노드의 반복당 시간이 줄었는지를 함께 확인한다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">작은 조회도 반복되면 큰 비용이 된다</strong>
-  <div class="mysql-node"><strong>VIP 회원 60,000명</strong><span>회원 한 명마다 주문 인덱스 조회를 반복</span></div>
-  <span class="mysql-arrow" aria-hidden="true">↓</span>
-  <div class="mysql-compare">
-    <div class="mysql-panel">
-      <strong>orders(member_id)</strong>
-      <div class="mysql-node">주문 PK 찾기</div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node">주문 본문에서 total_price 읽기</div>
-      <p>주문마다 반복되는 본문 조회 비용이 누적된다.</p>
-    </div>
-    <div class="mysql-panel">
-      <strong>orders(member_id, total_price)</strong>
-      <div class="mysql-node mysql-leaf">인덱스에서 주문 PK와 금액 얻기</div>
-      <p>집계에 필요한 값을 인덱스에서 읽는다. 합산할 주문 수는 그대로다.</p>
-    </div>
-  </div>
-  <figcaption>원자료에서는 약 60만 주문이 집계에 입력된다. 커버링의 효과는 이 행들을 읽는 경로와 반복당 비용에서 확인한다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 작은 조회도 반복되면 큰 비용이 된다
+    N0["VIP 회원 60,000명 · 회원마다 주문 인덱스 조회"]
+    N1["orders(member_id)"]
+    N0 --> N1
+    N2["주문 PK 찾기"]
+    N1 --> N2
+    N3["주문 본문에서 total_price 읽기 · 반복 비용 누적"]
+    N2 --> N3
+    N4["orders(member_id, total_price)"]
+    N0 --> N4
+    N5["인덱스에서 주문 PK와 금액 읽기 · 합산할 주문 수는 동일"]
+    N4 --> N5
+```
+
+원자료에서는 약 60만 주문이 집계에 입력된다. 커버링의 효과는 이 행들을 읽는 경로와 반복당 비용에서 확인한다.
 
 ## 조인 순서는 필터 이후를 기준으로 본다
 

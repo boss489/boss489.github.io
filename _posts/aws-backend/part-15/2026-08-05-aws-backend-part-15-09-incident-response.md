@@ -55,21 +55,25 @@ mitigation-first는 완전한 원인 규명보다 사용자 영향을 안전하�
 
 # 대응 구조
 
-```text
-Detection
-   |
-Severity and scope
-   |
-Incident Commander
-   +-- Operations
-   +-- Communication
-   +-- Scribe
-   |
-Safe mitigation
-   |
-Recovery validation
-   |
-Blameless postmortem
+```mermaid
+flowchart TD
+    N0["Detection"]
+    N1["Severity and scope"]
+    N0 --> N1
+    N2["Incident Commander"]
+    N1 --> N2
+    N3["Operations"]
+    N2 --> N3
+    N4["Communication"]
+    N2 --> N4
+    N5["Scribe"]
+    N2 --> N5
+    N6["Safe mitigation"]
+    N2 --> N6
+    N7["Recovery validation"]
+    N6 --> N7
+    N8["Blameless postmortem"]
+    N7 --> N8
 ```
 
 역할 분리는 명령 계층을 늘리는 것이 아니라 중복 작업과 정보 손실을 줄이기 위한 장치다.

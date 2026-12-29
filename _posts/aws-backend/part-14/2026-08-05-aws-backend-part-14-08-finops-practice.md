@@ -58,14 +58,19 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 비용 흐름
 
-```
-detect
-  -> allocate
-       -> optimize
-            -> govern
-                 -> detect
-비용 + 주문 수 + SLO
-  -> cost/order와 owner action
+```mermaid
+flowchart TD
+    N0["detect"]
+    N1["allocate"]
+    N0 --> N1
+    N2["optimize"]
+    N1 --> N2
+    N3["govern"]
+    N2 --> N3
+    N3 --> N0
+    N4["비용 + 주문 수 + SLO"]
+    N5["cost/order와 owner action"]
+    N4 --> N5
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

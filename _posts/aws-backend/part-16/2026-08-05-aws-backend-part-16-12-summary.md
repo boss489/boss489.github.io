@@ -25,21 +25,29 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 현재 요구보다 훨씬 큰 시스템을 미리 만들지 않고 변경 신호와 진화 경로를 함께 남긴다.
 ---
 # 전체 요청 흐름
-```text
-Users
-  |
-Route 53
-  |
-CloudFront -- OAC --> Private S3
-  |
-WAF -> Public ALB
-          |
-   Private ECS Tasks across AZs
-      +---+---+---+
-      |   |   |   |
-   Aurora Redis SQS/SNS or MSK
-      |
-CloudWatch Logs/Metrics/Traces
+```mermaid
+flowchart TD
+    N0["Users"]
+    N1["Route 53"]
+    N0 --> N1
+    N2["CloudFront"]
+    N1 --> N2
+    N3["Private S3"]
+    N2 -->|"OAC"|N3
+    N4["WAF"]
+    N2 --> N4
+    N5["Public ALB"]
+    N4 --> N5
+    N6["Private ECS Tasks across AZs"]
+    N5 --> N6
+    N7["Aurora"]
+    N6 --> N7
+    N8["Redis"]
+    N6 --> N8
+    N9["SQS / SNS or MSK"]
+    N6 --> N9
+    N10["CloudWatch Logs/Metrics/Traces"]
+    N6 -->|"관측 데이터"|N10
 ```
 CloudFront는 정적 파일과 API Behavior를 분리하고 ALB는 정상 ECS Target에만 요청을 전달한다.
 ECS, Aurora와 Redis는 Private Subnet에 배치하고 S3 접근에는 VPC Endpoint를 검토한다.

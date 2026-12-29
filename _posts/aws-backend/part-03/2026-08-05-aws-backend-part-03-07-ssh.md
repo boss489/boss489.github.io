@@ -49,17 +49,19 @@ EC2 Linux 서버에 접속할 때 일반적으로 SSH를 사용한다.
 
 클라이언트는 Private Key를 보관하고 EC2에는 대응하는 Public Key가 등록된다.
 
-```
-Operator
-├── Private Key
-└── SSH Client
-       │ TCP 22
-       ▼
-Security Group
-       │
-EC2 sshd
-└── ~/.ssh/authorized_keys
-      Public Key
+```mermaid
+flowchart TD
+    N0["Operator"]
+    N1["Private Key"]
+    N0 --> N1
+    N2["SSH Client"]
+    N0 --> N2
+    N3["Security Group"]
+    N2 -->|"TCP 22"|N3
+    N4["EC2 sshd"]
+    N3 --> N4
+    N5["~/.ssh/authorized_keys · Public Key"]
+    N4 -->|"공개 키 확인"|N5
 ```
 
 Private Key 자체가 네트워크로 전송되는 것은 아니며 서버가 보낸 과제에 서명해 키 보유를 증명한다.
@@ -133,12 +135,13 @@ Private Key는 Git 저장소, AMI, 메신저에 저장하지 않고 안전한 �
 
 Systems Manager Session Manager는 인스턴스의 관리 에이전트와 IAM 권한을 사용해 셸 세션을 제공한다.
 
-```
-Operator
-   │ IAM 인증
-AWS Systems Manager
-   │ 아웃바운드 연결
-SSM Agent on EC2
+```mermaid
+flowchart TD
+    N0["Operator"]
+    N1["AWS Systems Manager"]
+    N0 -->|"IAM 인증"|N1
+    N2["SSM Agent on EC2"]
+    N2 -->|"아웃바운드 연결"|N1
 ```
 
 인스턴스에는 SSM Agent, 적절한 IAM Role, Systems Manager 서비스로 나가는 네트워크 경로가 필요하다.

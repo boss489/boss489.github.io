@@ -45,19 +45,22 @@ AWS X-Ray는 분산 요청의 Trace를 Segment와 Subsegment로 수집하고 서
 
 # 동작 흐름
 
-```
-Client trace context
-       │
-       ▼
-[ALB Segment]
-       │ trace ID
-       ▼
-[Order Segment]
-  ├─ [RDS Subsegment]
-  ├─ [Redis Subsegment]
-  └─ [Payment HTTP Subsegment]
-              │
-              └─▶ X-Ray / ADOT Collector
+```mermaid
+flowchart TD
+    N0["Client trace context"]
+    N1["ALB Segment"]
+    N0 --> N1
+    N2["Order Segment"]
+    N1 -->|"trace ID"|N2
+    N3["RDS Subsegment"]
+    N2 --> N3
+    N4["Redis Subsegment"]
+    N2 --> N4
+    N5["Payment HTTP Subsegment"]
+    N2 --> N5
+    N6["X-Ray / ADOT Collector"]
+    N1 --> N6
+    N2 --> N6
 ```
 
 흐름은 다음 순서로 이해한다.

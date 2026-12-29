@@ -188,6 +188,14 @@
     window.addEventListener('hashchange',openSection);
     openSection();
   }
+  all('.prose pre').forEach(pre=>{
+    const frame=document.createElement('div');
+    frame.className='snippet';
+    pre.before(frame);frame.append(pre);
+    const button=document.createElement('button');
+    button.type='button';button.textContent='코드 복사';
+    setupCopy(button,pre.textContent);frame.append(button);
+  });
   const body=$('[data-body]');
   if(!body) return;
   const first=body.firstElementChild;
@@ -257,14 +265,6 @@
   }
   const share=$('.copy-link');
   setupCopy(share, share.dataset.url);
-  all('pre',body).forEach(pre=>{
-    const frame=document.createElement('div');
-    frame.className='snippet';
-    pre.before(frame);frame.append(pre);
-    const button=document.createElement('button');
-    button.type='button';button.textContent='코드 복사';
-    setupCopy(button,pre.textContent);frame.append(button);
-  });
   const comments=$('#comments');
   if(comments) {
     const script=document.createElement('script');

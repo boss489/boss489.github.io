@@ -78,28 +78,26 @@ CREATE INDEX idx_member_grade_id_name
 
 이를 인덱스만 만들면 항상 임시 테이블이 사라진다는 규칙으로 쓰면 안 된다. 실제 조인 순서와 연산자가 그 입력 순서를 활용하는지 확인해야 한다. 표 형식의 `Extra`와 함께 TREE 형식의 집계 노드를 읽는다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">회원 인덱스의 순서가 집계에 미치는 영향</strong>
-  <div class="mysql-compare">
-    <div class="mysql-panel">
-      <strong>(grade, member_name)</strong>
-      <div class="mysql-node">VIP 회원을 이름순으로 공급</div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node">회원 ID별 임시 집계 상태 관리</div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node">집계 결과를 읽고 금액순 정렬</div>
-    </div>
-    <div class="mysql-panel">
-      <strong>(grade, member_id, member_name)</strong>
-      <div class="mysql-node mysql-leaf">VIP 회원을 ID순으로 공급</div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node mysql-leaf">회원별 입력을 이어서 합산</div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node">집계 결과를 금액순 정렬</div>
-    </div>
-  </div>
-  <figcaption>원자료에서 관측한 두 실행 계획이다. 인덱스 순서를 바꿔도 선택한 조인과 집계 연산자가 그 순서를 활용하는지 확인해야 한다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 회원 인덱스의 순서가 집계에 미치는 영향
+    N0["(grade, member_name)"]
+    N1["VIP 회원을 이름순으로 공급"]
+    N0 --> N1
+    N2["회원 ID별 임시 집계 상태 관리"]
+    N1 --> N2
+    N3["집계 결과를 읽고 금액순 정렬"]
+    N2 --> N3
+    N4["(grade, member_id, member_name)"]
+    N5["VIP 회원을 ID순으로 공급"]
+    N4 --> N5
+    N6["회원별 입력을 이어서 합산"]
+    N5 --> N6
+    N7["집계 결과를 금액순 정렬"]
+    N6 --> N7
+```
+
+원자료에서 관측한 두 실행 계획이다. 인덱스 순서를 바꿔도 선택한 조인과 집계 연산자가 그 순서를 활용하는지 확인해야 한다.
 
 ## 집계 결과의 정렬은 남을 수 있다
 

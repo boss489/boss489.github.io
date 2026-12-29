@@ -36,16 +36,19 @@ LIMIT 20;
 
 조인 구조가 복잡하면 `EXPLAIN FORMAT=TREE`를 함께 본다. 비용 정보를 더 확인하려면 `FORMAT=JSON`을 사용할 수 있다. `SHOW WARNINGS`에는 쿼리 재작성 정보 등이 나타날 수 있다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">EXPLAIN을 읽는 순서</strong>
-  <ol class="mysql-flow">
-    <li><span class="mysql-step">01</span><strong>어디를 읽는가</strong><span><code>table · type</code></span><span>테이블과 접근 방식</span></li>
-    <li><span class="mysql-step">02</span><strong>어떤 키를 쓰는가</strong><span><code>key · key_len · ref</code></span><span>인덱스와 탐색 조건</span></li>
-    <li><span class="mysql-step">03</span><strong>얼마나 남는가</strong><span><code>rows × filtered / 100</code></span><span>다음 단계의 예상 입력</span></li>
-    <li><span class="mysql-step">04</span><strong>추가 작업은 무엇인가</strong><span><code>Extra</code></span><span>필터링·정렬·임시 테이블</span></li>
-  </ol>
-  <figcaption>추정한 작업을 파악한 뒤 EXPLAIN ANALYZE의 실제 행 수와 반복 횟수로 확인한다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: EXPLAIN을 읽는 순서
+    N0["1. 어디를 읽는가 · table, type · 테이블과 접근 방식"]
+    N1["2. 어떤 키를 쓰는가 · key, key_len, ref · 인덱스와 탐색 조건"]
+    N0 --> N1
+    N2["3. 얼마나 남는가 · rows × filtered / 100 · 다음 단계의 예상 입력"]
+    N1 --> N2
+    N3["4. 추가 작업은 무엇인가 · Extra · 필터링, 정렬, 임시 테이블"]
+    N2 --> N3
+```
+
+추정한 작업을 파악한 뒤 EXPLAIN ANALYZE의 실제 행 수와 반복 횟수로 확인한다.
 
 ## type은 접근 방식이다
 

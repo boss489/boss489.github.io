@@ -51,17 +51,23 @@ MySQL 호환 Aurora와 PostgreSQL 호환 Aurora 중 하나를 선택하며 기�
 
 Aurora DB 클러스터는 하나의 Writer와 0개 이상의 Aurora Replica가 공유 분산 스토리지를 사용한다.
 
-```
-Spring Boot
-   ├── 쓰기 ── Cluster Endpoint ── Writer
-   │                                │
-   └── 읽기 ── Reader Endpoint ─┬── Reader 1
-                                └── Reader 2
-                                     │
-                ┌────────────────────┴───────────────────┐
-                │ Aurora Shared Cluster Storage          │
-                │ AZ-A 2 copies | AZ-B 2 | AZ-C 2        │
-                └─────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["Cluster Endpoint"]
+    N0 -->|"쓰기"|N1
+    N2["Writer"]
+    N1 --> N2
+    N3["Aurora Shared Cluster Storage · AZ-A 2 copies / AZ-B 2 / AZ-C 2"]
+    N2 --> N3
+    N4["Reader Endpoint"]
+    N0 -->|"읽기"|N4
+    N5["Reader 1"]
+    N4 --> N5
+    N5 --> N3
+    N6["Reader 2"]
+    N4 --> N6
+    N6 --> N3
 ```
 
 Aurora 스토리지는 일반적으로 세 AZ에 걸쳐 데이터 사본 6개를 유지하는 분산 구조이며 장애 복구와 내구성을 지원한다.

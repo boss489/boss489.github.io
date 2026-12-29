@@ -34,11 +34,20 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 이 Part에서 구분할 운영 목적
 
-```text
-쓰기 가용성 → Multi-AZ
-읽기 확장   → Read Replica
-데이터 복구 → Backup / Restore
-엔진 선택   → RDS 또는 Aurora
+```mermaid
+flowchart TD
+    N0["쓰기 가용성"]
+    N1["Multi-AZ"]
+    N0 --> N1
+    N2["읽기 확장"]
+    N3["Read Replica"]
+    N2 --> N3
+    N4["데이터 복구"]
+    N5["Backup / Restore"]
+    N4 --> N5
+    N6["엔진 선택"]
+    N7["RDS 또는 Aurora"]
+    N6 --> N7
 ```
 
 모든 구성이 성능을 높이는 것은 아니다. Multi-AZ는 장애 대비이고 Read Replica는 읽기 분산이다. 요구사항을 가용성, 성능, 복구 중 어디에 두는지 먼저 정해야 한다.

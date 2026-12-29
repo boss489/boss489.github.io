@@ -28,14 +28,21 @@ On-Premise는 회사가 서버와 네트워크 장비를 직접 소유하고 운
 
 보통 회사 내부 서버실이나 IDC에 장비를 둔다.
 
-```
-Company
-└── IDC
-    ├── Rack
-    ├── Server
-    ├── Switch
-    ├── Storage
-    └── Firewall
+```mermaid
+flowchart LR
+    N0["Company"]
+    N1["IDC"]
+    N0 --- N1
+    N2["Rack"]
+    N1 --- N2
+    N3["Server"]
+    N1 --- N3
+    N4["Switch"]
+    N1 --- N4
+    N5["Storage"]
+    N1 --- N5
+    N6["Firewall"]
+    N1 --- N6
 ```
 
 ---

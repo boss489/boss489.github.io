@@ -35,15 +35,23 @@ ECS Cluster는 Service, Task와 Capacity Provider를 조직하는 Region 단위�
 Cluster 자체가 CPU나 메모리를 제공하거나 Container를 직접 실행하는 것은 아니다.
 
 Fargate를 사용하면 AWS가 관리하는 서버리스 Capacity에 Task가 실행되고, EC2를 사용하면 Cluster에 연결된 Container Instance의 Capacity에 Task가 실행된다.
-```text
-ECS Cluster
-├── Capacity Provider
-│   ├── FARGATE
-│   └── EC2 Auto Scaling Group
-├── Service: order-api
-│   ├── Task
-│   └── Task
-└── Standalone Task
+```mermaid
+flowchart LR
+    N0["ECS Cluster"]
+    N1["Capacity Provider"]
+    N0 --- N1
+    N2["FARGATE"]
+    N1 --- N2
+    N3["EC2 Auto Scaling Group"]
+    N1 --- N3
+    N4["Service: order-api"]
+    N0 --- N4
+    N5["Task"]
+    N4 --- N5
+    N6["Task"]
+    N4 --- N6
+    N7["Standalone Task"]
+    N0 --- N7
 ```
 Task Definition은 Cluster 밖에서 재사용 가능한 실행 설계도이고 Task와 Service는 특정 Cluster에서 실행된다.
 ---
@@ -84,22 +92,28 @@ Capacity Provider Strategy는 `base`와 `weight`로 최소 배치 수와 이후 
 Spot Capacity는 중단될 수 있으므로 재시작 가능한 Stateless 워크로드와 충분한 On-Demand 기반을 함께 설계해야 한다.
 ---
 # Task 배치와 네트워크 흐름
-```text
-Developer
-   │
-CI Build ──> ECR Push
-                   │
-                   ▼
-ECS Service ──> Scheduler
-                   │ Capacity 선택
-          ┌────────┴────────┐
-          ▼                 ▼
-      Fargate Task      EC2 Container Instance
-          │                 └── Task
-          └──── ENI / IP ───────┘
-                    ▲
-                    │
-              ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Build"]
+    N0 --> N1
+    N2["ECR Push"]
+    N1 --> N2
+    N3["ECS Service"]
+    N2 --> N3
+    N4["Scheduler"]
+    N3 --> N4
+    N5["Fargate Task"]
+    N4 -->|"Capacity 선택"|N5
+    N6["ENI / IP"]
+    N5 --> N6
+    N7["EC2 Container Instance"]
+    N4 -->|"Capacity 선택"|N7
+    N8["Task"]
+    N7 --> N8
+    N8 --> N6
+    N9["ALB Target Group"]
+    N9 --> N6
 ```
 1. Service가 원하는 Task 수를 Scheduler에 전달한다.
 2. Scheduler는 Capacity Provider Strategy와 가용 자원을 확인한다.

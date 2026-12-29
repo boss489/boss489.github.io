@@ -60,18 +60,27 @@ EventBridge는 AWS 서비스, SaaS, 사용자 애플리케이션의 이벤트를
 
 주문 완료 이벤트를 세 시스템으로 전달하는 흐름은 다음과 같다.
 
-```
-Order Service
-  │ PutEvents: OrderCompleted
-  ▼
-Custom Event Bus
-  │
-  ├── Rule: detail-type=OrderCompleted
-  │      ├──▶ SQS ──▶ 재고 Consumer
-  │      ├──▶ Lambda ──▶ 알림 발송
-  │      └──▶ Step Functions ──▶ 정산 흐름
-  │
-  └── 실패 전달 ──▶ DLQ
+```mermaid
+flowchart TD
+    N0["Order Service"]
+    N1["Custom Event Bus"]
+    N0 -->|"PutEvents: OrderCompleted"|N1
+    N2["Rule: detail-type=OrderCompleted"]
+    N1 --> N2
+    N3["SQS"]
+    N2 --> N3
+    N4["재고 Consumer"]
+    N3 --> N4
+    N5["Lambda"]
+    N2 --> N5
+    N6["알림 발송"]
+    N5 --> N6
+    N7["Step Functions"]
+    N2 --> N7
+    N8["정산 흐름"]
+    N7 --> N8
+    N9["DLQ"]
+    N1 -->|"실패 전달"|N9
 ```
 
 1. 주문 서비스는 `source`, `detail-type`, `detail`을 포함한 이벤트를 Event Bus에 발행한다.

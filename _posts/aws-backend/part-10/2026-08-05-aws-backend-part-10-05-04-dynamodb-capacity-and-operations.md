@@ -71,10 +71,13 @@ Query는 한 Query가 읽은 Item들의 **총 크기**를 기준으로 4KB 단�
 
 1KB Item 100개가 Query 조건에 의해 읽혔다고 단순 가정:
 
-```text
-총 약 100KB
-100 / 4 = 25
-→ Strong Read 약 25 RCU 수준
+```mermaid
+flowchart TD
+    N0["총 약 100KB"]
+    N1["100 / 4 = 25"]
+    N0 --> N1
+    N2["Strong Read 약 25 RCU 수준"]
+    N1 --> N2
 ```
 
 즉:
@@ -87,10 +90,13 @@ Query는 한 Query가 읽은 Item들의 **총 크기**를 기준으로 4KB 단�
 
 10KB Item 하나 Strong Read:
 
-```text
-10KB
-→ 4KB 단위 올림
-→ 3 RCU
+```mermaid
+flowchart TD
+    N0["10KB"]
+    N1["4KB 단위 올림"]
+    N0 --> N1
+    N2["3 RCU"]
+    N1 --> N2
 ```
 
 쓰기에서는 1KB 단위가 핵심이다.
@@ -101,18 +107,31 @@ Query는 한 Query가 읽은 Item들의 **총 크기**를 기준으로 4KB 단�
 
 일반적인 Write Capacity는 Item 크기를 1KB 단위로 올림한다.
 
-```text
-500B  → 1 WCU
-1KB   → 1 WCU
-1.5KB → 2 WCU
-3KB   → 3 WCU
+```mermaid
+flowchart TD
+    N0["500B"]
+    N1["1 WCU"]
+    N0 --> N1
+    N2["1KB"]
+    N2 --> N1
+    N3["1.5KB"]
+    N4["2 WCU"]
+    N3 --> N4
+    N5["3KB"]
+    N6["3 WCU"]
+    N5 --> N6
 ```
 
 기억:
 
-```text
-Read  → 4KB 단위
-Write → 1KB 단위
+```mermaid
+flowchart TD
+    N0["Read"]
+    N1["4KB 단위"]
+    N0 --> N1
+    N2["Write"]
+    N3["1KB 단위"]
+    N2 --> N3
 ```
 
 ---
@@ -144,12 +163,14 @@ Query 사용
 
 ## 6. FilterExpression의 함정
 
-```text
-KeyCondition
-→ 먼저 Item 평가
-
-FilterExpression
-→ 그 후 결과 제거
+```mermaid
+flowchart TD
+    N0["KeyCondition"]
+    N1["먼저 Item 평가"]
+    N0 --> N1
+    N2["FilterExpression"]
+    N3["그 후 결과 제거"]
+    N2 --> N3
 ```
 
 예:
@@ -178,12 +199,14 @@ Sparse GSI
 
 Filter가 있을 때:
 
-```text
-ScannedCount
-→ Filter 전에 평가된 수
-
-Count
-→ Filter 후 반환 수
+```mermaid
+flowchart TD
+    N0["ScannedCount"]
+    N1["Filter 전에 평가된 수"]
+    N0 --> N1
+    N2["Count"]
+    N3["Filter 후 반환 수"]
+    N2 --> N3
 ```
 
 ```text
@@ -297,20 +320,26 @@ Provisioned Capacity 부족
 
 Throttling/일시 오류에는 SDK Retry가 도움을 줄 수 있다.
 
-```text
-실패
-→ 대기
-→ Retry
-→ 더 길게 대기
+```mermaid
+flowchart TD
+    N0["실패"]
+    N1["대기"]
+    N0 --> N1
+    N2["Retry"]
+    N1 --> N2
+    N3["더 길게 대기"]
+    N2 --> N3
 ```
 
 Jitter도 여러 Client의 동시 재시도를 완화한다.
 
 하지만:
 
-```text
-잘못된 Hot Key 설계
-→ Retry로 해결
+```mermaid
+flowchart TD
+    N0["잘못된 Hot Key 설계"]
+    N1["Retry로 해결"]
+    N0 --> N1
 ```
 
 은 근본 해결이 아니다.
@@ -331,12 +360,14 @@ PRODUCT$102 / META
 
 Query와 다르다.
 
-```text
-BatchGet
-→ 정확한 Key 묶음
-
-Query
-→ 같은 PK 아래 범위
+```mermaid
+flowchart TD
+    N0["BatchGet"]
+    N1["정확한 Key 묶음"]
+    N0 --> N1
+    N2["Query"]
+    N3["같은 PK 아래 범위"]
+    N2 --> N3
 ```
 
 Batch 응답에는 `UnprocessedKeys`가 있을 수 있으므로 재시도를 고려한다.
@@ -379,14 +410,15 @@ Transaction은 일반 Batch보다 강한 의미와 추가 비용/제약이 있�
 
 변경 이벤트:
 
-```text
-DynamoDB Update
-    ↓
-Stream
-    ↓
-Lambda / Consumer
-    ↓
-후속 처리
+```mermaid
+flowchart TD
+    N0["DynamoDB Update"]
+    N1["Stream"]
+    N0 --> N1
+    N2["Lambda / Consumer"]
+    N1 --> N2
+    N3["후속 처리"]
+    N2 --> N3
 ```
 
 활용:
@@ -469,12 +501,14 @@ ProjectionExpression은 응답/네트워크를 줄이는 데 도움을 줄 수 �
 
 이미지/대형 문서는 일반적으로:
 
-```text
-DynamoDB
-→ Metadata / S3 Key
-
-S3
-→ 실제 Object
+```mermaid
+flowchart TD
+    N0["DynamoDB"]
+    N1["Metadata / S3 Key"]
+    N0 --> N1
+    N2["S3"]
+    N3["실제 Object"]
+    N2 --> N3
 ```
 
 처럼 역할을 나눈다.
@@ -546,12 +580,13 @@ vs
 
 Base Table Item을 Write할 때 GSI Key/Projected Attribute가 변경되면 Index도 갱신된다.
 
-```text
-Application Write
-       ↓
-Base Table
-       ↓
-GSI 갱신
+```mermaid
+flowchart TD
+    N0["Application Write"]
+    N1["Base Table"]
+    N0 --> N1
+    N2["GSI 갱신"]
+    N1 --> N2
 ```
 
 따라서 GSI는:
@@ -651,23 +686,28 @@ price
 
 논리적으로는:
 
-```text
-Table
- ├ PK=A
- ├ PK=B
- └ PK=C
+```mermaid
+flowchart LR
+    N0["Table"]
+    N1["PK=A"]
+    N0 --- N1
+    N2["PK=B"]
+    N0 --- N2
+    N3["PK=C"]
+    N0 --- N3
 ```
 
 로 보이지만 DynamoDB 내부에서는 데이터를 Physical Partition들에 분산한다.
 
 개념:
 
-```text
-Partition Key 값
-      ↓
-Hash
-      ↓
-Physical Partition 분산
+```mermaid
+flowchart TD
+    N0["Partition Key 값"]
+    N1["Hash"]
+    N0 --> N1
+    N2["Physical Partition 분산"]
+    N1 --> N2
 ```
 
 따라서 좋은 Partition Key는 데이터뿐 아니라 요청 트래픽도 적절히 분산시키는 데 도움이 된다.
@@ -680,11 +720,13 @@ DynamoDB는 불균형한 Access Pattern을 어느 정도 흡수하기 위한 Ada
 
 하지만 다음처럼 이해하면 안 된다.
 
-```text
-PK = ALL
-
-모든 Traffic을 하나의 Key에 집중
-→ AWS가 알아서 완벽히 해결
+```mermaid
+flowchart TD
+    N0["PK = ALL"]
+    N1["모든 Traffic을 하나의 Key에 집중"]
+    N0 --> N1
+    N2["AWS가 알아서 완벽히 해결"]
+    N1 -->|"잘못된 기대"|N2
 ```
 
 Adaptive Capacity가 있어도 특정 Key에 극단적으로 트래픽이 몰리는 설계는 병목이 될 수 있다.
@@ -710,14 +752,15 @@ Base Table만 보지 말고 GSI의 Partition Key도 검토한다.
 
 Streams는 DynamoDB 변경을 후속 시스템으로 전달할 때 유용하다.
 
-```text
-DynamoDB
-   ↓
-Streams
-   ↓
-Consumer
-   ↓
-OpenSearch / Cache / 다른 저장소
+```mermaid
+flowchart TD
+    N0["DynamoDB"]
+    N1["Streams"]
+    N0 --> N1
+    N2["Consumer"]
+    N1 --> N2
+    N3["OpenSearch / Cache / 다른 저장소"]
+    N2 --> N3
 ```
 
 하지만 이것을:
@@ -746,10 +789,13 @@ DynamoDB Streams는 변경 레코드의 순서를 이해할 때 **Item/Shard 단
 
 예:
 
-```text
-ORDER$1000 상태 변경
-→ Stream
-→ Search Index 갱신
+```mermaid
+flowchart TD
+    N0["ORDER$1000 상태 변경"]
+    N1["Stream"]
+    N0 --> N1
+    N2["Search Index 갱신"]
+    N1 --> N2
 ```
 
 Consumer가 같은 이벤트를 다시 처리해도:

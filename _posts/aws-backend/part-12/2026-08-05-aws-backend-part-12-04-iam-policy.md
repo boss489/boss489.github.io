@@ -60,17 +60,17 @@ IAM Policy는 JSON Statement로 AWS API 요청에 대한 Effect를 선언한다.
 
 하나라도 Explicit Deny가 있으면 다른 Allow보다 우선한다.
 
-```
-Request
-   │
-   ▼
-적용 정책 수집
-   │
-   ├── Explicit Deny 존재 ──▶ Deny
-   │
-   ├── Explicit Allow 존재 ─▶ Allow
-   │
-   └── 아무 Allow 없음 ─────▶ Implicit Deny
+```mermaid
+flowchart TD
+    N0["Request"]
+    N1["적용 정책 수집"]
+    N0 --> N1
+    N2["Deny"]
+    N1 -->|"Explicit Deny 존재"|N2
+    N3["Allow"]
+    N1 -->|"Deny 없고 유효한 Allow 존재"|N3
+    N4["Implicit Deny"]
+    N1 -->|"유효한 Allow 없음"|N4
 ```
 
 인증되지 않은 요청, 세션 정책, VPC Endpoint Policy 같은 요소도 서비스와 요청에 따라 결과에 참여한다.

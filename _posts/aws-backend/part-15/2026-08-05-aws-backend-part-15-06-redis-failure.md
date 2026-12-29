@@ -54,18 +54,19 @@ cache stampede는 인기 key가 동시에 만료되거나 cache가 비워질 때
 
 # 계층 구조
 
-```text
-Spring Boot
-   |
-Redis client pool
-   |
-Configuration endpoint
-   |
-Primary / Replica / Shard
-   |
-memory / key / command
-   |
-source of truth such as RDS
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["Redis client pool"]
+    N0 --> N1
+    N2["Configuration endpoint"]
+    N1 --> N2
+    N3["Primary / Replica / Shard"]
+    N2 --> N3
+    N4["memory / key / command"]
+    N3 --> N4
+    N5["source of truth such as RDS"]
+    N4 --> N5
 ```
 
 Redis가 원본이 아니라 cache라면 Redis 복구뿐 아니라 원본 시스템 보호가 최우선이다.

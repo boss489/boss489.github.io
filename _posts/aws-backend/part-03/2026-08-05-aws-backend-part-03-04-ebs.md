@@ -51,14 +51,20 @@ EC2의 디스크처럼 사용한다.
 
 EBS 볼륨은 특정 Availability Zone에 생성되고 같은 AZ의 EC2에 연결한다.
 
-```
-Availability Zone A
-├── EC2
-│   ├── Root EBS
-│   └── Data EBS
-└── EBS Snapshot ── AWS 관리 스토리지
-                         │
-                         └── 새 AZ에 Volume 복원
+```mermaid
+flowchart TD
+    N0["Availability Zone A"]
+    N1["EC2"]
+    N0 --> N1
+    N2["Root EBS"]
+    N1 --> N2
+    N3["Data EBS"]
+    N1 --> N3
+    N4["EBS Snapshot · AWS 관리 스토리지"]
+    N2 -->|"스냅샷"|N4
+    N3 -->|"스냅샷"|N4
+    N5["새 AZ에 Volume 복원"]
+    N4 --> N5
 ```
 
 EC2에 연결된 볼륨은 Linux에서 블록 장치로 보이며, 파일 시스템을 만든 뒤 디렉터리에 마운트해야 파일을 저장할 수 있다.

@@ -40,12 +40,13 @@ EC2나 NAT Gateway처럼 고정 IP가 필요한 리소스에 연결한다.
 
 Private Subnet 서버들이 NAT Gateway를 통해 외부 API를 호출하면 외부에서는 NAT Gateway의 Elastic IP로 보인다.
 
-```
-Spring Boot
-  │
-NAT Gateway + Elastic IP
-  │
-External API
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["NAT Gateway + Elastic IP"]
+    N0 --> N1
+    N2["External API"]
+    N1 --> N2
 ```
 
 외부 API 제공자에게는 이 Elastic IP만 허용해달라고 요청하면 된다.

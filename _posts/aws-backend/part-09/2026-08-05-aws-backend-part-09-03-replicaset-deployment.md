@@ -47,14 +47,17 @@ Deployment는 ReplicaSet을 관리하고 배포 전략을 제공한다.
 
 일반적으로 사용자는 Pod나 ReplicaSet을 직접 만들기보다 Deployment를 만든다.
 
-```text
-Deployment
-    │ creates
-    ▼
-ReplicaSet v2 ── maintains ──▶ Pod v2 × 3
-    ▲
-    │ rollout replaces
-ReplicaSet v1 ───────────────▶ Pod v1 × 0
+```mermaid
+flowchart TD
+    N0["Deployment"]
+    N1["ReplicaSet v2"]
+    N0 -->|"creates"|N1
+    N2["Pod v2 × 3"]
+    N1 -->|"maintains"|N2
+    N3["ReplicaSet v1"]
+    N0 -->|"rollout으로 교체"|N3
+    N4["Pod v1 × 0"]
+    N3 --> N4
 ```
 
 1. Deployment Controller가 Pod Template에 해당하는 ReplicaSet을 만든다.

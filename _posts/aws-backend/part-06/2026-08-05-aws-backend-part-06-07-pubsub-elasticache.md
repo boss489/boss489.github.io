@@ -51,12 +51,24 @@ Redis Pub/Sub 메시지는 저장되지 않으므로 구독자가 끊겨 있거�
 
 # 동작 흐름
 
-{% include sequence-diagram.html
-   file="redis-pubsub.svg"
-   caption="Redis Pub/Sub · 캐시 무효화"
-   alt="App A가 상품 가격을 DB에 커밋하고 Redis 채널에 상품 ID를 발행합니다. Redis는 구독 중인 App B와 App C에 전달하고 각 앱은 로컬 캐시를 삭제합니다. 성공 응답은 구독자의 처리 완료를 보장하지 않습니다."
-   width=1120 height=770
-%}
+```mermaid
+sequenceDiagram
+    accTitle: Redis Pub/Sub · 캐시 무효화
+    accDescr: App A가 상품 가격을 DB에 커밋하고 Redis 채널에 상품 ID를 발행합니다. Redis는 구독 중인 App B와 App C에 전달하고 각 앱은 로컬 캐시를 삭제합니다. 성공 응답은 구독자의 처리 완료를 보장하지 않습니다.
+    participant P0 as Admin
+    participant P1 as App A
+    participant P2 as Redis
+    participant P3 as App B
+    participant P4 as App C
+    P0->>P1: 가격 변경 요청
+    Note over P1: DB 변경 · 커밋
+    P1->>P2: PUBLISH product.changed
+    P2->>P3: 상품 ID 전달
+    P2->>P4: 상품 ID 전달
+    Note over P3: 로컬 캐시 삭제
+    Note over P4: 로컬 캐시 삭제
+    P1-->>P0: 성공 응답
+```
 
 1. App A가 DB의 상품 가격을 변경한다.
 2. 커밋 후 상품 ID를 채널에 발행한다.

@@ -57,21 +57,23 @@ Aurora는 MySQL 또는 PostgreSQL과 호환되면서 컴퓨팅과 분산 스토�
 
 Part 4에서 ALB가 Spring Boot 서버로 요청을 전달하는 흐름을 배웠다면, 이번 Part에서는 서버가 요청 결과를 안전하게 저장하는 구간을 다룬다.
 
-```
-사용자
-  │
- ALB
-  │
-Spring Boot API
-  │ JDBC 연결
-  ▼
-DB Endpoint
-  │
-  ├── Writer / Primary ── 동기 복제 ── Standby
-  │          │
-  │          └── 비동기 복제 ── Read Replica
-  │
-  └── 자동 백업 / 수동 스냅샷
+```mermaid
+flowchart TD
+    N0["사용자"]
+    N1["ALB"]
+    N0 --> N1
+    N2["Spring Boot API"]
+    N1 --> N2
+    N3["DB Endpoint"]
+    N2 -->|"JDBC 연결"|N3
+    N4["Writer / Primary"]
+    N3 --> N4
+    N5["Standby"]
+    N4 -->|"동기 복제"|N5
+    N6["Read Replica"]
+    N4 -->|"비동기 복제"|N6
+    N7["자동 백업 / 수동 스냅샷"]
+    N3 --> N7
 ```
 
 Spring Boot는 고정된 DB 인스턴스 IP가 아니라 AWS가 제공하는 **엔드포인트 DNS 이름**으로 접속한다.

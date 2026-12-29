@@ -56,18 +56,24 @@ Systemd는 다음을 제공한다.
 
 Systemd는 Unit 사이의 의존 관계를 계산하고 서비스 프로세스를 지정된 사용자로 실행한다.
 
-```
-Linux Boot
-   │
-systemd
-   ├── network-online.target
-   │          │
-   │          ▼
-   └── my-api.service
-          ├── Environment
-          ├── ExecStart
-          ├── Restart Policy
-          └── journald
+```mermaid
+flowchart TD
+    N0["Linux Boot"]
+    N1["systemd"]
+    N0 --> N1
+    N2["network-online.target"]
+    N1 --> N2
+    N3["my-api.service"]
+    N2 --> N3
+    N1 --> N3
+    N4["Environment"]
+    N3 --> N4
+    N5["ExecStart"]
+    N3 --> N5
+    N6["Restart Policy"]
+    N3 --> N6
+    N7["journald"]
+    N3 --> N7
 ```
 
 Unit 파일을 `enable`하면 부팅 Target에 연결되고 `start`하면 현재 세션에서 즉시 실행된다.

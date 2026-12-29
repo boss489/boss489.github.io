@@ -47,15 +47,17 @@ Service는 Label Selector로 Pod를 찾아 트래픽을 보낸다.
 
 # 구조와 동작 흐름
 
-```text
-Client
-  │ order-api:80
-  ▼
-Service (stable ClusterIP/DNS)
-  │ label: app=order-api
-  ├──────────┬──────────┐
-  ▼          ▼          ▼
-Pod :8080  Pod :8080  Pod :8080
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["Service · stable ClusterIP/DNS"]
+    N0 -->|"order-api:80"|N1
+    N2["Pod :8080"]
+    N1 -->|"label: app=order-api"|N2
+    N3["Pod :8080"]
+    N1 -->|"label: app=order-api"|N3
+    N4["Pod :8080"]
+    N1 -->|"label: app=order-api"|N4
 ```
 
 1. Service의 Selector가 일치하는 Pod를 찾는다.

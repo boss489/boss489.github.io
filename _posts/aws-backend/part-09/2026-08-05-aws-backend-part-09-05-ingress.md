@@ -45,14 +45,19 @@ Ingress 객체 자체는 규칙일 뿐이며 실제 트래픽을 처리하지 �
 
 # 구조와 동작 흐름
 
-```text
-Internet
-   │ HTTPS
-   ▼
-Ingress Controller / ALB
-   │ host=api.example.com
-   ├── /orders/*   → order-api Service   → Pods
-   └── /payments/* → payment-api Service → Pods
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Ingress Controller / ALB · host=api.example.com"]
+    N0 -->|"HTTPS"|N1
+    N2["order-api Service"]
+    N1 -->|"/orders/*"|N2
+    N3["Order Pods"]
+    N2 --> N3
+    N4["payment-api Service"]
+    N1 -->|"/payments/*"|N4
+    N5["Payment Pods"]
+    N4 --> N5
 ```
 
 1. 사용자가 Ingress 규칙을 API Server에 생성한다.

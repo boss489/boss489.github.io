@@ -57,18 +57,25 @@ URL 발급 성공과 업로드 완료는 다르므로 PENDING과 VERIFIED 상태
 
 # 아키텍처
 
-```text
-Browser -- request URL --> ECS API
-Browser <-- signed PUT ---- ECS API
-   |
-   +---- upload ----> S3 quarantine
-                         | Event
-                         v
-                      SQS queue
-                         |
-                Scan/Transform Worker
-                         | verified immutable key
-CloudFront -- OAC --> S3 private origin --> Browser
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API as ECS API
+    participant S3 as S3 quarantine
+    participant Q as SQS queue
+    participant W as Scan/Transform Worker
+    participant O as S3 private origin
+    participant C as CloudFront
+    Browser->>API: request URL
+    API-->>Browser: signed PUT
+    Browser->>S3: upload
+    S3->>Q: Event
+    Q->>W: 작업 전달
+    W->>O: verified immutable key로 저장
+    Browser->>C: 파일 조회
+    C->>O: OAC 서명 원본 요청
+    O-->>C: 파일 응답
+    C-->>Browser: 파일 응답
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

@@ -35,39 +35,53 @@ Container는 Image의 읽기 전용 Layer 위에 쓰기 가능한 Layer를 추�
 같은 Image로 여러 Container를 만들 수 있으며 각 Container는 서로 다른 환경 변수, 네트워크 주소, 자원 제한을 가질 수 있다.
 
 Container Runtime은 Image를 가져오고 파일 시스템을 준비하며 Namespace와 Cgroup을 적용한 뒤 지정된 프로세스를 시작한다.
-```text
-Host Linux Kernel
-├── Container Runtime
-│   ├── Container A
-│   │   ├── PID Namespace
-│   │   ├── Network Namespace
-│   │   └── Cgroup: CPU / Memory
-│   └── Container B
-│       ├── PID Namespace
-│       ├── Network Namespace
-│       └── Cgroup: CPU / Memory
-└── Shared Kernel
+```mermaid
+flowchart LR
+    N0["Host Linux Kernel"]
+    N1["Container Runtime"]
+    N0 --- N1
+    N2["Container A"]
+    N1 --- N2
+    N3["PID Namespace"]
+    N2 --- N3
+    N4["Network Namespace"]
+    N2 --- N4
+    N5["Cgroup: CPU / Memory"]
+    N2 --- N5
+    N6["Container B"]
+    N1 --- N6
+    N7["PID Namespace"]
+    N6 --- N7
+    N8["Network Namespace"]
+    N6 --- N8
+    N9["Cgroup: CPU / Memory"]
+    N6 --- N9
+    N10["Shared Kernel"]
+    N0 --- N10
 ```
 ---
 # Image에서 Task까지의 동작 흐름
-```text
-Developer
-   │
-CI Docker Build
-   │
-ECR Push
-   │
-ECS Service
-   │ Task Placement
-   ▼
-Task
-├── ENI (awsvpc)
-├── CPU / Memory
-└── Container Runtime
-    └── Java Process :8080
-             ▲
-             │
-      ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Docker Build"]
+    N0 --> N1
+    N2["ECR Push"]
+    N1 --> N2
+    N3["ECS Service"]
+    N2 --> N3
+    N4["Task"]
+    N3 -->|"Task Placement"|N4
+    N5["ENI (awsvpc)"]
+    N4 --> N5
+    N6["CPU / Memory"]
+    N4 --> N6
+    N7["Container Runtime"]
+    N4 --> N7
+    N8["Java Process :8080"]
+    N7 --> N8
+    N9["ALB Target Group"]
+    N9 --> N8
 ```
 1. ECS가 Task Definition에 지정된 Image를 ECR에서 Pull한다.
 2. Runtime이 Image Layer와 쓰기 가능한 Container Layer를 준비한다.

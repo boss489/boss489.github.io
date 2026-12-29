@@ -53,20 +53,17 @@ CloudFront는 캐시뿐 아니라 HTTPS 종료, 압축, 지리 제한, Signed UR
 
 # 동작 흐름
 
-```
-Browser
-   │ GET /products/42/image.webp
-   ▼
-CloudFront Edge
-   ├── Cache Hit ─────────────▶ Browser
-   │
-   └── Cache Miss
-          │ OAC 서명 요청
-          ▼
-      Private S3 Origin
-          │ Object
-          ▼
-      Edge Cache ─────────────▶ Browser
+```mermaid
+flowchart TD
+    N0["Browser"]
+    N1["CloudFront Edge"]
+    N0 -->|"GET /products/42/image.webp"|N1
+    N1 -->|"Cache Hit"|N0
+    N2["Private S3 Origin"]
+    N1 -->|"Cache Miss · OAC 서명 요청"|N2
+    N3["Edge Cache"]
+    N2 -->|"Object"|N3
+    N3 --> N0
 ```
 
 1. DNS가 사용자 요청을 적절한 CloudFront Edge로 전달한다.

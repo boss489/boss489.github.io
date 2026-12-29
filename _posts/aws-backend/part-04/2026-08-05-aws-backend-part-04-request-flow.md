@@ -35,9 +35,23 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 이 Part에서 추적할 요청 흐름
 
-```text
-Browser → DNS / Route 53 → ALB Listener → Rule → Target Group
-        → Spring Boot → Session / Keep-Alive 처리 → Response
+```mermaid
+flowchart TD
+    N0["Browser"]
+    N1["DNS / Route 53"]
+    N0 --> N1
+    N2["ALB Listener"]
+    N1 --> N2
+    N3["Rule"]
+    N2 --> N3
+    N4["Target Group"]
+    N3 --> N4
+    N5["Spring Boot"]
+    N4 --> N5
+    N6["Session / Keep-Alive 처리"]
+    N5 --> N6
+    N7["Response"]
+    N6 --> N7
 ```
 
 요청 장애는 한 컴포넌트만 보고 해결하기 어렵다. DNS부터 애플리케이션 포트까지 각 경계에서 “다음 단계로 전달되었는가”를 확인하는 순서가 중요하다.

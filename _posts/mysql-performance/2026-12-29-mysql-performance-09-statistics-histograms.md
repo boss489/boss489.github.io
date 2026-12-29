@@ -95,24 +95,21 @@ WHERE SCHEMA_NAME = 'shop'
 
 인덱스처럼 매 행 변경 시 갱신하지 않지만 수집 비용이 없는 것은 아니다. 통계를 만들거나 갱신할 때 데이터 읽기와 자원이 필요하다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">히스토그램은 계획을 고르기 위한 정보다</strong>
-  <div class="mysql-compare">
-    <div class="mysql-panel">
-      <strong>통계가 전달하는 정보</strong>
-      <div class="mysql-node"><strong>테이블·인덱스 통계</strong><span>행 수, 키의 고유 값 수, 페이지 수</span></div>
-      <span class="mysql-arrow" aria-hidden="true">＋</span>
-      <div class="mysql-node mysql-leaf"><strong>히스토그램</strong><span>특정 컬럼 값에 데이터가 몰린 정도</span></div>
-    </div>
-    <div class="mysql-panel">
-      <strong>옵티마이저의 선택</strong>
-      <div class="mysql-node"><strong>조건을 통과할 행 수 추정</strong><span>선행 결과와 반복 조회 비용 계산</span></div>
-      <span class="mysql-arrow" aria-hidden="true">↓</span>
-      <div class="mysql-node mysql-leaf"><strong>접근 경로·조인 순서 선택</strong><span>실행 후 실제 행 수와 비교</span></div>
-    </div>
-  </div>
-  <figcaption>히스토그램을 추가해도 새로운 데이터 탐색 경로가 생기지는 않는다. 기존 경로의 비용 추정을 돕는다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 히스토그램은 계획을 고르기 위한 정보다
+    N0["테이블·인덱스 통계 · 행 수, 키의 고유 값 수, 페이지 수"]
+    N1["조건 통과 행 수와 반복 조회 비용 추정"]
+    N0 --> N1
+    N2["히스토그램 · 특정 컬럼 값에 데이터가 몰린 정도"]
+    N2 --> N1
+    N3["접근 경로·조인 순서 선택"]
+    N1 --> N3
+    N4["실행 후 실제 행 수와 비교"]
+    N3 --> N4
+```
+
+히스토그램을 추가해도 새로운 데이터 탐색 경로가 생기지는 않는다. 기존 경로의 비용 추정을 돕는다.
 
 ## 조인 순서에 미치는 영향
 

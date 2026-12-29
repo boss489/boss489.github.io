@@ -65,18 +65,27 @@ Chapter 05는 Key 설계부터 Enhanced Client와 실전 문제까지 **7개 하
 
 동기 API와 비동기 후처리를 함께 사용하는 대표 구조는 다음과 같다.
 
-```
-Client
-  │ HTTPS
-  ▼
-API Gateway ──▶ Lambda ──▶ DynamoDB
-                    │
-                    └──▶ EventBridge
-                           ├──▶ 알림 Lambda
-                           ├──▶ 정산 Target
-                           └──▶ Step Functions
-                                  ├──▶ 결제 확인
-                                  └──▶ 배송 요청
+```mermaid
+flowchart TD
+    N0["Client"]
+    N1["API Gateway"]
+    N0 -->|"HTTPS"|N1
+    N2["Lambda"]
+    N1 --> N2
+    N3["DynamoDB"]
+    N2 --> N3
+    N4["EventBridge"]
+    N2 --> N4
+    N5["알림 Lambda"]
+    N4 --> N5
+    N6["정산 Target"]
+    N4 --> N6
+    N7["Step Functions"]
+    N4 --> N7
+    N8["결제 확인"]
+    N7 --> N8
+    N9["배송 요청"]
+    N7 --> N9
 ```
 
 1. 클라이언트 요청은 API Gateway에서 라우팅, 인증, 요청 제한을 거친다.

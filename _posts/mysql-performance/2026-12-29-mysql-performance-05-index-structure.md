@@ -26,27 +26,22 @@ description: "B+Tree의 페이지 구조와 클러스터드·세컨더리 인덱
 
 버퍼 풀에 상위 페이지가 있으면 그 부분은 메모리에서 읽는다. 트리 높이가 곧 디스크 읽기 횟수는 아니며, 높이도 데이터 크기와 키 크기에 따라 달라진다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">B+Tree의 탐색과 범위 읽기</strong>
-  <div class="mysql-tree">
-    <div class="mysql-node"><strong>루트 페이지</strong><span>검색 키로 다음 경로 선택</span></div>
-    <span class="mysql-arrow" aria-hidden="true">↙　↘</span>
-    <div class="mysql-branches">
-      <div>
-        <div class="mysql-node"><strong>중간 페이지</strong><span>작은 키 구간</span></div>
-        <span class="mysql-arrow" aria-hidden="true">↓</span>
-        <div class="mysql-node mysql-leaf"><strong>리프 페이지들</strong><span>키 순서로 레코드 저장</span></div>
-      </div>
-      <div>
-        <div class="mysql-node"><strong>중간 페이지</strong><span>큰 키 구간</span></div>
-        <span class="mysql-arrow" aria-hidden="true">↓</span>
-        <div class="mysql-node mysql-leaf"><strong>리프 페이지들</strong><span>키 순서로 레코드 저장</span></div>
-      </div>
-    </div>
-    <p>리프 페이지는 서로 연결된다. 범위 조회는 시작 위치를 찾은 뒤 이 연결을 따라 읽는다.</p>
-  </div>
-  <figcaption>구조를 단순화한 그림이다. 각 노드는 여러 키를 담는 페이지이며 실제 높이와 분기 수는 달라질 수 있다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: B+Tree의 탐색과 범위 읽기
+    N0["루트 페이지 · 검색 키로 다음 경로 선택"]
+    N1["중간 페이지 · 작은 키 구간"]
+    N0 --> N1
+    N2["리프 페이지 · 키 순서로 레코드 저장"]
+    N1 --> N2
+    N3["중간 페이지 · 큰 키 구간"]
+    N0 --> N3
+    N4["리프 페이지 · 키 순서로 레코드 저장"]
+    N3 --> N4
+    N2 <--> N4
+```
+
+리프 페이지는 서로 연결된다. 범위 조회는 시작 위치를 찾은 뒤 이 연결을 따라 읽는다. 구조를 단순화한 그림이다. 각 노드는 여러 키를 담는 페이지이며 실제 높이와 분기 수는 달라질 수 있다.
 
 ## 클러스터드 인덱스는 행을 담는다
 
@@ -81,15 +76,17 @@ WHERE member_id = 2940001;
 
 한 행을 읽을 때는 작은 비용이어도 후보가 많으면 반복 비용이 커진다. 서로 다른 PK 페이지를 찾아다니면 메모리에 없는 페이지를 여러 번 읽어야 할 수도 있다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">세컨더리 인덱스에서 주문 금액을 가져오는 경로</strong>
-  <ol class="mysql-flow">
-    <li><span class="mysql-step">01 · 검색</span><strong>member_id로 탐색</strong><span>세컨더리 인덱스에서 회원의 주문을 찾음</span></li>
-    <li><span class="mysql-step">02 · 연결</span><strong>order_id 획득</strong><span>인덱스에 포함된 PK를 읽음</span></li>
-    <li><span class="mysql-step">03 · 본문</span><strong>PK로 다시 탐색</strong><span>클러스터드 인덱스에서 total_price를 읽음</span></li>
-  </ol>
-  <figcaption>금액이 인덱스에 없을 때의 접근이다. 필요한 컬럼을 인덱스에서 모두 얻으면 본문에서 컬럼을 가져오는 단계를 줄일 수 있다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 세컨더리 인덱스에서 주문 금액을 가져오는 경로
+    N0["1. member_id로 세컨더리 인덱스 탐색"]
+    N1["2. 인덱스에서 order_id (PK) 읽기"]
+    N0 --> N1
+    N2["3. PK로 클러스터드 인덱스를 탐색해 total_price 읽기"]
+    N1 --> N2
+```
+
+금액이 인덱스에 없을 때의 접근이다. 필요한 컬럼을 인덱스에서 모두 얻으면 본문에서 컬럼을 가져오는 단계를 줄일 수 있다.
 
 ## 커버링 여부는 쿼리가 결정한다
 

@@ -45,18 +45,24 @@ CloudWatch Alarm은 메트릭 또는 표현식의 평가 결과를 OK, ALARM, IN
 
 # 동작 흐름
 
-```
-Metric: PaymentFailureRate
-       │  period 1m
-       ▼
-Alarm: 3 of 5 > 5%
-  ├─ OK
-  ├─ ALARM ──▶ SNS ──▶ On-call
-  └─ INSUFFICIENT_DATA
-       │
-Composite Alarm
-  주문 오류 AND 결제 오류
-       └─ runbook / dashboard
+```mermaid
+flowchart TD
+    N0["Metric: PaymentFailureRate"]
+    N1["Alarm: 3 of 5 > 5%"]
+    N0 -->|"period 1m"|N1
+    N2["OK"]
+    N1 --> N2
+    N3["ALARM"]
+    N1 --> N3
+    N4["SNS"]
+    N3 --> N4
+    N5["On-call"]
+    N4 --> N5
+    N6["INSUFFICIENT_DATA"]
+    N1 --> N6
+    N7["Composite Alarm · 주문 오류 AND 결제 오류"]
+    N8["runbook / dashboard"]
+    N7 --> N8
 ```
 
 흐름은 다음 순서로 이해한다.

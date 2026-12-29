@@ -45,18 +45,23 @@ AWS CloudTrail은 AWS 계정의 API 호출과 콘솔 활동을 이벤트로 기�
 
 # 동작 흐름
 
-```
-User / Role / AWS Service
-          │ API call
-          ▼
-      AWS Control Plane
-          │
-          ▼
-       CloudTrail
-        ├─ Event History
-        └─ Organization Trail
-             ├─ S3 immutable archive
-             └─ CloudWatch Logs ──▶ Alarm
+```mermaid
+flowchart TD
+    N0["User / Role / AWS Service"]
+    N1["AWS Control Plane"]
+    N0 -->|"API call"|N1
+    N2["CloudTrail"]
+    N1 --> N2
+    N3["Event History"]
+    N2 --> N3
+    N4["Organization Trail"]
+    N2 --> N4
+    N5["S3 immutable archive"]
+    N4 --> N5
+    N6["CloudWatch Logs"]
+    N4 --> N6
+    N7["Alarm"]
+    N6 --> N7
 ```
 
 흐름은 다음 순서로 이해한다.

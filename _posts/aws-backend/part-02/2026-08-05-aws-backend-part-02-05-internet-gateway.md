@@ -40,18 +40,19 @@ EC2가 인터넷에서 접근 가능하려면 다음 조건이 필요하다.
 
 실무에서는 EC2를 직접 인터넷에 노출하기보다 ALB를 Public Subnet에 둔다.
 
-```
-Internet
-  │
-Internet Gateway
-  │
-Public Subnet
-  │
-ALB
-  │
-Private Subnet
-  │
-Spring Boot
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Internet Gateway"]
+    N0 --> N1
+    N2["Public Subnet"]
+    N1 --> N2
+    N3["ALB"]
+    N2 --> N3
+    N4["Private Subnet"]
+    N3 --> N4
+    N5["Spring Boot"]
+    N4 --> N5
 ```
 
 이 구조에서는 애플리케이션 서버가 Public IP를 가질 필요가 없다.

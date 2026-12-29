@@ -41,26 +41,24 @@ Spring Boot 로그에 요청이 남지 않는다면 애플리케이션 코드만
 
 일반적인 AWS 백엔드 요청 흐름은 다음과 같다.
 
-```
-Client
-  │  1. api.example.com 조회
-  ▼
-DNS Resolver ───── Route 53
-  │  2. 접속할 주소 응답
-  ▼
-CloudFront
-  │  3. 캐시 확인 및 원본 요청
-  ▼
-ALB
-  │  4. Listener와 Rule 평가
-  ▼
-Target Group
-  │  5. 정상 Target 선택
-  ▼
-Spring Boot API
-  │  6. 비즈니스 로직 실행
-  ▼
-Response
+```mermaid
+sequenceDiagram
+    participant Client
+    participant DNS as DNS Resolver / Route 53
+    participant CDN as CloudFront
+    participant ALB
+    participant TG as Target Group
+    participant App as Spring Boot API
+    Client->>DNS: 1. api.example.com 조회
+    DNS-->>Client: 2. 접속할 주소 응답
+    Client->>CDN: HTTPS 요청
+    CDN->>ALB: 3. 캐시 확인 후 원본 요청
+    ALB->>TG: 4. Listener / Rule 평가
+    TG->>App: 5. 정상 Target 선택
+    Note over App: 6. 비즈니스 로직 실행
+    App-->>ALB: Response
+    ALB-->>CDN: Response
+    CDN-->>Client: Response
 ```
 
 ![Request flow](/assets/aws-backend/request-flow.png)
@@ -134,14 +132,21 @@ ALB는 [Health Check](/aws-backend/part-04/06-health-check/) 결과가 정상인
 
 Internet-facing ALB는 Public Subnet에 배치하고, Spring Boot 서버는 일반적으로 Private Subnet에 배치한다.
 
-```
-VPC
-├── Public Subnet
-│   └── ALB Security Group
-│       └── Inbound: HTTPS 443 from Internet
-└── Private Subnet
-    └── App Security Group
-        └── Inbound: App Port from ALB Security Group
+```mermaid
+flowchart LR
+    N0["VPC"]
+    N1["Public Subnet"]
+    N0 --- N1
+    N2["ALB Security Group"]
+    N1 --- N2
+    N3["Inbound: HTTPS 443 from Internet"]
+    N2 --- N3
+    N4["Private Subnet"]
+    N0 --- N4
+    N5["App Security Group"]
+    N4 --- N5
+    N6["Inbound: App Port from ALB Security Group"]
+    N5 --- N6
 ```
 
 애플리케이션 Security Group은 인터넷 전체가 아니라 **ALB Security Group을 출발지로 허용**하는 것이 핵심이다.
@@ -175,13 +180,19 @@ DNS는 연결 대상을 찾는 단계에 관여하며 개별 HTTP 응답을 중�
 
 Scale In 때는 연결 중인 요청을 마칠 시간을 주고 Target을 등록 해제해야 한다.
 
-```
-Metric 증가
-  └── Scale Out
-      └── 새 서버 시작
-          └── Target 등록
-              └── Health Check 통과
-                  └── 요청 수신
+```mermaid
+flowchart LR
+    N0["Metric 증가"]
+    N1["Scale Out"]
+    N0 --> N1
+    N2["새 서버 시작"]
+    N1 --> N2
+    N3["Target 등록"]
+    N2 --> N3
+    N4["Health Check 통과"]
+    N3 --> N4
+    N5["요청 수신"]
+    N4 --> N5
 ```
 
 세션을 서버 메모리에만 저장하면 서버 수가 변할 때 사용자 상태가 깨질 수 있으므로 [Session과 Keep Alive](/aws-backend/part-04/08-session-keep-alive/) 설계도 함께 고려해야 한다.

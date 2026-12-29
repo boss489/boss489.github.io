@@ -17,16 +17,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 최종 Part에서는 설명을 읽는 것보다 직접 판단한다.
 
-```text
-요구사항
-→ Access Pattern
-→ PK/SK
-→ GSI
-→ Java Repository
-→ 성능
-→ 비용
-→ 동시성
-→ 운영
+```mermaid
+flowchart TD
+    N0["요구사항"]
+    N1["Access Pattern"]
+    N0 --> N1
+    N2["PK/SK"]
+    N1 --> N2
+    N3["GSI"]
+    N2 --> N3
+    N4["Java Repository"]
+    N3 --> N4
+    N5["성능"]
+    N4 --> N5
+    N6["비용"]
+    N5 --> N6
+    N7["동시성"]
+    N6 --> N7
+    N8["운영"]
+    N7 --> N8
 ```
 
 ---
@@ -631,8 +640,11 @@ Stock Update (stock >= quantity)
 
 예:
 
-```text
-PAID → SHIPPING
+```mermaid
+flowchart TD
+    N0["PAID"]
+    N1["SHIPPING"]
+    N0 --> N1
 ```
 
 아무 상태에서나 SHIPPING으로 바뀌면 안 된다.
@@ -658,14 +670,15 @@ Condition 실패는:
 
 ## 7. 검색 시스템 동기화
 
-```text
-DynamoDB
-   ↓
-Streams
-   ↓
-Consumer
-   ↓
-Search
+```mermaid
+flowchart TD
+    N0["DynamoDB"]
+    N1["Streams"]
+    N0 --> N1
+    N2["Consumer"]
+    N1 --> N2
+    N3["Search"]
+    N2 --> N3
 ```
 
 Consumer 요구사항:
@@ -762,11 +775,15 @@ save(stock - 1);
 
 ## 잘못된 예 5
 
-```text
-DynamoDB 저장 성공
-→ Search API 동기 호출
-→ Search 실패
-→ 주문 API 전체 실패
+```mermaid
+flowchart TD
+    N0["DynamoDB 저장 성공"]
+    N1["Search API 동기 호출"]
+    N0 --> N1
+    N2["Search 실패"]
+    N1 --> N2
+    N3["주문 API 전체 실패"]
+    N2 --> N3
 ```
 
 검색 반영이 비즈니스 Transaction과 같은 원자성을 정말 요구하는지 검토한다. 많은 경우 Stream 기반 비동기 동기화가 더 적합할 수 있다.
@@ -777,33 +794,37 @@ DynamoDB 저장 성공
 
 다음 연결이 자연스러우면 된다.
 
-```text
-orderId
-→ GetItem
-
-customerId + time
-→ GSI Query
-
-productId → order
-→ Inverted Index
-
-FAILED only
-→ Sparse GSI
-
-재고
-→ Atomic/Conditional Update
-
-주문 + 재고
-→ Transaction
-
-검색 동기화
-→ Streams
-
-목록 다음 페이지
-→ LastEvaluatedKey / Cursor
-
-대규모 Traffic
-→ Hot Key / Partition 분산 검토
+```mermaid
+flowchart TD
+    N0["orderId"]
+    N1["GetItem"]
+    N0 --> N1
+    N2["customerId + time"]
+    N3["GSI Query"]
+    N2 --> N3
+    N4["productId"]
+    N5["order"]
+    N4 --> N5
+    N6["Inverted Index"]
+    N5 --> N6
+    N7["FAILED only"]
+    N8["Sparse GSI"]
+    N7 --> N8
+    N9["재고"]
+    N10["Atomic/Conditional Update"]
+    N9 --> N10
+    N11["주문 + 재고"]
+    N12["Transaction"]
+    N11 --> N12
+    N13["검색 동기화"]
+    N14["Streams"]
+    N13 --> N14
+    N15["목록 다음 페이지"]
+    N16["LastEvaluatedKey / Cursor"]
+    N15 --> N16
+    N17["대규모 Traffic"]
+    N18["Hot Key / Partition 분산 검토"]
+    N17 --> N18
 ```
 
 여기까지 이해하면 단순 DynamoDB API 사용을 넘어 실무 데이터 모델과 코드 리뷰를 할 수 있는 단계다.

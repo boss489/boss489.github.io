@@ -31,32 +31,34 @@ CI에서 한 번 검증한 Image를 ECR에 저장하고 같은 Digest를 각 환
 ECR(Elastic Container Registry)은 OCI 호환 Container Image와 관련 Artifact를 Repository 단위로 저장하는 AWS 서비스이다.
 
 ECR Private Registry는 계정과 Region을 기준으로 사용하며 Repository URI에는 Registry ID, Region, Repository 이름이 포함된다.
-```text
-123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/order-api
-└── Registry / Region                         └── Repository
+```mermaid
+flowchart TD
+    N0["ECR 이미지 주소"]
+    N1["Registry / Region: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com"]
+    N0 --> N1
+    N2["Repository: order-api"]
+    N0 --> N2
 ```
 Repository 안에는 여러 Image Manifest와 Layer가 저장되고 Tag는 특정 Manifest를 가리킨다.
 
 ECR은 컨테이너를 실행하지 않으며 실행에 필요한 Image를 보관하고 배포하는 역할만 담당한다.
 ---
 # Push와 Pull 동작 흐름
-```text
-Developer
-   │ Git Push
-   ▼
-CI ── Docker Build
-   │
-   ├── IAM 인증
-   ▼
-ECR Repository
-   │ Image Pull
-   ▼
-ECS Service
-   └── Task Execution Role
-       └── Task ── Spring Boot
-                    ▲
-                    │
-              ALB Target Group
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI · Docker Build"]
+    N0 -->|"Git Push"|N1
+    N2["ECR Repository"]
+    N1 -->|"IAM 인증"|N2
+    N3["ECS Service"]
+    N2 -->|"Image Pull"|N3
+    N4["Task Execution Role"]
+    N3 --> N4
+    N5["Task · Spring Boot"]
+    N4 --> N5
+    N6["ALB Target Group"]
+    N6 --> N5
 ```
 ![ECS deployment](/assets/aws-backend/ecs-deployment.png)
 1. CI가 테스트 후 Image를 빌드하고 고유 Tag를 부여한다.
@@ -153,15 +155,21 @@ CI Role은 Repository에 Image를 Push할 권한이 필요하고 ECS Task Execut
 Public IP가 없는 Task도 ECR API와 Registry Endpoint 및 실제 Layer 저장 경로에 도달할 네트워크가 있어야 한다.
 
 일반적인 방법은 NAT Gateway를 통한 아웃바운드 연결 또는 ECR API, ECR DKR Interface Endpoint와 S3 Gateway Endpoint를 구성하는 것이다.
-```text
-Private Subnet Task
-   │
-   ├── NAT Gateway ──> ECR / S3
-   │
-   └── VPC Endpoints
-       ├── ecr.api
-       ├── ecr.dkr
-       └── s3
+```mermaid
+flowchart TD
+    N0["Private Subnet Task"]
+    N1["NAT Gateway"]
+    N0 --> N1
+    N2["ECR / S3"]
+    N1 --> N2
+    N3["VPC Endpoints"]
+    N0 --> N3
+    N4["ecr.api"]
+    N3 --> N4
+    N5["ecr.dkr"]
+    N3 --> N5
+    N6["s3"]
+    N3 --> N6
 ```
 ---
 # Spring Boot에서는 어떻게 쓰는가

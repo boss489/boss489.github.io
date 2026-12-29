@@ -45,17 +45,27 @@ CloudWatch Logs는 애플리케이션과 AWS 서비스의 로그 이벤트를 Lo
 
 # 동작 흐름
 
-```
-ECS Task A stdout ──▶ Stream ecs/order/a
-                         │
-ECS Task B stdout ──▶ Stream ecs/order/b
-                         │
-                         ▼
-                 Log Group /ecs/order-api
-                  ├─ retention 30 days
-                  ├─ Logs Insights
-                  ├─ Metric Filter
-                  └─ Subscription ──▶ Firehose/Lambda
+```mermaid
+flowchart TD
+    N0["ECS Task A stdout"]
+    N1["Stream ecs/order/a"]
+    N0 --> N1
+    N2["Log Group /ecs/order-api"]
+    N1 --> N2
+    N3["ECS Task B stdout"]
+    N4["Stream ecs/order/b"]
+    N3 --> N4
+    N4 --> N2
+    N5["retention 30 days"]
+    N2 --> N5
+    N6["Logs Insights"]
+    N2 --> N6
+    N7["Metric Filter"]
+    N2 --> N7
+    N8["Subscription"]
+    N2 --> N8
+    N9["Firehose / Lambda"]
+    N8 --> N9
 ```
 
 흐름은 다음 순서로 이해한다.

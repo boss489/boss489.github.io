@@ -57,18 +57,28 @@ EventBridge는 AWS 서비스 통합과 규칙 라우팅에 강하지만 대용�
 
 # 아키텍처
 
-```text
-Order TX --> Aurora Outbox
-                 | CDC
-                 v
-            Broker/Router
-        +--------+--------+
-        |        |        |
-      Stock   Reward   Notification
-        |        |        |
-   processed_event idempotency table
-        \-------- DLQ --------/
-                  | fix + controlled replay
+```mermaid
+flowchart TD
+    N0["Order TX"]
+    N1["Aurora Outbox"]
+    N0 --> N1
+    N2["Broker / Router"]
+    N1 -->|"CDC"|N2
+    N3["Stock"]
+    N2 --> N3
+    N4["Reward"]
+    N2 --> N4
+    N5["Notification"]
+    N2 --> N5
+    N6["processed_event idempotency table"]
+    N3 --> N6
+    N4 --> N6
+    N5 --> N6
+    N7["DLQ"]
+    N3 -->|"실패"|N7
+    N4 -->|"실패"|N7
+    N5 -->|"실패"|N7
+    N7 -->|"fix + controlled replay"|N2
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

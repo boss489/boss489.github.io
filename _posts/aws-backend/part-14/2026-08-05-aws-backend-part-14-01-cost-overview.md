@@ -54,14 +54,21 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 비용 흐름
 
-```
-사용자 요청
-  -> CloudFront 요청·전송
-  -> ALB 처리·LCU
-  -> EC2/ECS/Lambda 실행
-  -> RDS·S3 저장과 I/O
-  -> NAT·AZ·인터넷 전송
-  -> 청구 데이터와 단위 비용
+```mermaid
+flowchart TD
+    N0["사용자 요청"]
+    N1["CloudFront 요청·전송"]
+    N0 --> N1
+    N2["ALB 처리·LCU"]
+    N1 --> N2
+    N3["EC2/ECS/Lambda 실행"]
+    N2 --> N3
+    N4["RDS·S3 저장과 I/O"]
+    N3 --> N4
+    N5["NAT·AZ·인터넷 전송"]
+    N4 --> N5
+    N6["청구 데이터와 단위 비용"]
+    N5 --> N6
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

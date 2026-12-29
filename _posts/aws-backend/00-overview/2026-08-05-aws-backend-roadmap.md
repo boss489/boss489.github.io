@@ -38,20 +38,25 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 # 전체 로드맵
 
-```
-                Internet
-                    │
-                Route53
-                    │
-              CloudFront
-                    │
-                   ALB
-                    │
-          ECS / EC2 (Spring Boot)
-                    │
-          Redis / Aurora / S3
-                    │
-             CloudWatch & IAM
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Route 53"]
+    N0 --> N1
+    N2["CloudFront"]
+    N1 --> N2
+    N3["ALB"]
+    N2 --> N3
+    N4["ECS / EC2 (Spring Boot)"]
+    N3 --> N4
+    N5["Redis"]
+    N4 --> N5
+    N6["Aurora"]
+    N4 --> N6
+    N7["S3"]
+    N4 --> N7
+    N8["CloudWatch & IAM"]
+    N8 -->|"관측·권한 관리"|N4
 ```
 
 ---
@@ -450,29 +455,31 @@ Spring Boot 서비스를 처음부터 AWS에 구축한다.
 
 다음과 같은 아키텍처를 스스로 설명하고 구축할 수 있다.
 
-```
-                Internet
-                    │
-              Route53 (DNS)
-                    │
-             CloudFront (CDN)
-                    │
-             WAF (선택사항)
-                    │
-                  ALB
-                    │
-        ┌───────────┴───────────┐
-        │                       │
-      ECS Task              ECS Task
-   (Spring Boot)         (Spring Boot)
-        │                       │
-        └───────────┬───────────┘
-                    │
-            ElastiCache (Redis)
-                    │
-          Aurora (Writer / Reader)
-                    │
-                   S3
-                    │
-      CloudWatch / IAM / Secrets Manager
+```mermaid
+flowchart TD
+    N0["Internet"]
+    N1["Route 53 (DNS)"]
+    N0 --> N1
+    N2["CloudFront (CDN)"]
+    N1 --> N2
+    N3["WAF (선택사항)"]
+    N2 --> N3
+    N4["ALB"]
+    N3 --> N4
+    N5["ECS Task · Spring Boot (AZ-a)"]
+    N4 --> N5
+    N6["ECS Task · Spring Boot (AZ-b)"]
+    N4 --> N6
+    N7["ElastiCache (Redis)"]
+    N5 --> N7
+    N6 --> N7
+    N8["Aurora (Writer / Reader)"]
+    N5 --> N8
+    N6 --> N8
+    N9["S3"]
+    N5 --> N9
+    N6 --> N9
+    N10["CloudWatch / IAM / Secrets Manager"]
+    N10 -->|"관측·권한·비밀 관리"|N5
+    N10 -->|"관측·권한·비밀 관리"|N6
 ```

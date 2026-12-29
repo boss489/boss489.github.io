@@ -41,19 +41,32 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 | 수집 누락 | Telemetry 자체 Metrics | Agent와 Collector Logs |
 ---
 # 최소 운영 아키텍처
-```
-고객
-  │
-  ▼
-ALB ──▶ Spring Boot ──▶ Redis / Aurora / 외부 결제
-          │
-          ├─ JSON Logs + correlationId ──▶ CloudWatch Logs
-          ├─ Micrometer Metrics ─────────▶ CloudWatch / AMP
-          └─ OpenTelemetry Trace ────────▶ ADOT / X-Ray
-                                             │
-CloudTrail ──▶ 중앙 S3       Alarm ──▶ SNS ──▶ On-call
-                                             │
-                                   Dashboard / Runbook
+```mermaid
+flowchart TD
+    N0["고객"]
+    N1["ALB"]
+    N0 --> N1
+    N2["Spring Boot"]
+    N1 --> N2
+    N3["Redis / Aurora / 외부 결제"]
+    N2 --> N3
+    N4["CloudWatch Logs"]
+    N2 -->|"JSON Logs + correlationId"|N4
+    N5["CloudWatch / AMP"]
+    N2 -->|"Micrometer Metrics"|N5
+    N6["ADOT / X-Ray"]
+    N2 -->|"OpenTelemetry Trace"|N6
+    N7["CloudTrail"]
+    N8["중앙 S3"]
+    N7 --> N8
+    N9["Alarm"]
+    N5 --> N9
+    N10["SNS"]
+    N9 --> N10
+    N11["On-call"]
+    N10 --> N11
+    N12["Dashboard / Runbook"]
+    N11 --> N12
 ```
 ---
 # 운영 체크리스트

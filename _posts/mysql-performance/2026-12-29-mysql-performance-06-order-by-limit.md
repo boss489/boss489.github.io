@@ -56,30 +56,30 @@ CREATE INDEX idx_product_cate_status_created
 
 실행 계획에서 확인할 변화는 `Sort` 노드가 사라지고, 스캔이 적은 행에서 끝나는지다. `EXPLAIN`의 추정 후보 수가 커 보여도 `EXPLAIN ANALYZE`에서는 조기 종료가 나타날 수 있다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">가격 뒤의 생성일은 전체 생성일순이 아니다</strong>
-  <div class="mysql-compare">
-    <div class="mysql-panel">
-      <strong>가격 → 생성일</strong>
-      <ul class="mysql-records">
-        <li><span>15,000원</span><b>05-20</b></li>
-        <li><span>30,000원</span><b>05-15</b></li>
-        <li><span>45,000원</span><b>05-22</b></li>
-      </ul>
-      <p>가격 그룹이 바뀌면 날짜가 앞뒤로 섞인다. 생성일순 결과를 위해 정렬이 필요하다.</p>
-    </div>
-    <div class="mysql-panel">
-      <strong>생성일 순서로 읽기</strong>
-      <ul class="mysql-records">
-        <li><b>05-15</b><span>30,000원</span></li>
-        <li><b>05-20</b><span>15,000원</span></li>
-        <li><b>05-22</b><span>45,000원</span></li>
-      </ul>
-      <p>읽는 순서대로 가격을 검사한다. 조건에 맞는 20개를 찾으면 읽기를 멈출 수 있다.</p>
-    </div>
-  </div>
-  <figcaption>카테고리와 상태가 고정된 구간을 비교했다. 원자료의 예시 값으로 순서를 표현했으며 전체 실습 데이터는 아니다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 가격 뒤의 생성일은 전체 생성일순이 아니다
+    N0["가격 → 생성일 순서"]
+    N1["15,000원 · 05-20"]
+    N0 --> N1
+    N2["30,000원 · 05-15"]
+    N1 --> N2
+    N3["45,000원 · 05-22"]
+    N2 --> N3
+    N4["가격 그룹마다 날짜가 섞이므로 생성일순 정렬 필요"]
+    N3 --> N4
+    N5["생성일 순서"]
+    N6["05-15 · 30,000원"]
+    N5 --> N6
+    N7["05-20 · 15,000원"]
+    N6 --> N7
+    N8["05-22 · 45,000원"]
+    N7 --> N8
+    N9["읽는 순서대로 가격 검사 · 조건에 맞는 20개면 종료"]
+    N8 --> N9
+```
+
+카테고리와 상태가 고정된 구간을 비교했다. 원자료의 예시 값으로 순서를 표현했으며 전체 실습 데이터는 아니다.
 
 ## 정렬 우선이 항상 유리하지는 않다
 

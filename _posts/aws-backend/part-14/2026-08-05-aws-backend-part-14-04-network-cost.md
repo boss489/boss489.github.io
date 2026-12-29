@@ -58,14 +58,29 @@ ALB의 새 연결, 활성 연결, 처리 바이트와 규칙 평가 같은 차�
 
 # 비용 흐름
 
-```
-Private Spring Boot
-  -> NAT Gateway ── 인터넷·AWS API
-  -> Interface Endpoint ─ 대상 서비스
-  -> S3 Gateway Endpoint ─ S3
-ALB -> AZ-a Target
-    -> AZ-b Target ─ AZ 경계
-각 경로 -> 시간·주소·처리 데이터·LCU
+```mermaid
+flowchart TD
+    N0["Private Spring Boot"]
+    N1["NAT Gateway"]
+    N0 --> N1
+    N2["인터넷 / AWS API"]
+    N1 --> N2
+    N3["Interface Endpoint"]
+    N0 --> N3
+    N4["대상 서비스"]
+    N3 --> N4
+    N5["S3 Gateway Endpoint"]
+    N0 --> N5
+    N6["S3"]
+    N5 --> N6
+    N7["ALB"]
+    N8["AZ-a Target"]
+    N7 --> N8
+    N9["AZ-b Target"]
+    N7 -->|"AZ 경계"|N9
+    N10["각 경로"]
+    N11["시간 / 주소 / 처리 데이터 / LCU"]
+    N10 --> N11
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.

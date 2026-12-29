@@ -62,16 +62,17 @@ Limit: 1000                       약 1193ms
 
 부모와 자식의 시간 차이는 추가 작업의 규모를 살피는 단서다. 실행 단계가 서로 연결돼 있으므로 단순 차감값을 독립적인 정밀 프로파일처럼 다루지는 않는다.
 
-<figure class="mysql-figure">
-  <strong class="mysql-figure-title">1,000행을 반환하기까지 읽은 양</strong>
-  <div><strong>테이블 스캔</strong><span class="mysql-metric">5,000,000행</span></div>
-  <div class="mysql-bar" aria-hidden="true"><span style="width: 100%"></span></div>
-  <div><strong>날짜·상태 필터 통과</strong><span class="mysql-metric">265,078행</span></div>
-  <div class="mysql-bar" aria-hidden="true"><span style="width: 5.30156%"></span></div>
-  <div><strong>정렬 후 최종 반환</strong><span class="mysql-metric">1,000행</span></div>
-  <div class="mysql-bar" aria-hidden="true"><span style="width: 0.02%"></span></div>
-  <figcaption>원자료 6장의 관측값. 막대는 모두 500만 행을 기준으로 한 같은 축이다. 결과가 적어도 앞단의 읽기 작업은 클 수 있다.</figcaption>
-</figure>
+```mermaid
+flowchart TD
+    accTitle: 1,000행을 반환하기까지 읽은 양
+    N0["테이블 스캔 · 5,000,000행"]
+    N1["날짜·상태 필터 통과 · 265,078행"]
+    N0 --> N1
+    N2["정렬 후 최종 반환 · 1,000행"]
+    N1 --> N2
+```
+
+원자료 6장의 관측값. 결과가 적어도 앞단의 읽기 작업은 클 수 있다.
 
 ## Top-N 정렬은 후보 스캔을 없애지 않는다
 

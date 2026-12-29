@@ -31,12 +31,13 @@ last_modified_at: 2026-08-05T09:00:00+09:00
 
 RDB는 보통 데이터의 관계와 정규화에서 시작한다.
 
-```text
-SHOP
-  ↓
-TEMPLATE
-  ↓
-CORNER
+```mermaid
+flowchart TD
+    N0["SHOP"]
+    N1["TEMPLATE"]
+    N0 --> N1
+    N2["CORNER"]
+    N1 --> N2
 ```
 
 DynamoDB는 먼저 **어떻게 조회할 것인가(Access Pattern)** 를 생각한다.
@@ -79,11 +80,15 @@ Partition Key는 데이터를 논리적으로 묶고 분산시키는 핵심 Key�
 
 같은 PK를 가진 Item은 같은 Item Collection에 속한다고 생각하면 이해하기 쉽다.
 
-```text
-DSHOP$21087
- ├ TMPL_SEQ$886+2981
- ├ TMPL_SEQ$886+2982
- └ TMPL_SEQ$887+3001
+```mermaid
+flowchart LR
+    N0["DSHOP$21087"]
+    N1["TMPL_SEQ$886+2981"]
+    N0 --- N1
+    N2["TMPL_SEQ$886+2982"]
+    N0 --- N2
+    N3["TMPL_SEQ$887+3001"]
+    N0 --- N3
 ```
 
 ---
@@ -181,16 +186,22 @@ DynamoDBQueryExpression<Dshop> queryExpression =
 
 Expression 안의 placeholder다.
 
-```text
-hk = :hk
-     ↓
-:hk → DSHOP$21087
+```mermaid
+flowchart TD
+    N0["hk = :hk"]
+    N1[":hk"]
+    N0 --> N1
+    N2["DSHOP$21087"]
+    N1 --> N2
 ```
 
-```text
-sk = :sk
-     ↓
-:sk → TMPL_SEQ$886+2982
+```mermaid
+flowchart TD
+    N0["sk = :sk"]
+    N1[":sk"]
+    N0 --> N1
+    N2["TMPL_SEQ$886+2982"]
+    N1 --> N2
 ```
 
 ---
@@ -360,21 +371,23 @@ LSI
 
 ## 14. 핵심 판단표
 
-```text
-정확한 PK만 있는 단순키 테이블
-→ GetItem
-
-정확한 PK + SK
-→ GetItem / load
-
-PK + SK 범위
-→ Query
-
-다른 조회 방향
-→ GSI/LSI 검토
-
-Key 없이 넓은 탐색
-→ Scan
+```mermaid
+flowchart TD
+    N0["정확한 PK만 있는 단순키 테이블"]
+    N1["GetItem"]
+    N0 --> N1
+    N2["정확한 PK + SK"]
+    N3["GetItem / load"]
+    N2 --> N3
+    N4["PK + SK 범위"]
+    N5["Query"]
+    N4 --> N5
+    N6["다른 조회 방향"]
+    N7["GSI/LSI 검토"]
+    N6 --> N7
+    N8["Key 없이 넓은 탐색"]
+    N9["Scan"]
+    N8 --> N9
 ```
 
 ---

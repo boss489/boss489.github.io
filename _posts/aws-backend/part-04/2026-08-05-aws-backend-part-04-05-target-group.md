@@ -45,16 +45,19 @@ Target Group은 ALB가 요청을 전달할 대상들의 묶음이다.
 
 ECS에서는 보통 Task IP가 Target으로 등록된다.
 
-```
-ALB Listener :443
-      │
-      └── Rule: /api/*
-              │
-              ▼
-        Target Group :8080
-        ├── Target A: Healthy
-        ├── Target B: Healthy
-        └── Target C: Unhealthy
+```mermaid
+flowchart TD
+    N0["ALB Listener :443"]
+    N1["Rule: /api/*"]
+    N0 --> N1
+    N2["Target Group :8080"]
+    N1 --> N2
+    N3["Target A: Healthy"]
+    N2 --> N3
+    N4["Target B: Healthy"]
+    N2 --> N4
+    N5["Target C: Unhealthy · 요청 제외"]
+    N2 -->|"상태 확인"|N5
 ```
 
 ALB는 정상으로 판단된 Target A와 B에만 요청을 전달한다.
@@ -88,14 +91,13 @@ Target Group은 ALB가 Target과 통신할 프로토콜과 기본 포트를 가�
 
 Spring Boot가 `8080`으로 실행되면 Target Group도 해당 포트로 요청을 보내도록 구성해야 한다.
 
-```
-Client HTTPS :443
-       │
-       ▼
-ALB TLS Termination
-       │ HTTP :8080
-       ▼
-Spring Boot
+```mermaid
+flowchart TD
+    N0["Client HTTPS :443"]
+    N1["ALB TLS Termination"]
+    N0 --> N1
+    N2["Spring Boot"]
+    N1 -->|"HTTP :8080"|N2
 ```
 
 Client와 ALB 사이의 Listener 포트와 ALB에서 Target으로 가는 포트는 서로 다를 수 있다.
@@ -118,17 +120,24 @@ Target을 제거하면 ALB는 새 요청 전달을 중단하고 진행 중인 �
 
 이 대기 동작을 등록 해제 지연(Deregistration Delay) 또는 Connection Draining 관점에서 이해할 수 있다.
 
-```
-Target 등록
-  └── Initial
-      └── Health Check 통과
-          └── Healthy
-              └── 요청 수신
-
-Target 해제
-  └── Draining
-      └── 진행 중 요청 정리
-          └── Deregistered
+```mermaid
+flowchart LR
+    N0["Target 등록"]
+    N1["Initial"]
+    N0 --> N1
+    N2["Health Check 통과"]
+    N1 --> N2
+    N3["Healthy"]
+    N2 --> N3
+    N4["요청 수신"]
+    N3 --> N4
+    N5["Target 해제"]
+    N6["Draining"]
+    N5 --> N6
+    N7["진행 중 요청 정리"]
+    N6 --> N7
+    N8["Deregistered"]
+    N7 --> N8
 ```
 
 지연 시간이 너무 짧으면 긴 요청이 중단될 수 있고 너무 길면 배포와 Scale In 완료가 늦어진다.

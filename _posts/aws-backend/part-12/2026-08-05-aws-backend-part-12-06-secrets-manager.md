@@ -63,19 +63,17 @@ Secret 값은 KMS로 암호화되지만 호출자는 `GetSecretValue`와 필요�
 
 # 조회 구조
 
-```text
-Spring Boot
-   │ Task Role 임시 자격 증명
-   ▼
-Secrets Manager
-   │ IAM + Resource Policy
-   ▼
-KMS Decrypt
-   │
-   ▼
-Secret Version AWSCURRENT
-   │
-   └──▶ 짧은 수명의 애플리케이션 캐시
+```mermaid
+flowchart TD
+    N0["Spring Boot"]
+    N1["Secrets Manager"]
+    N0 -->|"Task Role 임시 자격 증명"|N1
+    N2["KMS Decrypt"]
+    N1 -->|"IAM + Resource Policy"|N2
+    N3["Secret Version AWSCURRENT"]
+    N2 --> N3
+    N4["짧은 수명의 애플리케이션 캐시"]
+    N3 --> N4
 ```
 
 Secret은 시작 시 한 번만 읽을지 실행 중 갱신할지 Rotation 주기와 장애 허용 범위로 결정한다.
@@ -124,17 +122,15 @@ Secret ARN에는 서비스가 붙이는 접미사가 있을 수 있으므로 실
 
 Rotation은 새 비밀 생성, 대상 시스템 반영, 새 비밀 검증, 현재 버전 전환의 단계로 진행된다.
 
-```
-createSecret
-    │
-    ▼
-setSecret
-    │
-    ▼
-testSecret
-    │
-    ▼
-finishSecret
+```mermaid
+flowchart TD
+    N0["createSecret"]
+    N1["setSecret"]
+    N0 --> N1
+    N2["testSecret"]
+    N1 --> N2
+    N3["finishSecret"]
+    N2 --> N3
 ```
 
 각 단계는 재시도되어도 안전하도록 멱등하게 구현한다.

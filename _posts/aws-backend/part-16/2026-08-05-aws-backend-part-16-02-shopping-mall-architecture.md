@@ -57,19 +57,33 @@ ECS Service는 최소 두 AZ에 Task를 분산하고 ALB Health Check를 통과�
 
 # 아키텍처
 
-```text
-Users
-  | DNS
-Route 53
-  |
-CloudFront -- OAC --> Private S3
-  | API behavior + WAF
-Public Subnets: ALB(AZ-a, AZ-b)  NAT per AZ
-  |
-Private App: ECS-a <----> ECS-b
-  +--> Redis Multi-AZ / Aurora Writer+Reader
-  +--> S3 via VPC Endpoint
-CloudWatch Logs/Metrics/Traces watches every path
+```mermaid
+flowchart TD
+    N0["Users"]
+    N1["Route 53"]
+    N0 -->|"DNS"|N1
+    N2["CloudFront"]
+    N1 --> N2
+    N3["Private S3"]
+    N2 -->|"OAC"|N3
+    N4["Public Subnets · ALB (AZ-a, AZ-b)"]
+    N2 -->|"API behavior + WAF"|N4
+    N5["Private App · ECS-a"]
+    N4 --> N5
+    N6["Private App · ECS-b"]
+    N4 --> N6
+    N7["Redis Multi-AZ / Aurora Writer+Reader"]
+    N5 --> N7
+    N6 --> N7
+    N8["S3"]
+    N5 -->|"VPC Endpoint"|N8
+    N6 -->|"VPC Endpoint"|N8
+    N9["Public Subnets · NAT per AZ"]
+    N5 -->|"외부 통신"|N9
+    N6 -->|"외부 통신"|N9
+    N10["CloudWatch Logs/Metrics/Traces"]
+    N11["모든 경로 관측"]
+    N10 --> N11
 ```
 
 다이어그램의 화살표는 실제 데이터 경로를 나타내며 관측 도구는 업무 저장소 뒤에 직렬로 놓인 구성 요소가 아니다.

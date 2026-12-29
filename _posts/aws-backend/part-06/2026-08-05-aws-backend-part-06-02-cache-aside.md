@@ -49,12 +49,22 @@ Lazy Loading이라고도 하며 실제 요청을 받은 데이터만 저장하�
 
 # 동작 흐름
 
-{% include sequence-diagram.html
-   file="cache-aside-read.svg"
-   caption="Cache Aside · 읽기"
-   alt="App이 Redis에서 캐시를 찾지 못하면 DB를 조회합니다. 조회 결과를 Redis에 60초 TTL로 저장한 뒤 Client에 반환합니다."
-   width=900 height=700
-%}
+```mermaid
+sequenceDiagram
+    accTitle: Cache Aside · 읽기
+    accDescr: App이 Redis에서 캐시를 찾지 못하면 DB를 조회합니다. 조회 결과를 Redis에 60초 TTL로 저장한 뒤 Client에 반환합니다.
+    participant P0 as Client
+    participant P1 as App
+    participant P2 as Redis
+    participant P3 as DB
+    P0->>P1: GET product
+    P1->>P2: GET p:1
+    P2-->>P1: Cache Miss
+    P1->>P3: SELECT product
+    P3-->>P1: product
+    P1->>P2: SET p:1 #60;product#62; / EX 60
+    P1-->>P0: product
+```
 
 1. 애플리케이션이 캐시 키 `product:1`을 조회한다.
 2. 값이 있으면 역직렬화하여 즉시 반환한다.
@@ -68,12 +78,20 @@ Lazy Loading이라고도 하며 실제 요청을 받은 데이터만 저장하�
 
 DB를 먼저 갱신한 뒤 캐시를 삭제하는 방식이 일반적이다.
 
-{% include sequence-diagram.html
-   file="cache-aside-write.svg"
-   caption="Cache Aside · 쓰기와 무효화"
-   alt="Client의 수정 요청을 받은 App이 DB를 갱신합니다. 커밋 후 Redis의 product:1 키를 삭제하고 Client에 200 OK를 응답합니다."
-   width=900 height=560
-%}
+```mermaid
+sequenceDiagram
+    accTitle: Cache Aside · 쓰기와 무효화
+    accDescr: Client의 수정 요청을 받은 App이 DB를 갱신합니다. 커밋 후 Redis의 product:1 키를 삭제하고 Client에 200 OK를 응답합니다.
+    participant P0 as Client
+    participant P1 as App
+    participant P2 as DB
+    participant P3 as Redis
+    P0->>P1: PUT product
+    P1->>P2: UPDATE product
+    P2-->>P1: 커밋 완료
+    P1->>P3: DEL product:1
+    P1-->>P0: 200 OK
+```
 
 캐시를 먼저 삭제하고 DB 갱신이 늦어지면 다른 요청이 변경 전 DB 값을 다시 캐시에 넣을 수 있다.
 

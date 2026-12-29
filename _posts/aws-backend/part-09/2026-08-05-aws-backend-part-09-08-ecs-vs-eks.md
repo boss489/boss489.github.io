@@ -45,14 +45,30 @@ EKS는 AWS가 Kubernetes Control Plane을 관리하며 Deployment, ReplicaSet, P
 
 # 구조와 배포 흐름
 
-```text
-ECS
-Image → Task Definition → ECS Service → Task → ALB
-
-EKS
-Image → Deployment → ReplicaSet → Pod ← Service ← Ingress/ALB
-                         ▲
-                  EKS Control Plane
+```mermaid
+flowchart TD
+    N0["ECS Image"]
+    N1["Task Definition"]
+    N0 --> N1
+    N2["ECS Service"]
+    N1 --> N2
+    N3["Task"]
+    N2 --> N3
+    N4["ECS ALB"]
+    N4 --> N3
+    N5["EKS Image"]
+    N6["Deployment"]
+    N5 --> N6
+    N7["ReplicaSet"]
+    N6 --> N7
+    N8["Pod"]
+    N7 --> N8
+    N9["Ingress / ALB"]
+    N10["Service"]
+    N9 --> N10
+    N10 --> N8
+    N11["EKS Control Plane"]
+    N11 --> N7
 ```
 
 ECS에서는 새 Task Definition Revision으로 Service를 갱신하고, EKS에서는 Deployment의 새 ReplicaSet으로 Pod를 교체한다.

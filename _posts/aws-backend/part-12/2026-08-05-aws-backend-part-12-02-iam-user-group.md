@@ -57,19 +57,22 @@ Workload에는 User를 만들지 않고 Role을 사용한다.
 
 # 구조
 
-```
-Identity Provider
-       │ SSO
-       ▼
-IAM Identity Center
-       │ Permission Set
-       ▼
-AWS Account Role
-
-예외적인 IAM User
-       │
-       ├──▶ Developers Group ── ReadOnly Policy
-       └──▶ Operators Group  ── Operations Policy
+```mermaid
+flowchart TD
+    N0["Identity Provider"]
+    N1["IAM Identity Center"]
+    N0 -->|"SSO"|N1
+    N2["AWS Account Role"]
+    N1 -->|"Permission Set"|N2
+    N3["예외적인 IAM User"]
+    N4["Developers Group"]
+    N3 --> N4
+    N5["ReadOnly Policy"]
+    N4 --> N5
+    N6["Operators Group"]
+    N3 --> N6
+    N7["Operations Policy"]
+    N6 --> N7
 ```
 
 Group은 직무를 표현하고 프로젝트마다 임시로 필요한 권한은 Role 전환으로 분리하는 편이 좋다.

@@ -49,19 +49,28 @@ Task Definition은 Container Image 자체를 저장하지 않고 [ECR](/aws-back
 Task는 Task Definition의 특정 Revision을 실제로 실행한 인스턴스이며 하나 이상의 Container를 포함할 수 있다.
 
 Service는 지정한 Task Definition으로 `desiredCount`만큼 Task를 유지하고 비정상 Task를 대체하며 배포를 조정한다.
-```text
-ECS Cluster
-└── Service: order-api
-    ├── desiredCount: 2
-    ├── Task A
-    │   └── Container: Spring Boot
-    └── Task B
-        └── Container: Spring Boot
-
-Task Definition
-└── family: order-api
-    ├── revision: 12
-    └── image: order-api@sha256:...
+```mermaid
+flowchart LR
+    N0["ECS Cluster"]
+    N1["Service: order-api"]
+    N0 --- N1
+    N2["desiredCount: 2"]
+    N1 --- N2
+    N3["Task A"]
+    N1 --- N3
+    N4["Container: Spring Boot"]
+    N3 --- N4
+    N5["Task B"]
+    N1 --- N5
+    N6["Container: Spring Boot"]
+    N5 --- N6
+    N7["Task Definition"]
+    N8["family: order-api"]
+    N7 --- N8
+    N9["revision: 12"]
+    N8 --- N9
+    N10["image: order-api@sha256:..."]
+    N8 --- N10
 ```
 배치 작업처럼 완료 후 종료되는 워크로드는 Standalone Task로 실행할 수 있지만 계속 요청을 받아야 하는 API는 일반적으로 Service로 관리한다.
 ---
@@ -76,20 +85,28 @@ Desired Count는 Service가 유지하려는 Task 수이며 현재 Running Count�
 Application Auto Scaling을 연결하면 CPU, 메모리 또는 ALB 요청 지표 등에 따라 Desired Count를 조정할 수 있다.
 ---
 # 전체 동작 흐름
-```text
-Developer
-   │
-CI Build ──> ECR Push
-                  │
-                  ▼
-Task Definition Revision
-                  │
-                  ▼
-ECS Service ──> Scheduler ──> Task
-     │                         ├── ENI
-     │                         └── Spring Boot :8080
-     │                                  ▲
-     └──────── ALB Target Group ─────────┘
+```mermaid
+flowchart TD
+    N0["Developer"]
+    N1["CI Build"]
+    N0 --> N1
+    N2["ECR Push"]
+    N1 --> N2
+    N3["Task Definition Revision"]
+    N2 --> N3
+    N4["ECS Service"]
+    N3 --> N4
+    N5["Scheduler"]
+    N4 --> N5
+    N6["Task"]
+    N5 --> N6
+    N7["ENI"]
+    N6 --> N7
+    N8["Spring Boot :8080"]
+    N6 --> N8
+    N9["ALB Target Group"]
+    N4 --> N9
+    N9 --> N8
 ```
 1. CI가 고유 Tag 또는 Digest로 Image를 ECR에 Push한다.
 2. Image URI를 포함한 새 Task Definition Revision을 등록한다.

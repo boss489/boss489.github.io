@@ -58,14 +58,22 @@ TTL 만료 전 CloudFront 캐시 객체를 무효화하는 작업이다.
 
 # 비용 흐름
 
-```
-Browser
-  -> CloudFront request + edge transfer
-       ├ Hit  -> cached response
-       └ Miss -> S3 GET request
-                    -> origin transfer
-                    -> edge cache
-비용 = 요청 + 전송 + 저장 + 선택적 invalidation
+```mermaid
+flowchart TD
+    N0["Browser"]
+    N1["CloudFront request + edge transfer"]
+    N0 --> N1
+    N2["cached response"]
+    N1 -->|"Hit"|N2
+    N3["S3 GET request"]
+    N1 -->|"Miss"|N3
+    N4["origin transfer"]
+    N3 --> N4
+    N5["edge cache"]
+    N4 --> N5
+    N6["비용"]
+    N7["요청 + 전송 + 저장 + 선택적 invalidation"]
+    N6 --> N7
 ```
 
 이 흐름에서 사용량이 생성되는 지점과 청구 데이터에서 보이는 지점을 연결해야 한다.
