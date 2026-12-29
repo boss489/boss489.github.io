@@ -1,49 +1,69 @@
 ---
 layout: default
 ---
-
-<main id="main" class="main-content" aria-label="Content">
-  <article class="h-entry">
-    {% include page-image.html %}
-    <div class="page-wrapper">
-      <header class="page-header">
-        {% assign title = page.title | markdownify | strip_html %}
-        {% if page.link %}
-          <h1 id="page-title" class="page-title p-name"><a href="{{ page.link }}">{{ title }} <span class="link-arrow">&rarr;</span></a></h1>
-        {% else %}
-          <h1 id="page-title" class="page-title p-name">{{ title }}</h1>
-        {% endif %}
-      </header>
-
-      <div class="page-sidebar">
-        {% include page-author.html %}
-        {% include page-categories.html %}
-        {% include page-tags.html %}
+{% include j-classify.html entry=page %}
+{% assign category = j_keys.first %}
+{% assign part = page.url | split: '/' | slice: 2,1 | first %}
+{% assign prev = page.previous %}
+{% assign nxt = page.next %}
+{% if page.url contains '/aws-backend/' %}
+  {% assign lessons = site.posts | where_exp: 'lesson', 'lesson.url contains "/aws-backend/part-"' | sort: 'url' %}
+  {% assign road = site.posts | where: 'url','/aws-backend/roadmap/' %}
+  {% assign intro = site.posts | where: 'url','/aws-backend/overview/' %}
+  {% assign ordered = road | concat: intro | concat: lessons %}
+  {% assign prev = nil %}{% assign nxt = nil %}
+  {% for lesson in ordered %}
+    {% if lesson.url == page.url %}
+      {% unless forloop.first %}{% assign before = forloop.index0 | minus: 1 %}{% assign prev = ordered[before] %}{% endunless %}
+      {% unless forloop.last %}{% assign after = forloop.index %}{% assign nxt = ordered[after] %}{% endunless %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+<div class="progress" aria-hidden="true"></div>
+<div class="wrap reading">
+  <article>
+    <header class="posthead">
+      {% if page.url contains '/aws-backend/' %}
+        <a class="back" href="{{ '/aws-backend/' | relative_url }}{% if part contains 'part-' %}#{{ part }}{% endif %}">AWS Backend{% if part contains 'part-' %} · Part {{ part | remove: 'part-' }}{% endif %}</a>
+      {% else %}
+        <a class="back" href="{{ '/categories/' | relative_url }}#{{ category | slugify }}">{% include j-label.html key=category %}</a>
+      {% endif %}
+      {% for related_id in j_keys offset:1 %}
+        <a class="back extra-category" href="{{ '/categories/' | relative_url }}#{{ related_id | escape }}">{% include j-label.html key=related_id %}</a>
+      {% endfor %}
+      <h1 id="page-title">{{ page.title | escape }}</h1>
+      <div class="info">
+        <img src="{{ site.logo | relative_url }}" alt="" width="32" height="32">
+        <strong>boss489</strong><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
+        <span>{{ content | strip_html | number_of_words | plus: 199 | divided_by: 200 | at_least: 1 }}분 읽기</span>
       </div>
-
-      <div class="page-content">
-        <div class="e-content">
-          {{ content }}
-        </div>
-
-        {% if page.share %}
-          {% include social-share.html %}
-        {% endif %}
-
-        <script src="https://utteranc.es/client.js"
-        repo="boss489/boss489.github.io"
-        issue-term="pathname"
-        theme="github-light"
-        crossorigin="anonymous"
-        async>
-        </script>
-        
-        {% if site.disqus.shortname %}
-          {% include disqus-comments.html %}
-        {% endif %}
-
-        {% include page-pagination.html %}
-      </div>
+    </header>
+    <div class="prose" data-body>{{ content }}</div>
+    <div class="tags">{% for tag in page.tags %}<a href="{{ '/tags/' | relative_url }}#{{ tag | slugify }}">#{{ tag | escape }}</a>{% endfor %}
+      <button type="button" class="copy-link" data-url="{{ page.url | absolute_url | escape }}">링크 복사</button>
     </div>
+    {% if page.share %}
+    <details class="share">
+      <summary>공유</summary>
+      <div>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url | url_encode }}">Facebook</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text={{ page.title | url_encode }}&amp;url={{ page.url | absolute_url | url_encode }}">X</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | url_encode }}">LinkedIn</a>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.reddit.com/submit?url={{ page.url | absolute_url | url_encode }}&amp;title={{ page.title | url_encode }}">Reddit</a>
+      </div>
+    </details>
+    {% endif %}
+    <nav class="nextprev" aria-label="이어 읽기">
+      {% if prev %}<a href="{{ prev.url | relative_url }}"><small>이전 글</small>{{ prev.title | escape }}</a>{% endif %}
+      {% if nxt %}<a class="next" href="{{ nxt.url | relative_url }}"><small>다음 글</small>{{ nxt.title | escape }}</a>{% endif %}
+    </nav>
+    {% unless site.journal_preview %}
+      <div id="comments" data-repo="{{ site.repository | escape }}"></div>
+    {% endunless %}
   </article>
-</main>
+  <aside class="aside">
+    <details class="toc" hidden><summary>이 글의 목차</summary><nav aria-label="본문 목차"></nav></details>
+    {% if page.url contains '/aws-backend/' %}<a class="course-link" href="{{ '/aws-backend/' | relative_url }}{% if part contains 'part-' %}#{{ part }}{% endif %}">{% include j-icon.html name='book' %} AWS 전체 목차</a>{% endif %}
+  </aside>
+</div>

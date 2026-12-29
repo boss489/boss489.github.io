@@ -1,0 +1,1 @@
+{%- if include.key == 'etc' -%}기타{%- else -%}{{ site.data.journal_topics.names[include.key] | default: include.key | escape }}{%- endif -%}

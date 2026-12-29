@@ -1,11 +1,4 @@
 ---
-layout: page
+layout: default
 ---
-
-{{ content }}
-
-<form onsubmit="return false;">
-  <input type="input" id="search" class="search-input" placeholder="{{ site.data.text[site.locale].search_placeholder_text | default: 'Enter your search term...' }}" autofocus>
-</form>
-
-<div id="results"></div>
+{% include j-directory.html title="글 검색" %}

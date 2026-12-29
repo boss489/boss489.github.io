@@ -1,0 +1,41 @@
+<div class="wrap sub" data-dir="{{ page.layout }}">
+  <div class="heading"><h1>{{ include.title }}</h1>
+    {% if page.layout == 'categories' %}
+      <a class="all course-entry" href="{{ '/aws-backend/' | relative_url }}">{% include j-icon.html name='book' %}AWS 시리즈 목차</a>
+    {% else %}
+      <span class="count" aria-live="polite">{{ site.posts.size }}편</span>
+    {% endif %}
+  </div>
+  {% if page.layout == 'categories' %}
+    {% include j-series.html %}
+    <div class="selection-line">
+      <h2 id="selected-name">전체 글</h2><span class="count" aria-live="polite">{{ site.posts.size }}편</span>
+      <a href="{{ page.url | relative_url }}" data-filter="">전체</a>
+      <a href="#etc" data-filter="etc">기타</a>
+    </div>
+  {% else %}
+    {% if page.layout == 'search' or page.layout == 'posts' %}
+      <form role="search" class="searchbar" action="{{ '/search/' | relative_url }}" data-source="{{ '/assets/journal/search.json' | relative_url }}">
+        {% include j-icon.html name='search' %}
+        <input name="q" type="search" aria-label="글 검색" placeholder="제목, 본문, 태그로 검색" maxlength="150" {% if page.layout == 'search' %}autofocus{% endif %}>
+      </form>
+      <p class="search-status" role="status" hidden></p>
+    {% endif %}
+    <div class="filters" aria-label="글 필터">
+      <a href="{{ page.url | relative_url }}" data-filter="">전체</a>
+      {% if page.layout == 'tags' %}
+        {% assign tags = site.tags | sort %}
+        {% for tag in tags %}<a href="#{{ tag[0] | slugify }}" data-filter="{{ tag[0] | downcase | escape }}">#{{ tag[0] | escape }} <small>{{ tag[1].size }}</small></a>{% endfor %}
+      {% else %}
+        {% include j-series.html mode='chips' %}
+        {% if page.layout == 'posts' %}
+          {% assign years = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
+          {% for year in years %}<a href="#{{ year.name }}" data-filter="{{ year.name }}">{{ year.name }}년</a>{% endfor %}
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+  <div class="rows">{% for post in site.posts %}{% include j-row.html %}{% endfor %}</div>
+  <div class="empty" hidden>조건에 맞는 글이 없습니다. <button type="button">필터 지우기</button></div>
+  <button type="button" class="more" hidden>더 보기</button>
+</div>

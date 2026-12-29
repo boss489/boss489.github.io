@@ -1,17 +1,29 @@
 ---
-layout: page
+layout: default
 ---
-
-{{ content }}
-
-<div class="entries-{{ page.entries_layout | default: 'list' }}">
-  {%- if site.plugins contains 'jekyll-paginate' and page.paginate or site.gems contains 'jekyll-paginate' and page.paginate -%}
-    {%- comment -%}
-      Add paginator.posts loop if jekyll-paginate plugin is enabled
-      and page.paginate == true
-    {%- endcomment -%}
-    {% include posts-paginated.html %}
-  {%- else -%}
-    {% include posts-limit.html %}
-  {%- endif -%}
+<section class="hero">
+  <img class="scene" src="{{ '/assets/journal/desk.webp' | relative_url }}" alt="" fetchpriority="high">
+  <div class="wrap intro">
+    <h1>백엔드 개발자의 <br>성장 기록<span aria-hidden="true"></span></h1>
+    <p>Java와 Spring Boot로 서비스를 만들며 배운 것들을 기록합니다.</p>
+  </div>
+</section>
+<div class="wrap home">
+  <section aria-label="기술 카테고리">
+    <div class="heading"><h2>카테고리</h2><a class="all course-entry" href="{{ '/aws-backend/' | relative_url }}">{% include j-icon.html name='book' %}AWS 시리즈 목차</a></div>
+    {% include j-series.html %}
+  </section>
+  <section>
+    <div class="heading"><h2>최근 글</h2><a class="all" href="{{ '/posts/' | relative_url }}">전체 글 보기</a></div>
+    <div class="rows">
+      {% assign picked = 0 %}
+      {% for post in site.posts %}
+        {% assign day = post.date | date: '%Y-%m-%d' %}
+        {% if day == '2026-08-05' and post.url contains '/aws-backend/' and post.url != '/aws-backend/roadmap/' %}{% continue %}{% endif %}
+        {% include j-row.html %}
+        {% assign picked = picked | plus: 1 %}
+        {% if picked >= 7 %}{% break %}{% endif %}
+      {% endfor %}
+    </div>
+  </section>
 </div>

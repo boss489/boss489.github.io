@@ -1,0 +1,24 @@
+{% assign lessons = site.posts | where_exp: 'lesson', 'lesson.url contains "/aws-backend/part-"' | sort: 'url' %}
+{% assign units = lessons | group_by_exp: 'lesson', 'lesson.url | split: "/" | slice: 2,1 | first' %}
+<div class="wrap sub course">
+  <a href="{{ '/categories/' | relative_url }}" class="back">카테고리</a>
+  <h1>AWS Backend</h1>
+  <p>Spring Boot 개발자를 위한 AWS 아키텍처 학습 과정</p>
+  <div class="start">
+    <a href="{{ '/aws-backend/roadmap/' | relative_url }}">{% include j-icon.html name='book' %} 로드맵 읽기</a>
+    <a href="{{ '/aws-backend/overview/' | relative_url }}">과정 소개</a>
+  </div>
+  <div class="heading"><h2>전체 목차</h2><button class="all" type="button" id="expand">모두 펼치기</button></div>
+  <div class="units">
+    {% for unit in units %}
+    {% assign lead = unit.items.first %}
+    <details id="{{ unit.name }}" {% if forloop.first %}open{% endif %}>
+      <summary>{{ lead.title | escape }}<small>{{ unit.items.size }}편</small></summary>
+      {% for item in unit.items %}
+        {% assign bits = item.url | split: '/' %}
+        <a class="{% if bits.size > 4 %}nested{% endif %}" href="{{ item.url | relative_url }}">{% if forloop.first %}{{ lead.title | escape }} 개요{% else %}{{ item.title | escape }}{% endif %}</a>
+      {% endfor %}
+    </details>
+    {% endfor %}
+  </div>
+</div>

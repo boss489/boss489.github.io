@@ -1,0 +1,25 @@
+{%- include j-classify.html entry=post -%}
+{%- assign key = j_keys.first -%}
+{%- if key == 'etc' and j_keys.size > 1 -%}{%- assign key = j_keys[1] -%}{%- endif -%}
+{%- assign caption = site.data.journal[post.url] | default: post.description -%}
+{%- if caption == blank or caption == nil -%}
+  {%- if post.content contains '<h2' -%}
+    {%- assign caption = post.content | split: '</h2>' | first | split: '<h2' | last | split: '>' | last | strip_html | strip -%}
+  {%- elsif post.content contains '## ' -%}
+    {%- assign caption = post.content | split: '## ' | slice: 1,1 | first | newline_to_br | split: '<br />' | first | strip_html | strip -%}
+  {%- else -%}
+    {%- assign caption = post.excerpt | strip_html | normalize_whitespace -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign mins = post.content | strip_html | number_of_words | plus: 199 | divided_by: 200 -%}
+{%- assign part = post.url | split: '/' | slice: 2,1 | first -%}
+<a class="row" href="{{ post.url | relative_url }}" data-category="{{ key | escape }}" data-topics="{{ j_keys | join: ' ' | escape }}" data-tags="{{ post.tags | join: ' ' | downcase | escape }}">
+  <div class="row-text">
+    <div class="row-title">
+      <span class="label {{ key | escape }}">{% include j-label.html key=key %}{% if part contains 'part-' and post.url contains '/aws-backend/' %} · {{ part | remove: 'part-' }}{% endif %}</span>
+      <h3>{{ post.title | escape }}</h3>
+    </div>
+    {% if caption and caption != post.title %}<p>{{ caption | strip | truncate: 102 | escape_once }}</p>{% endif %}
+  </div>
+  <div class="meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time><span>{% include j-icon.html name='clock' %}{{ mins | at_least: 1 }}분</span></div>
+</a>

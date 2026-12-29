@@ -1,22 +1,46 @@
-<!DOCTYPE html>
-<!--
-    So Simple Jekyll Theme 3.2.0
-    Copyright 2013-2019 Michael Rose - mademistakes.com | @mmistakes
-    Free for personal and commercial use under the MIT license
-    https://github.com/mmistakes/so-simple-theme/blob/master/LICENSE
--->
-<html lang="{{ page.lang | default: site.lang | default: 'en-US' }}" class="no-js">
-  {% include head.html %}
-
-  <body class="layout--{{ page.layout | default: layout.layout }}{% if page.classes or layout.classes %}{{ page.classes | default: layout.classes | join: ' ' | prepend: ' ' }}{% endif %} {% if page.entries_layout == 'grid' %}page--wide{% endif %} {{ page.title | slugify }}">
-    {% include skip-links.html %}
-    {% include navigation.html %}
-    {% include masthead.html %}
-
-    {{ content }}
-
-    {% include footer.html %}
-    {% include scripts.html %}
-  </body>
-
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  {% seo %}
+  {% if site.journal_preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/atom.xml' | relative_url }}">
+  <link rel="icon" href="{{ '/assets/journal/terminal.svg' | relative_url }}">
+  <link rel="preload" href="{{ '/assets/journal/pretendard.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {% if page.layout == 'home' or page.layout == 'categories' %}<link rel="preload" as="image" href="{{ '/assets/journal/topics.webp' | relative_url }}"><link rel="preload" as="image" href="{{ '/assets/journal/skills.webp' | relative_url }}">{% endif %}
+  <script>try{if(localStorage.getItem('boss489-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="{{ '/assets/journal/style.css' | relative_url }}">
+  {% if page.url contains '/mysql-performance/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/mysql-performance.css' | relative_url }}">
+  {% endif %}
+  <script defer src="{{ '/assets/journal/main.js' | relative_url }}"></script>
+</head>
+<body>
+  <a href="#main" class="skip">본문으로 건너뛰기</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/assets/journal/terminal.svg' | relative_url }}" alt="" width="34" height="30">boss489<span>.dev</span></a>
+      <nav id="primary" aria-label="주요 메뉴">
+        <a href="{{ '/' | relative_url }}" {% if page.layout == 'home' %}aria-current="page"{% endif %}>홈</a>
+        <a href="{{ '/posts/' | relative_url }}" {% if page.layout == 'posts' or page.layout == 'post' %}aria-current="page"{% endif %}>전체 글</a>
+        <a href="{{ '/categories/' | relative_url }}" {% if page.layout == 'categories' or page.url == '/aws-backend/' %}aria-current="page"{% endif %}>카테고리</a>
+        <a href="{{ '/tags/' | relative_url }}" {% if page.layout == 'tags' %}aria-current="page"{% endif %}>태그</a>
+      </nav>
+      <div class="tools">
+        <a href="{{ '/search/' | relative_url }}" aria-label="글 검색" title="검색 (/)">{% include j-icon.html name='search' %}</a>
+        <button id="theme" aria-label="다크 모드" title="화면 모드 변경" type="button" aria-pressed="false">{% include j-icon.html name='moon' %}{% include j-icon.html name='sun' %}</button>
+        <a class="git" href="https://github.com/boss489" aria-label="GitHub" title="GitHub">{% include j-icon.html name='github' %}</a>
+        <button id="menu" aria-label="메뉴" aria-expanded="false" aria-controls="primary" type="button">{% include j-icon.html name='menu' %}</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">{{ content }}</main>
+  <footer class="foot">
+    <div class="wrap"><span>© {{ site.time | date: '%Y' }} boss489</span>
+      <a href="https://github.com/boss489">{% include j-icon.html name='github' %} GitHub</a>
+      <a href="{{ '/atom.xml' | relative_url }}">{% include j-icon.html name='rss' %} RSS</a>
+    </div>
+  </footer>
+</body>
 </html>

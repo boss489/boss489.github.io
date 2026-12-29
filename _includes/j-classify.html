@@ -1,0 +1,28 @@
+{%- comment -%}
+  The same list drives cards, filters and article links. It never changes page.categories or the permalink.
+{%- endcomment -%}
+{%- assign taxonomy = site.data.journal_topics -%}
+{%- assign names = taxonomy.names -%}
+{%- assign item_url = include.entry.url -%}
+{%- assign primary_topics = include.entry.categories | default: empty -%}
+{%- capture j_keys -%}
+  {%- for category_value in primary_topics -%}
+    {%- assign raw_key = category_value | downcase | strip | replace: '_','-' | slugify -%}
+    {{- taxonomy.aliases[raw_key] | default: raw_key }}{{ ' ' }}
+  {%- endfor -%}
+  {%- for category_value in include.entry.topics -%}
+    {%- assign raw_key = category_value | downcase | strip | replace: '_','-' | slugify -%}
+    {{- taxonomy.aliases[raw_key] | default: raw_key }}{{ ' ' }}
+  {%- endfor -%}
+  {%- for tag_value in include.entry.tags -%}
+    {%- assign raw_key = tag_value | downcase | strip | replace: '_','-' | slugify -%}
+    {%- assign normalized_key = taxonomy.aliases[raw_key] | default: raw_key -%}
+    {%- if names[normalized_key] -%}{{ normalized_key }}{{ ' ' }}{%- endif -%}
+  {%- endfor -%}
+  {%- if item_url contains '/aws-backend/part-' -%}
+    {%- assign j_unit = item_url | split: '/' | slice: 2,1 | first -%}
+    {{ taxonomy.parts[j_unit] | join: ' ' }}{{ ' ' }}
+  {%- endif -%}
+  {{ taxonomy.related[item_url] | join: ' ' }}
+{%- endcapture -%}
+{%- assign j_keys = j_keys | normalize_whitespace | strip | default: 'etc' | split: ' ' | uniq -%}

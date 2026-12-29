@@ -1,0 +1,61 @@
+# 카드 순서와 표시 이름. id는 소문자와 하이픈으로 씁니다.
+names:
+  java: Java
+  spring-boot: Spring Boot
+  mysql: MySQL
+  redis: Redis
+  kafka: Kafka
+  aws: AWS
+  kubernetes: Kubernetes
+  system-design: System Design
+  ai: AI
+  troubleshooting: Troubleshooting
+aliases:
+  springboot: spring-boot
+  spring: spring-boot
+  k8s: kubernetes
+  systemdesign: system-design
+  architecture: system-design
+  trouble-shooting: troubleshooting
+  llm: ai
+  jvm: java
+  webflux: spring-boot
+  자바: java
+  스프링: spring-boot
+  스프링부트: spring-boot
+  스프링-부트: spring-boot
+  마이에스큐엘: mysql
+  레디스: redis
+  카프카: kafka
+  쿠버네티스: kubernetes
+  시스템-설계: system-design
+  인공지능: ai
+  장애-분석: troubleshooting
+# 원본 글의 카테고리와 고유 주소를 유지하면서 함께 읽을 주제를 지정합니다.
+parts:
+  part-06: [redis]
+  part-09: [kubernetes]
+  part-15: [troubleshooting]
+  part-16: [system-design]
+related:
+  /aws-backend/part-05/01-database-overview/: [mysql]
+  /aws-backend/part-05/02-rds/: [mysql, spring-boot]
+  /aws-backend/part-05/03-aurora/: [mysql]
+  /aws-backend/part-05/09-interview/: [mysql]
+  /aws-backend/part-03/09-systemd/: [spring-boot]
+  /aws-backend/part-04/06-health-check/: [spring-boot]
+  /aws-backend/part-04/08-session-keep-alive/: [spring-boot, redis]
+  /aws-backend/part-06/05-redis-session/: [spring-boot]
+  /aws-backend/part-08/02-docker-image/: [java, spring-boot]
+  /aws-backend/part-09/02-pod/: [spring-boot]
+  /aws-backend/part-10/02-lambda/: [java]
+  /aws-backend/part-10/05-dynamodb/03-mapper-and-concurrency/: [java]
+  /aws-backend/part-10/05-dynamodb/06-enhanced-client/: [java]
+  /aws-backend/part-10/05-dynamodb/07-practice/: [java]
+  /aws-backend/part-11/08-spring-boot-observability/: [java, spring-boot]
+  /aws-backend/part-12/07-spring-boot-security-integration/: [spring-boot]
+  /aws-backend/part-15/06-redis-failure/: [redis]
+  /aws-backend/part-16/05-cache-consistency/: [redis]
+  /aws-backend/part-17/: [system-design, spring-boot]
+  /kafka/streambridge-saga/: [system-design]
+  /etc/aws-reinvent/: [ai]

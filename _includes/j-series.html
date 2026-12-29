@@ -1,0 +1,29 @@
+{%- assign available = '' | split: ',' -%}
+{%- for definition in site.data.journal_topics.names -%}
+  {%- assign available = available | push: definition[0] -%}
+{%- endfor -%}
+{%- capture catalog -%}
+  {%- for entry in site.posts -%}
+    {%- include j-classify.html entry=entry -%}
+    {%- for category_key in j_keys -%}
+      {%- unless available contains category_key or category_key == 'etc' -%}
+        {%- assign available = available | push: category_key -%}
+      {%- endunless -%}
+      |{{ category_key }}|
+    {%- endfor -%}
+  {%- endfor -%}END
+{%- endcapture -%}
+{% if include.mode == 'chips' %}
+  {% assign available = available | push: 'etc' %}
+  {% for id in available %}<a href="#{{ id | escape }}" data-filter="{{ id | escape }}">{% include j-label.html key=id %}</a>{% endfor %}
+{% else %}
+<div class="topics">
+  {% for id in available %}
+    {% capture needle %}|{{ id }}|{% endcapture %}
+    {% assign amount = catalog | split: needle | size | minus: 1 %}
+    <a class="topic t-{{ id | escape }}" href="{{ '/categories/' | relative_url }}#{{ id | escape }}" {% if page.layout == 'categories' %}data-filter="{{ id | escape }}"{% endif %}>
+      <span><strong>{% include j-label.html key=id %}</strong><small>{{ amount }}편</small></span><i aria-hidden="true"></i>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
